@@ -1,0 +1,3 @@
+# Los pesos de modelos se descargan localmente; no se publican en el repositorio.
+/modelos/almacen/**
+!/modelos/almacen/.gitkeep

@@ -1,0 +1,18 @@
+# Agentes de IA — materiales prácticos
+
+Este repositorio reúne los recursos prácticos de los dos temas de la [wiki](https://github.com/IvanCS-Chenfu/Agentes-de-IA/wiki). En la primera versión, las explicaciones teóricas están en la wiki; los ejercicios, figuras y vídeos completos se añadirán después de aceptar su texto, subapartado por subapartado.
+
+## Estructura
+
+- `fundamentos-y-entrenamiento-de-modelos-de-ia/`: carpetas por apartado para ejercicios y figuras del tema 1. El desarrollo práctico de este tema queda pendiente mientras se empieza por el tema 2.
+- `uso-de-ia-y-agentes/`: carpetas por apartado para los arneses de programación, tareas cotidianas, pruebas y figuras del tema 2.
+- `modelos/`: documentación y almacén local compartido. Los arneses invocarán el modelo aprobado por la API del runtime local.
+
+Los pesos del modelo no se guardan en Git. Consulta [modelos locales](modelos/README.md) para el candidato y la configuración pendiente.
+
+## Flujo previsto
+
+1. Revisa y acepta la primera versión de la wiki.
+2. Empieza por los recursos de **Uso de IA y agentes** y decide el diseño de cada código antes de implementarlo.
+3. Usa el mismo modelo local en los arneses pertinentes; añade herramientas a cada uno solo cuando el apartado las necesite.
+4. Valida código y recursos antes de integrarlos y publicarlos.
