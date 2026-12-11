@@ -6,13 +6,28 @@ readonly OLLAMA_HOST="127.0.0.1:11434"
 export OLLAMA_HOST
 
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
-PROJECT_ROOT="$(cd -- "$SCRIPT_DIR/../../../.." && pwd)"
-if [[ -d "$PROJECT_ROOT/repo" && -d "$PROJECT_ROOT/wiki" ]]; then
-    # Estructura de trabajo educativa, que guarda estos recursos dentro de repo/.
-    MODEL_DIR="$PROJECT_ROOT/repo/modelos/almacen"
-else
-    # Clon independiente del repositorio GitHub, donde repo/ ya es la raíz.
-    MODEL_DIR="$PROJECT_ROOT/modelos/almacen"
+PROJECT_ROOT=""
+MODEL_DIR=""
+candidate="$SCRIPT_DIR"
+while [[ "$candidate" != "/" ]]; do
+    if [[ -d "$candidate/repo/modelos" && -d "$candidate/wiki" ]]; then
+        # Workspace educativo completo: los recursos publicados están dentro de repo/.
+        PROJECT_ROOT="$candidate"
+        MODEL_DIR="$PROJECT_ROOT/repo/modelos/almacen"
+        break
+    fi
+    if [[ -d "$candidate/modelos" && -d "$candidate/uso-de-ia-y-agentes" ]]; then
+        # Clon independiente del repositorio GitHub: su raíz equivale a repo/.
+        PROJECT_ROOT="$candidate"
+        MODEL_DIR="$PROJECT_ROOT/modelos/almacen"
+        break
+    fi
+    candidate="$(dirname -- "$candidate")"
+done
+
+if [[ -z "$PROJECT_ROOT" ]]; then
+    printf 'No encuentro la raíz del proyecto ni la carpeta modelos/.\n' >&2
+    exit 1
 fi
 
 SERVER_PID=""
