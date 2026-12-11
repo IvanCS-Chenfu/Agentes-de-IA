@@ -4,8 +4,8 @@ Este material ofrece dos formas de usar Ollama con Qwen3.5 9B:
 
 | Archivo | Uso |
 |---|---|
-| `hablar_con_qwen.sh` | Prepara el servidor local si hace falta y abre una conversación interactiva. |
-| `cliente_minimo.py` | Envía un solo prompt a la API local y muestra la respuesta y las métricas disponibles. |
+| `3_hablar_con_qwen.sh` | Prepara el servidor local si hace falta y abre una conversación interactiva. |
+| `3_cliente_minimo.py` | Envía un solo prompt a la API local y muestra la respuesta y las métricas disponibles. |
 
 ## Requisitos
 
@@ -34,7 +34,7 @@ cd Agentes-de-IA
 Después ejecuta:
 
 ```bash
-./uso-de-ia-y-agentes/Ejercicios/elegir-e-instalar-entorno-local/hablar_con_qwen.sh
+./uso-de-ia-y-agentes/Ejercicios/1_Elegir_Instalar_Entorno_Local/3_hablar_con_qwen.sh
 ```
 
 El script comprueba Ollama y la etiqueta del modelo. Si no hay servidor activo, inicia `ollama serve` y guarda los modelos nuevos en `modelos/almacen/`. Si Qwen no está descargado, pregunta antes de ejecutar `ollama pull qwen3.5:9b`. Después llama a `ollama run qwen3.5:9b`, que abre el prompt `>>>`; escribe mensajes y pulsa Enter. Escribe `/bye` para salir.
@@ -52,7 +52,7 @@ OLLAMA_MODELS="$PWD/modelos/almacen" ollama serve
 En otra terminal, ejecuta el cliente con un prompt obligatorio entre comillas:
 
 ```bash
-python3 uso-de-ia-y-agentes/Ejercicios/elegir-e-instalar-entorno-local/cliente_minimo.py "Responde exactamente con: MODELO DISPONIBLE"
+python3 uso-de-ia-y-agentes/Ejercicios/1_Elegir_Instalar_Entorno_Local/3_cliente_minimo.py "Responde exactamente con: MODELO DISPONIBLE"
 ```
 
 El programa hace una sola petición; no abre una sesión interactiva ni conserva el historial entre ejecuciones. Muestra el texto generado y, cuando Ollama los devuelve, los tokens y tiempos de carga, evaluación del prompt y generación. El cliente no descarga modelos ni inicia el servidor.
