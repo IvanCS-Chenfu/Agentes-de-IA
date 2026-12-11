@@ -8,6 +8,8 @@ Este repositorio reúne los recursos prácticos de los dos temas de la [wiki](ht
 - `uso-de-ia-y-agentes/`: carpetas por apartado para los arneses de programación, tareas cotidianas, pruebas y figuras del tema 2.
 - `modelos/`: documentación y almacén local compartido. Los arneses invocarán el modelo aprobado por la API del runtime local.
 
+Dentro de `Ejercicios/` y `Figuras/` hay una carpeta numerada por apartado, con el formato `<número>_<Nombre_Del_Apartado>`. Los archivos vinculados a un subapartado empiezan por su número final; por ejemplo, los dos recursos del 1.3 se llaman `3_cliente_minimo.py` y `3_hablar_con_qwen.sh`.
+
 Los pesos del modelo no se guardan en Git. Consulta [modelos locales](modelos/README.md) para el candidato y la configuración pendiente.
 
 ## Flujo previsto
