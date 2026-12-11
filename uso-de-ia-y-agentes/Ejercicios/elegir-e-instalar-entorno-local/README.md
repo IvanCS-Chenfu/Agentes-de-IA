@@ -1,27 +1,63 @@
-# Base local: instalación y consulta directa
+# Base local: instalación y consulta de Qwen
 
-Este material instala y comprueba una base local formada por Ollama, el modelo Qwen3.5 9B y un cliente mínimo. El cliente envía un único mensaje al servidor local y muestra la respuesta y las métricas de generación disponibles. No mantiene historial, no lee archivos ni ejecuta herramientas.
+Este material ofrece dos formas de usar Ollama con Qwen3.5 9B:
 
-## Equipo y decisión
+| Archivo | Uso |
+|---|---|
+| `hablar_con_qwen.sh` | Prepara el servidor local si hace falta y abre una conversación interactiva. |
+| `cliente_minimo.py` | Envía un solo prompt a la API local y muestra la respuesta y las métricas disponibles. |
 
-La consulta de hardware del apartado 1.1 registró 13 GiB de RAM utilizable y unos 8 GiB disponibles en ese momento, un Ryzen 7 5700U y gráficos AMD integrados cuya aceleración no se pudo confirmar desde la sesión. Ollama detectó una Radeon integrada mediante Vulkan, pero desactivó su uso por defecto; la ejecución comprobada quedó en CPU.
+## Requisitos
 
-Se eligió `qwen3.5:9b` en cuantización `Q4_K_M`: su archivo publicado ocupa 6,6 GB y Ollama identifica 8,95 mil millones de parámetros. La variante 27B tiene un peso publicado de aproximadamente 17–20 GB, superior a los 13 GiB de RAM del equipo incluso antes de reservar memoria para contexto y runtime. La prueba confirmó que el 9B carga con un contexto solicitado de 4096 tokens. Bajo carga dejó alrededor de 2,4 GiB disponibles y utilizó 2,9 de los 4 GiB de swap; funciona, pero con poco margen, y el rendimiento fue de CPU.
+- Linux con Bash, una terminal interactiva y Git.
+- Ollama instalado. El script comprueba que exista el comando, pero no instala programas del sistema. Consulta la [guía de instalación de Ollama](https://ollama.com/download/linux).
+- Internet y unos 6,6 GB libres para descargar Qwen3.5 9B la primera vez. El script pregunta antes de iniciar esa descarga.
+- Para ejecutar el cliente Python, Python 3.8 o posterior; solo utiliza su biblioteca estándar.
 
-El número de parámetros no basta para describir capacidad o calidad. Estos datos justifican una elección de tamaño que sí arranca en el equipo, pero no garantizan la calidad de sus respuestas. El registro de pesos queda bajo `repo/modelos/almacen/`, excluido de Git.
+Los datos de hardware, la elección de `qwen3.5:9b` en cuantización `Q4_K_M` y las limitaciones de rendimiento medidas en este equipo se explican en el apartado 1.3 de la wiki. El tamaño indicado es el del artefacto observado para esta etiqueta y puede variar si cambia su publicación.
 
-## Runtime y almacén
+## Equipo de referencia y elección del modelo
 
-En Linux, instala Ollama según su [guía oficial](https://ollama.com/download/linux). En este equipo se dejó la versión `0.40.21` en el directorio de usuario: `~/.local/bin/ollama` enlaza a `~/.local/share/ollama-0.40.21/bin/ollama`. No se instaló un servicio del sistema; el servidor se inicia en una terminal y permanece activo mientras esa terminal siga abierta.
+La prueba se hizo en un Ryzen 7 5700U con 13 GiB de RAM y gráficos AMD integrados. En esa sesión Ollama ejecutó el modelo en CPU; la aceleración de GPU no quedó habilitada. Se eligió `qwen3.5:9b` en cuantización `Q4_K_M`: el artefacto observado ocupa 6,6 GB. La variante 27B publicada ocupa aproximadamente 17–20 GB, por encima de la RAM física del equipo incluso antes de reservar memoria para el contexto y el runtime.
 
-Desde la carpeta del proyecto, en una terminal:
+La elección permite probar una configuración que sí carga, pero no garantiza calidad ni velocidad. En la prueba local, la carga dejó 2,4 GiB disponibles y usó 2,9 GiB de swap; las respuestas fueron lentas en CPU. El detalle de las mediciones y sus límites está en la wiki y describe ese equipo concreto.
+
+## Conversación interactiva
+
+Clona el repositorio publicado y entra en su raíz:
 
 ```bash
-RUTA_PROYECTO="$PWD"
-OLLAMA_MODELS="$RUTA_PROYECTO/repo/modelos/almacen" ollama serve
+git clone https://github.com/IvanCS-Chenfu/Agentes-de-IA.git
+cd Agentes-de-IA
 ```
 
-Si Ollama ya está iniciado como servicio, detén ese servicio antes de arrancar la instancia manual para evitar que ambas compitan por el mismo puerto. En otra terminal, descarga y comprueba el modelo:
+Después ejecuta:
+
+```bash
+./uso-de-ia-y-agentes/Ejercicios/elegir-e-instalar-entorno-local/hablar_con_qwen.sh
+```
+
+El script comprueba Ollama y la etiqueta del modelo. Si no hay servidor activo, inicia `ollama serve` y guarda los modelos nuevos en `modelos/almacen/`. Si Qwen no está descargado, pregunta antes de ejecutar `ollama pull qwen3.5:9b`. Después llama a `ollama run qwen3.5:9b`, que abre el prompt `>>>`; escribe mensajes y pulsa Enter. Escribe `/bye` para salir.
+
+Si el script inició el servidor, lo cierra al salir de la conversación. Si ya había un servidor activo, lo reutiliza y no lo detiene; en ese caso, los modelos están en el almacén que configuró ese servidor, que podría no ser el del repositorio.
+
+## Consulta de un solo mensaje
+
+El cliente Python presupone que Ollama está instalado, el servidor está activo y Qwen ya está descargado. Para iniciar manualmente el servidor usando el almacén del repositorio, abre una terminal desde la raíz del clon:
+
+```bash
+OLLAMA_MODELS="$PWD/modelos/almacen" ollama serve
+```
+
+En otra terminal, ejecuta el cliente con un prompt obligatorio entre comillas:
+
+```bash
+python3 uso-de-ia-y-agentes/Ejercicios/elegir-e-instalar-entorno-local/cliente_minimo.py "Responde exactamente con: MODELO DISPONIBLE"
+```
+
+El programa hace una sola petición; no abre una sesión interactiva ni conserva el historial entre ejecuciones. Muestra el texto generado y, cuando Ollama los devuelve, los tokens y tiempos de carga, evaluación del prompt y generación. El cliente no descarga modelos ni inicia el servidor.
+
+Para descargar el modelo manualmente en ese servidor, ejecuta en otra terminal:
 
 ```bash
 OLLAMA_HOST=127.0.0.1:11434 ollama pull qwen3.5:9b
@@ -29,16 +65,6 @@ OLLAMA_HOST=127.0.0.1:11434 ollama show qwen3.5:9b
 OLLAMA_HOST=127.0.0.1:11434 ollama list
 ```
 
-`ollama show` permite comprobar arquitectura, parámetros, contexto anunciado, cuantización y licencia; `ollama list` confirma la etiqueta y el espacio ocupado. El contexto anunciado por la ficha no es el que usamos necesariamente en cada petición: el cliente pide 4096 tokens para ajustar la primera comprobación al equipo.
+El directorio `modelos/almacen/` contiene pesos descargados y está excluido de Git; cada persona los obtiene en su propio equipo. Para cerrar un servidor iniciado manualmente, vuelve a su terminal y pulsa `Ctrl+C`.
 
-## Cliente mínimo
-
-Con el servidor activo, desde la raíz del proyecto:
-
-```bash
-python3 repo/uso-de-ia-y-agentes/Ejercicios/elegir-e-instalar-entorno-local/cliente_minimo.py "Responde exactamente con: MODELO DISPONIBLE"
-```
-
-El programa usa la biblioteca estándar de Python y la API local de chat. Imprime el texto de respuesta y, si el servidor los devuelve, los tokens de entrada/salida, tiempo de carga, duración de procesamiento y generación y velocidad de generación. La API puede cambiar las métricas disponibles según la versión.
-
-Para cerrar el servidor manual, vuelve a su terminal y pulsa `Ctrl+C`. Los pesos y manifiestos de `repo/modelos/almacen/` no se versionan; el código y esta guía sí.
+En el workspace educativo de este proyecto, los mismos recursos están bajo `repo/`; desde la raíz de ese workspace, añade ese prefijo a las rutas de ejecución y a `OLLAMA_MODELS`.
