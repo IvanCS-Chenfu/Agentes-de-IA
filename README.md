@@ -12,6 +12,8 @@ Dentro de `Ejercicios/` y `Figuras/` hay una carpeta numerada por apartado, con 
 
 El apartado 1.5 incluye `5_cliente_api_ollama.py`, que consulta la API nativa de Ollama y compara respuesta completa, streaming y dos clientes simultáneos. Su guía de uso está en la carpeta de ejercicios del apartado 1.
 
+El apartado 1.6 incluye `6_comparar_paralelismo.py`, que compara peticiones secuenciales y concurrentes con el límite `OLLAMA_NUM_PARALLEL` configurado en 1 o 2. La guía registra latencia, rendimiento agregado, memoria y límites de la medición.
+
 Los pesos del modelo no se guardan en Git. Consulta [modelos locales](modelos/README.md) para el candidato y la configuración pendiente.
 
 ## Flujo previsto

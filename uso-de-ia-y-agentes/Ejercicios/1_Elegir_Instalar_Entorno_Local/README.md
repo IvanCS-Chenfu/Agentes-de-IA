@@ -9,6 +9,7 @@ Este material reúne clientes y pruebas prácticas con Ollama y Qwen3.5 9B para 
 | `4_medicion_memoria.py` | Separa carga y generación y compara contextos de 2048, 4096 y 8192; registra RSS de Ollama y memoria global. |
 | `4_conversacion_contexto.py` | Repite una conversación con contextos de 2048 y 8192; mide cada respuesta y comprueba el recuerdo de datos iniciales. |
 | `5_cliente_api_ollama.py` | Mide respuesta completa, streaming y dos clientes simultáneos a la API HTTP nativa de Ollama. |
+| `6_comparar_paralelismo.py` | Compara dos peticiones secuenciales y simultáneas con `OLLAMA_NUM_PARALLEL=1` y `2`; registra latencias, métricas API y memoria observada. |
 
 ## Requisitos
 
@@ -132,3 +133,33 @@ python3 uso-de-ia-y-agentes/Ejercicios/1_Elegir_Instalar_Entorno_Local/4_convers
 El CSV registra el tiempo total de cada respuesta, el tiempo de evaluación del prompt, los tokens de entrada y salida, el RSS de Ollama y la memoria global. También indica si el modelo recordó el nombre y la afición en las preguntas de control. Si Ollama rechaza una petición por contexto, la fila registra el error y la sesión termina; si el runtime recorta mensajes antiguos, la sesión puede continuar y el control de recuerdo puede fallar. En esta prueba, el contexto 2048 siguió aceptando peticiones, pero perdió los datos iniciales; 8192 conservó el historial hasta el final.
 
 Las notas contienen texto repetido de forma intencional para llenar el contexto con un número acotado de turnos. Las dos sesiones usan las mismas entradas y ajustes de generación, aunque las respuestas pueden divergir cuando difiere el historial disponible. Cada contexto se ejecuta una vez y en orden fijo; los tiempos ilustran esta máquina y no son un benchmark.
+
+## Concurrencia y paralelismo del servidor
+
+`6_comparar_paralelismo.py` separa dos variables: cuántos clientes envían peticiones a la vez y cuántas solicitudes paralelas admite el servidor. Para cada valor del servidor (1 y 2), ejecuta dos peticiones iguales primero en secuencia y luego simultáneamente. Calienta el modelo antes de medir. El CSV registra tiempo total por cliente, tiempo hasta el primer fragmento, tokens y tiempos informados por la API, RSS máximo observado de Ollama, RAM disponible mínima y swap máximo.
+
+El ajuste del servidor no se puede cambiar desde el cliente: debe fijarse al iniciar `ollama serve`. Si Ollama ya está iniciado por otra aplicación, ciérralo antes de iniciar la instancia de prueba. En una terminal, desde la raíz del clon:
+
+```bash
+OLLAMA_MODELS="$PWD/modelos/almacen" OLLAMA_NUM_PARALLEL=1 ollama serve
+```
+
+En una segunda terminal ejecuta el primer caso:
+
+```bash
+python3 uso-de-ia-y-agentes/Ejercicios/1_Elegir_Instalar_Entorno_Local/6_comparar_paralelismo.py --server-parallelism 1 > /tmp/ollama_paralelo_1.csv
+```
+
+Detén ese servidor con `Ctrl+C`, vuelve a iniciarlo con el límite 2 y repite:
+
+```bash
+OLLAMA_MODELS="$PWD/modelos/almacen" OLLAMA_NUM_PARALLEL=2 ollama serve
+```
+
+```bash
+python3 uso-de-ia-y-agentes/Ejercicios/1_Elegir_Instalar_Entorno_Local/6_comparar_paralelismo.py --server-parallelism 2 > /tmp/ollama_paralelo_2.csv
+```
+
+El cliente usa el mismo texto, semilla, temperatura y contexto solicitado de 2048 tokens en ambas configuraciones; genera como máximo 64 tokens. Ollama informó un contexto de 2048 en el caso de una ranura y lanzó `llama-server` con `-c 4096 -np 2` para dos ranuras. La guía de Ollama 0.40.21 advierte que la memoria de contexto crece con el número de solicitudes paralelas. El argumento `--server-parallelism` etiqueta la configuración declarada: no consulta el proceso servidor para verificar que se inició realmente con ese valor. Conserva los logs de inicio para documentar la configuración.
+
+`respuesta_correcta` comprueba si el modelo copió exactamente la frase fijada. No evalúa calidad general. Los tiempos API son por generación; `tokens_s_pared` incluye espera desde el cliente. La muestra de RSS y memoria se toma aproximadamente cada 0,1 s y puede perder picos breves. Compara los CSV de las dos configuraciones y separa duración individual, tiempo total de dos clientes y memoria. Las ejecuciones describen este equipo, modelo y versión; no prueban qué algoritmo interno de planificación usa Ollama ni son un benchmark estadístico. El modelo debe estar descargado antes de iniciar la prueba; el cliente no instala programas, no descarga modelos y no inicia ni detiene el servidor.
