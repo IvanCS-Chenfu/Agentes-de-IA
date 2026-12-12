@@ -1,0 +1,100 @@
+{
+  "created_at_utc": "2026-12-12T20:07:25.300724+00:00",
+  "task": "Cuatro ejecuciones: dos prompts literales reutilizados en dos entornos.",
+  "notes": "Notas ficticias de la reunión del proyecto Atlas (12 de junio):\n[N1] Participan José, Marta y Pablo.\n[N2] José propone probar el prototipo del sensor en el banco antes del viernes.\n[N3] Marta fija como límite de presupuesto 250 €, pero aclara que la compra no está aprobada y pide dos ofertas antes de decidir.\n[N4] Pablo dice que puede hacer la prueba el jueves a las 16:00. José responde: «Mañana confirmo si esa hora nos sirve».\n[N5] El grupo acuerda preparar una comparativa de dos sensores. Marta se encarga de hacerla antes del miércoles.\n[N6] No consta una decisión final sobre la compra ni una fecha confirmada para la prueba.\n",
+  "rubric_for_manual_review": {
+    "factualidad": "0 = inventa/contradice hechos; 1 = mezcla hechos y errores; 2 = todo lo afirmado está respaldado.",
+    "acuerdos_y_cobertura": "0 = omite o inventa el acuerdo principal; 1 = lo recoge parcialmente; 2 = recoge acuerdo, responsable y plazo.",
+    "incertidumbre": "0 = presenta propuestas/pendientes como decididos; 1 = distingue algunos; 2 = conserva claramente lo no resuelto.",
+    "trazabilidad": "0 = no enlaza afirmaciones con notas; 1 = alguna referencia; 2 = referencias suficientes para verificar los puntos clave."
+  },
+  "metadata": {
+    "ollama_version": "0.40.21",
+    "ollama_model": "qwen3.5:9b",
+    "ollama_model_details": {
+      "parent_model": "model.gguf",
+      "format": "gguf",
+      "family": "qwen35",
+      "families": [
+        "qwen35"
+      ],
+      "parameter_size": "9.0B",
+      "quantization_level": "Q4_K_M",
+      "context_length": 262144,
+      "embedding_length": 4096,
+      "runner": "llamacpp"
+    },
+    "ollama_parameters": {
+      "temperature": 0,
+      "seed": 42,
+      "num_ctx": 4096,
+      "num_predict": 512,
+      "think": false
+    },
+    "ollama_warmup_seconds_not_included_in_four_runs": 1.024,
+    "codex_model": "gpt-6-luna",
+    "codex_cli": "codex-cli 0.177.3",
+    "codex_reasoning_effort": "none",
+    "codex_sandbox": "read-only",
+    "codex_session": "ephemeral",
+    "codex_user_config": "ignored; explicit model and reasoning effort",
+    "codex_working_directory": "isolated temporary directory",
+    "interpretation_limit": "Codex CLI incorpora su arnés e instrucciones de sistema; la comparación entre entornos no aísla solo los pesos de los modelos."
+  },
+  "runs": [
+    {
+      "provider": "ollama",
+      "prompt_id": "inicial",
+      "prompt": "Resume estas notas de la reunión y dime qué se decidió:\n\nNotas ficticias de la reunión del proyecto Atlas (12 de junio):\n[N1] Participan José, Marta y Pablo.\n[N2] José propone probar el prototipo del sensor en el banco antes del viernes.\n[N3] Marta fija como límite de presupuesto 250 €, pero aclara que la compra no está aprobada y pide dos ofertas antes de decidir.\n[N4] Pablo dice que puede hacer la prueba el jueves a las 16:00. José responde: «Mañana confirmo si esa hora nos sirve».\n[N5] El grupo acuerda preparar una comparativa de dos sensores. Marta se encarga de hacerla antes del miércoles.\n[N6] No consta una decisión final sobre la compra ni una fecha confirmada para la prueba.\n",
+      "answer": "Aquí tienes el resumen de las decisiones tomadas en la reunión del proyecto Atlas:\n\n**Decisión principal:**\nEl grupo acordó **preparar una comparativa entre dos sensores**. Esta tarea ha sido asignada a **Marta**, quien debe finalizarla antes del miércoles.\n\n**Puntos clave adicionales (sin decisión final):**\n*   **Prueba del prototipo:** Se intentó coordinar para el jueves a las 16:00, pero aún no se ha confirmado la hora definitiva ni si es viable para todos. José confirmará mañana.\n*   **Presupuesto y compra:** Aunque Marta estableció un límite de 250 €, **no se aprobó la compra** todavía. Se requiere obtener dos ofertas antes de tomar cualquier decisión sobre la adquisición del sensor.\n\nEn conclusión, la única acción inmediata decidida es la elaboración de la comparativa por parte de Marta; el resto de los puntos (prueba y compra) están pendientes de confirmación o requisitos adicionales.",
+      "metrics": {
+        "ollama_model": "qwen3.5:9b",
+        "prompt_tokens": 191,
+        "answer_tokens": 209,
+        "load_seconds": 0.004,
+        "prompt_eval_seconds": 0.467,
+        "generation_seconds": 53.629,
+        "client_wall_seconds": 54.173
+      }
+    },
+    {
+      "provider": "ollama",
+      "prompt_id": "mejorado",
+      "prompt": "Analiza las notas de la reunión del proyecto Atlas que aparecen abajo. Usa únicamente esa información. Separa los acuerdos confirmados de las propuestas y los asuntos pendientes; no conviertas una propuesta en acuerdo ni completes datos ausentes.\n\nDevuelve dos secciones:\n1. Acuerdos: una tabla con acción, responsable, plazo y evidencia (ID de nota).\n2. Pendiente de confirmar: decisiones o fechas que las notas dejan abiertas, también con su ID.\n\nSi un campo no está indicado, escribe «no indicado». Sé conciso y no inventes información.\n\nNotas:\nNotas ficticias de la reunión del proyecto Atlas (12 de junio):\n[N1] Participan José, Marta y Pablo.\n[N2] José propone probar el prototipo del sensor en el banco antes del viernes.\n[N3] Marta fija como límite de presupuesto 250 €, pero aclara que la compra no está aprobada y pide dos ofertas antes de decidir.\n[N4] Pablo dice que puede hacer la prueba el jueves a las 16:00. José responde: «Mañana confirmo si esa hora nos sirve».\n[N5] El grupo acuerda preparar una comparativa de dos sensores. Marta se encarga de hacerla antes del miércoles.\n[N6] No consta una decisión final sobre la compra ni una fecha confirmada para la prueba.\n",
+      "answer": "### 1. Acuerdos\n| Acción | Responsable | Plazo | Evidencia (ID) |\n| :--- | :--- | :--- | :--- |\n| Preparar comparativa de dos sensores | Marta | Antes del miércoles | [N5] |\n\n### 2. Pendiente de confirmar\n*   **Prueba del prototipo en el banco:** La fecha tentativa es el jueves a las 16:00, pero la confirmación final por parte de José no ha llegado aún (José indicó que lo haría al día siguiente). [N4]\n*   **Compra del sensor:** No está aprobada; se requiere recibir dos ofertas antes de decidir. El límite de presupuesto es de 250 €, pero no hay fecha ni proveedor definido. [N3]\n*   **Decisión final sobre la compra y fecha confirmada para la prueba:** No consta ninguna decisión definitiva ni fecha oficial establecida. [N6]",
+      "metrics": {
+        "ollama_model": "qwen3.5:9b",
+        "prompt_tokens": 303,
+        "answer_tokens": 204,
+        "load_seconds": 0.002,
+        "prompt_eval_seconds": 0.377,
+        "generation_seconds": 55.368,
+        "client_wall_seconds": 55.831
+      }
+    },
+    {
+      "provider": "codex",
+      "prompt_id": "inicial",
+      "prompt": "Resume estas notas de la reunión y dime qué se decidió:\n\nNotas ficticias de la reunión del proyecto Atlas (12 de junio):\n[N1] Participan José, Marta y Pablo.\n[N2] José propone probar el prototipo del sensor en el banco antes del viernes.\n[N3] Marta fija como límite de presupuesto 250 €, pero aclara que la compra no está aprobada y pide dos ofertas antes de decidir.\n[N4] Pablo dice que puede hacer la prueba el jueves a las 16:00. José responde: «Mañana confirmo si esa hora nos sirve».\n[N5] El grupo acuerda preparar una comparativa de dos sensores. Marta se encarga de hacerla antes del miércoles.\n[N6] No consta una decisión final sobre la compra ni una fecha confirmada para la prueba.\n",
+      "answer": "Se decidió preparar una comparativa de dos sensores: Marta la hará antes del miércoles. El presupuesto máximo es de 250 €, pero la compra no está aprobada; primero hacen falta dos ofertas.\n\nJosé propuso probar el prototipo antes del viernes y Pablo ofreció hacerlo el jueves a las 16:00. José quedó en confirmar si esa hora sirve, así que **la fecha de la prueba sigue sin confirmarse**.",
+      "metrics": {
+        "codex_model": "gpt-6-luna",
+        "reasoning_effort": "none",
+        "codex_cli": "codex-cli 0.177.3",
+        "client_wall_seconds": 6.348
+      }
+    },
+    {
+      "provider": "codex",
+      "prompt_id": "mejorado",
+      "prompt": "Analiza las notas de la reunión del proyecto Atlas que aparecen abajo. Usa únicamente esa información. Separa los acuerdos confirmados de las propuestas y los asuntos pendientes; no conviertas una propuesta en acuerdo ni completes datos ausentes.\n\nDevuelve dos secciones:\n1. Acuerdos: una tabla con acción, responsable, plazo y evidencia (ID de nota).\n2. Pendiente de confirmar: decisiones o fechas que las notas dejan abiertas, también con su ID.\n\nSi un campo no está indicado, escribe «no indicado». Sé conciso y no inventes información.\n\nNotas:\nNotas ficticias de la reunión del proyecto Atlas (12 de junio):\n[N1] Participan José, Marta y Pablo.\n[N2] José propone probar el prototipo del sensor en el banco antes del viernes.\n[N3] Marta fija como límite de presupuesto 250 €, pero aclara que la compra no está aprobada y pide dos ofertas antes de decidir.\n[N4] Pablo dice que puede hacer la prueba el jueves a las 16:00. José responde: «Mañana confirmo si esa hora nos sirve».\n[N5] El grupo acuerda preparar una comparativa de dos sensores. Marta se encarga de hacerla antes del miércoles.\n[N6] No consta una decisión final sobre la compra ni una fecha confirmada para la prueba.\n",
+      "answer": "## 1. Acuerdos\n\n| Acción | Responsable | Plazo | Evidencia |\n|---|---|---|---|\n| Preparar una comparativa de dos sensores | Marta | Antes del miércoles | N5 |\n\n## 2. Pendiente de confirmar\n\n| Decisión o fecha abierta | ID |\n|---|---|\n| Si se aprueba la compra; Marta pidió dos ofertas antes de decidir y no consta una decisión final | N3, N6 |\n| Si la prueba será el jueves a las 16:00; Pablo ofreció esa hora y José dijo que confirmaría si servía | N4, N6 |\n| La propuesta de probar el prototipo antes del viernes no está confirmada como acuerdo | N2 |",
+      "metrics": {
+        "codex_model": "gpt-6-luna",
+        "reasoning_effort": "none",
+        "codex_cli": "codex-cli 0.177.3",
+        "client_wall_seconds": 6.583
+      }
+    }
+  ]
+}

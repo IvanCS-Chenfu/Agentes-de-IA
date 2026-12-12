@@ -14,6 +14,8 @@ El apartado 1.5 incluye `5_cliente_api_ollama.py`, que consulta la API nativa de
 
 El apartado 1.6 incluye `6_comparar_paralelismo.py`, que compara peticiones secuenciales y concurrentes con el límite `OLLAMA_NUM_PARALLEL` configurado en 1 o 2. La guía registra latencia, rendimiento agregado, memoria y límites de la medición.
 
+El apartado 2.1 incluye `1_comparar_prompts.py`: reutiliza dos prompts en Qwen vía Ollama y GPT-6 Luna vía Codex CLI, guarda las cuatro respuestas y documenta el canal de entrada y los límites de la comparación.
+
 Los pesos del modelo no se guardan en Git. Consulta [modelos locales](modelos/README.md) para el candidato y la configuración pendiente.
 
 ## Flujo previsto
