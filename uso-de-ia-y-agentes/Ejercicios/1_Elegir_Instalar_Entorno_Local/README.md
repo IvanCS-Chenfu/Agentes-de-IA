@@ -1,12 +1,13 @@
 # Base local: instalación y consulta de Qwen
 
-Este material ofrece dos formas de conversar con Ollama y un programa para observar el uso de memoria durante la inferencia de Qwen3.5 9B:
+Este material ofrece dos formas de consultar Ollama y dos pruebas para explorar memoria, contexto y conversación con Qwen3.5 9B:
 
 | Archivo | Uso |
 |---|---|
 | `3_hablar_con_qwen.sh` | Prepara el servidor local si hace falta y abre una conversación interactiva. |
 | `3_cliente_minimo.py` | Envía un solo prompt a la API local y muestra la respuesta y las métricas disponibles. |
-| `4_medicion_memoria.py` | Compara solicitudes con contextos de 2048 y 4096 tokens; registra métricas de Ollama y muestras globales de RAM disponible y swap. |
+| `4_medicion_memoria.py` | Separa carga y generación y compara contextos de 2048, 4096 y 8192; registra RSS de Ollama y memoria global. |
+| `4_conversacion_contexto.py` | Repite una conversación con contextos de 2048 y 8192; mide cada respuesta y comprueba el recuerdo de datos iniciales. |
 
 ## Requisitos
 
