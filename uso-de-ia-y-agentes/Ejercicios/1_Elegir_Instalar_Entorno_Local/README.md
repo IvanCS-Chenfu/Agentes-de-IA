@@ -1,6 +1,6 @@
 # Base local: instalación y consulta de Qwen
 
-Este material ofrece dos formas de consultar Ollama y dos pruebas para explorar memoria, contexto y conversación con Qwen3.5 9B:
+Este material reúne clientes y pruebas prácticas con Ollama y Qwen3.5 9B para explorar instalación, API, streaming, concurrencia, memoria y ventana de contexto:
 
 | Archivo | Uso |
 |---|---|
@@ -8,6 +8,7 @@ Este material ofrece dos formas de consultar Ollama y dos pruebas para explorar 
 | `3_cliente_minimo.py` | Envía un solo prompt a la API local y muestra la respuesta y las métricas disponibles. |
 | `4_medicion_memoria.py` | Separa carga y generación y compara contextos de 2048, 4096 y 8192; registra RSS de Ollama y memoria global. |
 | `4_conversacion_contexto.py` | Repite una conversación con contextos de 2048 y 8192; mide cada respuesta y comprueba el recuerdo de datos iniciales. |
+| `5_cliente_api_ollama.py` | Mide respuesta completa, streaming y dos clientes simultáneos a la API HTTP nativa de Ollama. |
 
 ## Requisitos
 
@@ -97,6 +98,26 @@ El CSV separa las columnas `load_*` de `execution_*`. Incluye duración de carga
 Evita ejecutar otras cargas pesadas durante la comparación. Otros procesos pueden cambiar la memoria disponible y el swap observados. El valor `num_ctx` es el límite solicitado a Ollama; `prompt_eval_count` y `eval_count` muestran cuántos tokens se procesaron y generaron realmente. `execution_load_seconds` debería quedar cerca de cero, pues el modelo se carga en la fase anterior. Un contexto mayor puede requerir más memoria, aunque la magnitud depende del modelo, el runtime y el hardware.
 
 El programa no simula carga de pesos desde SSD. Las métricas globales no atribuyen la memoria a Ollama; el RSS agregado mejora esa observación, pero puede incluir procesos ajenos a la petición actual. Ninguna de las dos medidas demuestra *offloading* o *streaming*.
+
+## Consultar la API: respuesta completa, streaming y concurrencia
+
+Ollama mantiene un servidor HTTP local, normalmente en `http://localhost:11434`. El programa cliente prepara una petición y recibe el resultado a través de una de sus APIs; el modelo se ejecuta dentro del proceso servidor. La [API nativa](https://docs.ollama.com/api/introduction) usa rutas bajo `/api`, como `/api/chat` para mensajes, `/api/generate` para un prompt y `/api/embed` para embeddings. Ollama también documenta compatibilidad parcial con las APIs de OpenAI y Anthropic; consulta la [referencia de compatibilidad OpenAI](https://docs.ollama.com/api/openai-compatibility) y comprueba si la versión instalada y el modelo admiten los campos que quieres utilizar.
+
+Esta prueba requiere Python 3, Ollama en ejecución y `qwen3.5:9b` ya descargado. No instala dependencias, no inicia ni detiene el servidor y no descarga pesos. Ejecuta desde la raíz del clon:
+
+```bash
+python3 uso-de-ia-y-agentes/Ejercicios/1_Elegir_Instalar_Entorno_Local/5_cliente_api_ollama.py
+```
+
+El script calienta el modelo primero y deja esa petición fuera de la tabla. Después envía el mismo prompt con el mismo `num_ctx=2048`, semilla, temperatura y máximo de salida en tres condiciones: `stream:false`, `stream:true` y dos clientes de streaming simultáneos. Emite CSV por `stdout`; las respuestas generadas se imprimen por separado en `stderr`. Para guardar los datos:
+
+```bash
+python3 uso-de-ia-y-agentes/Ejercicios/1_Elegir_Instalar_Entorno_Local/5_cliente_api_ollama.py > /tmp/ollama_api.csv
+```
+
+`duracion_s` mide la experiencia completa que observa el cliente. `ttft_s` solo está disponible con streaming; el intervalo entre fragmentos no es necesariamente tiempo entre tokens. La API nativa puede devolver conteos y duraciones de carga, prefill y generación; `tokens_s_api` se calcula con los tokens y la duración de generación del servidor. `tokens_s_pared` divide los tokens por la duración observada desde el cliente, por lo que también refleja espera y transporte. En la condición simultánea se registran por separado las dos peticiones: el ejemplo no identifica el algoritmo interno de planificación ni sirve para dimensionar un servicio.
+
+La respuesta completa de `/api/chat` es JSON. Con `stream:true`, el cuerpo se entrega como objetos JSON por líneas; el programa extrae `message.content` hasta que llega el evento final con las métricas. El historial de chat se envía en el campo `messages` de cada llamada: la API no conserva automáticamente una conversación para el cliente.
 
 ## Conversación que crece hasta el límite de contexto
 

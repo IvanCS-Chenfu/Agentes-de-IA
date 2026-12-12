@@ -10,6 +10,8 @@ Este repositorio reúne los recursos prácticos de los dos temas de la [wiki](ht
 
 Dentro de `Ejercicios/` y `Figuras/` hay una carpeta numerada por apartado, con el formato `<número>_<Nombre_Del_Apartado>`. Los archivos vinculados a un subapartado empiezan por su número final; por ejemplo, los dos recursos del 1.3 se llaman `3_cliente_minimo.py` y `3_hablar_con_qwen.sh`.
 
+El apartado 1.5 incluye `5_cliente_api_ollama.py`, que consulta la API nativa de Ollama y compara respuesta completa, streaming y dos clientes simultáneos. Su guía de uso está en la carpeta de ejercicios del apartado 1.
+
 Los pesos del modelo no se guardan en Git. Consulta [modelos locales](modelos/README.md) para el candidato y la configuración pendiente.
 
 ## Flujo previsto

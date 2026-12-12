@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="700" viewBox="0 0 1200 700" role="img" aria-labelledby="title desc">
+  <title id="title">Un cliente Python consulta el modelo servido por Ollama</title>
+  <desc id="desc">La petición HTTP sale del cliente Python, cruza una frontera localhost o de red y llega a una API nativa o compatible de Ollama. El servidor entrega la petición al runtime y al modelo. La respuesta vuelve como un JSON completo o como fragmentos de streaming.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#344054"/></marker>
+    <marker id="arrowBlue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#175cd3"/></marker>
+    <marker id="arrowGreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#067647"/></marker>
+    <style>
+      text{font-family:Inter,Arial,sans-serif;fill:#101828}.title{font-size:29px;font-weight:700}.head{font-size:20px;font-weight:700}.body{font-size:16px}.small{font-size:14px}.box{stroke-width:2}.request{fill:none;stroke:#175cd3;stroke-width:3;marker-end:url(#arrowBlue)}.reply{fill:none;stroke:#067647;stroke-width:3;marker-end:url(#arrowGreen)}.separator{stroke:#98a2b3;stroke-width:2;stroke-dasharray:8 7}
+    </style>
+  </defs>
+  <rect width="1200" height="700" fill="#fff" rx="18"/>
+  <text x="44" y="52" class="title">Del programa Python al modelo local y vuelta</text>
+  <rect x="285" y="93" width="865" height="510" rx="22" fill="#f8fafc" stroke="#667085" stroke-width="2" stroke-dasharray="10 7"/>
+  <text x="310" y="126" class="small" font-weight="700">EQUIPO QUE EJECUTA OLLAMA · localhost o dirección de red configurada</text>
+
+  <rect x="45" y="234" width="195" height="145" rx="16" fill="#eff8ff" stroke="#1570ef" class="box"/>
+  <text x="142" y="272" class="head" text-anchor="middle">Cliente</text>
+  <text x="142" y="304" class="body" text-anchor="middle">Programa Python</text>
+  <text x="142" y="334" class="small" text-anchor="middle">envía HTTP</text>
+  <text x="142" y="357" class="small" text-anchor="middle">recibe la respuesta</text>
+
+  <rect x="325" y="174" width="295" height="200" rx="16" fill="#ecfdf3" stroke="#039855" class="box"/>
+  <text x="472" y="211" class="head" text-anchor="middle">API HTTP de Ollama</text>
+  <text x="350" y="249" class="body">Nativa: /api/chat</text>
+  <text x="350" y="278" class="body">/api/generate · /api/embed</text>
+  <text x="350" y="307" class="body">Compatible: /v1/chat/completions</text>
+  <text x="350" y="343" class="small">La compatibilidad con OpenAI es parcial.</text>
+
+  <rect x="710" y="174" width="390" height="200" rx="16" fill="#f4f3ff" stroke="#7a5af8" class="box"/>
+  <text x="905" y="211" class="head" text-anchor="middle">Servidor Ollama</text>
+  <rect x="755" y="234" width="300" height="105" rx="12" fill="#fff" stroke="#7a5af8" stroke-width="2"/>
+  <text x="905" y="274" class="body" text-anchor="middle">Runtime carga y ejecuta</text>
+  <text x="905" y="306" class="body" text-anchor="middle">modelo y administra recursos</text>
+
+  <path d="M240 266 H315" class="request"/>
+  <text x="277" y="248" class="small" text-anchor="middle" fill="#175cd3">POST + JSON</text>
+  <path d="M620 266 H700" class="request"/>
+  <text x="660" y="248" class="small" text-anchor="middle" fill="#175cd3">petición</text>
+  <path d="M710 323 H630" class="reply"/>
+  <path d="M325 323 H245" class="reply"/>
+  <text x="660" y="352" class="small" text-anchor="middle" fill="#067647">resultado</text>
+
+  <rect x="790" y="423" width="230" height="107" rx="14" fill="#fff" stroke="#667085" stroke-width="2"/>
+  <text x="905" y="458" class="head" text-anchor="middle">Modelo</text>
+  <text x="905" y="488" class="body" text-anchor="middle">genera texto o datos</text>
+  <text x="905" y="513" class="small" text-anchor="middle">según la entrada y opciones</text>
+  <path d="M905 374 V414" class="request"/>
+  <path d="M1020 448 C1080 430 1080 367 1020 349" class="reply"/>
+
+  <rect x="45" y="435" width="570" height="128" rx="15" fill="#f9fafb" stroke="#d0d5dd" stroke-width="2"/>
+  <text x="70" y="470" class="head">Dos formas de entrega</text>
+  <text x="70" y="505" class="body">Completa: el cliente recibe el JSON al terminar.</text>
+  <text x="70" y="536" class="body">Streaming: recibe fragmentos mientras Ollama genera.</text>
+  <path d="M325 379 C300 400 250 400 220 426" fill="none" stroke="#067647" stroke-width="2" stroke-dasharray="5 5" marker-end="url(#arrowGreen)"/>
+
+  <line x1="45" y1="636" x2="1155" y2="636" class="separator"/>
+  <text x="48" y="668" class="small">Un cliente remoto también necesita alcanzar el servidor: revisa la dirección de escucha y los controles de acceso antes de exponerlo.</text>
+</svg>
