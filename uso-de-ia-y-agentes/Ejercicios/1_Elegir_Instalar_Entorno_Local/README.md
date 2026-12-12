@@ -96,3 +96,17 @@ El CSV separa las columnas `load_*` de `execution_*`. Incluye duración de carga
 Evita ejecutar otras cargas pesadas durante la comparación. Otros procesos pueden cambiar la memoria disponible y el swap observados. El valor `num_ctx` es el límite solicitado a Ollama; `prompt_eval_count` y `eval_count` muestran cuántos tokens se procesaron y generaron realmente. `execution_load_seconds` debería quedar cerca de cero, pues el modelo se carga en la fase anterior. Un contexto mayor puede requerir más memoria, aunque la magnitud depende del modelo, el runtime y el hardware.
 
 El programa no simula carga de pesos desde SSD. Las métricas globales no atribuyen la memoria a Ollama; el RSS agregado mejora esa observación, pero puede incluir procesos ajenos a la petición actual. Ninguna de las dos medidas demuestra *offloading* o *streaming*.
+
+## Conversación que crece hasta el límite de contexto
+
+`4_conversacion_contexto.py` compara dos sesiones independientes con contextos de 2048 y 8192 tokens. Ambas reciben los mismos mensajes de usuario: saludo, nombre, afición, preguntas de recuerdo y cálculo, y tres notas largas que hacen crecer el historial. Cada sesión comienza vacía y mantiene el modelo cargado entre turnos; las respuestas del modelo también se añaden al historial.
+
+Ejecuta la prueba desde la raíz del clon:
+
+```bash
+python3 uso-de-ia-y-agentes/Ejercicios/1_Elegir_Instalar_Entorno_Local/4_conversacion_contexto.py
+```
+
+El CSV registra el tiempo total de cada respuesta, el tiempo de evaluación del prompt, los tokens de entrada y salida, el RSS de Ollama y la memoria global. También indica si el modelo recordó el nombre y la afición en las preguntas de control. Si Ollama rechaza una petición por contexto, la fila registra el error y la sesión termina; si el runtime recorta mensajes antiguos, la sesión puede continuar y el control de recuerdo puede fallar. En esta prueba, el contexto 2048 siguió aceptando peticiones, pero perdió los datos iniciales; 8192 conservó el historial hasta el final.
+
+Las notas contienen texto repetido de forma intencional para llenar el contexto con un número acotado de turnos. Las dos sesiones usan las mismas entradas y ajustes de generación, aunque las respuestas pueden divergir cuando difiere el historial disponible. Cada contexto se ejecuta una vez y en orden fijo; los tiempos ilustran esta máquina y no son un benchmark.
