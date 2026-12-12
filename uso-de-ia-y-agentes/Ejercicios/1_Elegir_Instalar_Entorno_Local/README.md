@@ -1,11 +1,12 @@
 # Base local: instalación y consulta de Qwen
 
-Este material ofrece dos formas de usar Ollama con Qwen3.5 9B:
+Este material ofrece dos formas de conversar con Ollama y un programa para observar el uso de memoria durante la inferencia de Qwen3.5 9B:
 
 | Archivo | Uso |
 |---|---|
 | `3_hablar_con_qwen.sh` | Prepara el servidor local si hace falta y abre una conversación interactiva. |
 | `3_cliente_minimo.py` | Envía un solo prompt a la API local y muestra la respuesta y las métricas disponibles. |
+| `4_medicion_memoria.py` | Compara solicitudes con contextos de 2048 y 4096 tokens; registra métricas de Ollama y muestras globales de RAM disponible y swap. |
 
 ## Requisitos
 
@@ -68,3 +69,25 @@ OLLAMA_HOST=127.0.0.1:11434 ollama list
 El directorio `modelos/almacen/` contiene pesos descargados y está excluido de Git; cada persona los obtiene en su propio equipo. Para cerrar un servidor iniciado manualmente, vuelve a su terminal y pulsa `Ctrl+C`.
 
 En el workspace educativo de este proyecto, los mismos recursos están bajo `repo/`; desde la raíz de ese workspace, añade ese prefijo a las rutas de ejecución y a `OLLAMA_MODELS`.
+
+## Medición de memoria con dos contextos
+
+La medición requiere Linux, Python 3 y una instancia local de Ollama activa con `qwen3.5:9b` descargado. No descarga modelos ni inicia o detiene el servidor. El programa hace una solicitud con `num_ctx=2048` y otra con `num_ctx=4096`; ambas usan el mismo prompt, `think:false`, temperatura 0 y un máximo de 96 tokens generados.
+
+Desde la raíz del clon, ejecútalo así:
+
+```bash
+python3 uso-de-ia-y-agentes/Ejercicios/1_Elegir_Instalar_Entorno_Local/4_medicion_memoria.py
+```
+
+Para conservar la tabla CSV fuera del repositorio:
+
+```bash
+python3 uso-de-ia-y-agentes/Ejercicios/1_Elegir_Instalar_Entorno_Local/4_medicion_memoria.py > /tmp/medicion_memoria.csv
+```
+
+El CSV incluye el contexto solicitado, contadores y duraciones devueltos por la API, tokens generados por segundo, memoria disponible antes, mínimo muestreado y después de cada consulta, y swap usado al inicio, máximo muestreado y al final. Los campos de memoria proceden de `/proc/meminfo` y describen el sistema completo, no solo el proceso de Ollama. El muestreo ocurre cada 0,1 segundos: puede no detectar picos breves. Cada contexto se mide una sola vez, así que los tiempos son ilustrativos y no un benchmark.
+
+Evita ejecutar otras cargas pesadas durante la comparación. Otros procesos pueden cambiar la memoria disponible y el swap observados. El valor `num_ctx` es el límite solicitado a Ollama; `prompt_eval_count` y `eval_count` muestran cuántos tokens se procesaron y generaron realmente. El servidor puede cargar o conservar el modelo según su configuración; `load_duration` ayuda a distinguir una carga observada de las duraciones restantes.
+
+El programa no informa RSS del proceso ni simula carga de pesos desde SSD. Por tanto, sus mediciones ilustran el efecto de dos solicitudes sobre el estado global del equipo, pero no demuestran *offloading* o *streaming*.

@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="650" viewBox="0 0 1200 650" role="img" aria-labelledby="title description">
+  <title id="title">Memoria utilizada durante la inferencia de un modelo</title>
+  <desc id="description">El SSD conserva los pesos; el sistema los carga a RAM y, si el backend lo permite, a VRAM. La caché KV ocupa memoria durante la generación. Cuantizar cambia los bytes por peso; offloading y streaming cambian cuándo y dónde residen los pesos.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L10,5 L0,10 z" fill="#344054" />
+    </marker>
+    <marker id="arrow-blue" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L10,5 L0,10 z" fill="#175cd3" />
+    </marker>
+    <style>
+      .title { font: 700 30px sans-serif; fill: #101828; }
+      .heading { font: 700 21px sans-serif; fill: #101828; }
+      .body { font: 17px sans-serif; fill: #344054; }
+      .small { font: 15px sans-serif; fill: #475467; }
+      .box { stroke-width: 2; rx: 18; }
+      .flow { fill: none; stroke: #344054; stroke-width: 3; marker-end: url(#arrow); }
+      .kv-flow { fill: none; stroke: #175cd3; stroke-width: 3; stroke-dasharray: 8 7; marker-end: url(#arrow-blue); }
+    </style>
+  </defs>
+
+  <rect width="1200" height="650" fill="#ffffff" />
+  <text x="600" y="52" text-anchor="middle" class="title">La inferencia usa más memoria que el archivo de pesos</text>
+
+  <rect x="55" y="105" width="270" height="180" class="box" fill="#f2f4f7" stroke="#98a2b3" />
+  <text x="190" y="145" text-anchor="middle" class="heading">SSD</text>
+  <text x="190" y="183" text-anchor="middle" class="body">Checkpoint completo</text>
+  <text x="190" y="215" text-anchor="middle" class="small">Almacena los pesos</text>
+  <text x="190" y="246" text-anchor="middle" class="small">y otros archivos del modelo</text>
+
+  <rect x="465" y="105" width="300" height="180" class="box" fill="#eff8ff" stroke="#53b1fd" />
+  <text x="615" y="145" text-anchor="middle" class="heading">RAM</text>
+  <text x="615" y="183" text-anchor="middle" class="body">Pesos residentes</text>
+  <text x="615" y="215" text-anchor="middle" class="small">Buffers del runtime</text>
+  <text x="615" y="246" text-anchor="middle" class="small">Sistema y aplicaciones</text>
+
+  <rect x="875" y="105" width="270" height="180" class="box" fill="#f4f3ff" stroke="#9b8afb" />
+  <text x="1010" y="145" text-anchor="middle" class="heading">VRAM</text>
+  <text x="1010" y="183" text-anchor="middle" class="body">Pesos y buffers</text>
+  <text x="1010" y="215" text-anchor="middle" class="small">que el backend asigna</text>
+  <text x="1010" y="246" text-anchor="middle" class="small">a la GPU compatible</text>
+
+  <path d="M325 195 L455 195" class="flow" />
+  <text x="390" y="178" text-anchor="middle" class="small">lecturas</text>
+  <path d="M765 195 L865 195" class="flow" />
+  <text x="815" y="178" text-anchor="middle" class="small">si procede</text>
+
+  <rect x="330" y="335" width="540" height="100" class="box" fill="#ecfdf3" stroke="#75e0a7" />
+  <text x="600" y="374" text-anchor="middle" class="heading">Caché KV</text>
+  <text x="600" y="406" text-anchor="middle" class="body">Estados del contexto; crece durante la generación</text>
+  <path d="M470 335 C440 310 520 300 560 285" class="kv-flow" />
+  <path d="M730 335 C800 300 950 310 990 285" class="kv-flow" />
+  <text x="600" y="319" text-anchor="middle" class="small">ocupa RAM o VRAM según el backend</text>
+
+  <rect x="55" y="475" width="520" height="130" class="box" fill="#fff7ed" stroke="#fdba74" />
+  <text x="315" y="515" text-anchor="middle" class="heading">Cuantización</text>
+  <text x="315" y="548" text-anchor="middle" class="body">Cambia la representación numérica</text>
+  <text x="315" y="578" text-anchor="middle" class="small">Menos bits pueden reducir bytes por peso y afectar precisión</text>
+
+  <rect x="625" y="475" width="520" height="130" class="box" fill="#fef3f2" stroke="#fda29b" />
+  <text x="885" y="515" text-anchor="middle" class="heading">Offloading y streaming</text>
+  <text x="885" y="548" text-anchor="middle" class="body">Cambian dónde y cuándo se cargan los pesos</text>
+  <text x="885" y="578" text-anchor="middle" class="small">Pueden reducir memoria residente y añadir tráfico y latencia</text>
+
+  <text x="600" y="632" text-anchor="middle" class="small">Un SSD amplio no sustituye la memoria rápida ni garantiza inferencia ágil.</text>
+</svg>
