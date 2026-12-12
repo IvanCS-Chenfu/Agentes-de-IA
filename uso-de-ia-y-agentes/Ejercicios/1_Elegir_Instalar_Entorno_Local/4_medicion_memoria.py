@@ -74,6 +74,32 @@ def seconds_from_nanoseconds(value):
     return value / NANOSECONDS_PER_SECOND
 
 
+def unload_model(url, model, timeout):
+    """Descarga el modelo para que cada contexto parta del mismo estado."""
+    request = Request(
+        url,
+        data=json.dumps(
+            {"model": model, "messages": [], "stream": False, "keep_alive": 0}
+        ).encode("utf-8"),
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+    try:
+        with urlopen(request, timeout=timeout) as response:
+            result = json.load(response)
+    except HTTPError as error:
+        detail = error.read().decode("utf-8", errors="replace").strip()
+        raise RuntimeError(
+            f"Ollama no pudo descargar el modelo (HTTP {error.code}): "
+            f"{detail or error.reason}"
+        ) from error
+    except (URLError, TimeoutError) as error:
+        raise RuntimeError(f"No se pudo consultar Ollama en {url}: {error}") from error
+
+    if not isinstance(result, dict) or result.get("done_reason") != "unload":
+        raise RuntimeError("Ollama no confirmó que el modelo quedara descargado.")
+
+
 def request_context(url, model, context, timeout, sample_interval):
     before = read_memory_info()
     sampler = MemorySampler(sample_interval)
@@ -170,10 +196,17 @@ def main():
         parser.error("--timeout y --sample-interval deben ser mayores que cero.")
 
     try:
-        rows = [
-            request_context(args.url, args.model, context, args.timeout, args.sample_interval)
-            for context in CONTEXTS
-        ]
+        rows = []
+        for context in CONTEXTS:
+            # Asegura que ambas solicitudes incluyan la carga del modelo en la medición.
+            unload_model(args.url, args.model, args.timeout)
+            try:
+                row = request_context(
+                    args.url, args.model, context, args.timeout, args.sample_interval
+                )
+            finally:
+                unload_model(args.url, args.model, args.timeout)
+            rows.append(row)
     except (OSError, RuntimeError, ValueError) as error:
         print(f"No se completó la medición: {error}", file=sys.stderr)
         return 1

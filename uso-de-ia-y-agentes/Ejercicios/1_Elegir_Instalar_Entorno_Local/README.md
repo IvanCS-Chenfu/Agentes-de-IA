@@ -72,7 +72,7 @@ En el workspace educativo de este proyecto, los mismos recursos están bajo `rep
 
 ## Medición de memoria con dos contextos
 
-La medición requiere Linux, Python 3 y una instancia local de Ollama activa con `qwen3.5:9b` descargado. No descarga modelos ni inicia o detiene el servidor. El programa hace una solicitud con `num_ctx=2048` y otra con `num_ctx=4096`; ambas usan el mismo prompt, `think:false`, temperatura 0 y un máximo de 96 tokens generados.
+La medición requiere Linux, Python 3 y una instancia local de Ollama activa con `qwen3.5:9b` descargado. No descarga modelos ni inicia o detiene el servidor. El programa hace una solicitud con `num_ctx=2048` y otra con `num_ctx=4096`; ambas usan el mismo prompt, `think:false`, temperatura 0 y un máximo de 96 tokens generados. Antes de cada solicitud descarga el modelo de la memoria de Ollama y vuelve a cargarlo para que ambas mediciones incluyan ese coste. Al final también lo descarga.
 
 Desde la raíz del clon, ejecútalo así:
 
@@ -88,6 +88,6 @@ python3 uso-de-ia-y-agentes/Ejercicios/1_Elegir_Instalar_Entorno_Local/4_medicio
 
 El CSV incluye el contexto solicitado, contadores y duraciones devueltos por la API, tokens generados por segundo, memoria disponible antes, mínimo muestreado y después de cada consulta, y swap usado al inicio, máximo muestreado y al final. Los campos de memoria proceden de `/proc/meminfo` y describen el sistema completo, no solo el proceso de Ollama. El muestreo ocurre cada 0,1 segundos: puede no detectar picos breves. Cada contexto se mide una sola vez, así que los tiempos son ilustrativos y no un benchmark.
 
-Evita ejecutar otras cargas pesadas durante la comparación. Otros procesos pueden cambiar la memoria disponible y el swap observados. El valor `num_ctx` es el límite solicitado a Ollama; `prompt_eval_count` y `eval_count` muestran cuántos tokens se procesaron y generaron realmente. El servidor puede cargar o conservar el modelo según su configuración; `load_duration` ayuda a distinguir una carga observada de las duraciones restantes.
+Evita ejecutar otras cargas pesadas durante la comparación. Otros procesos pueden cambiar la memoria disponible y el swap observados. El valor `num_ctx` es el límite solicitado a Ollama; `prompt_eval_count` y `eval_count` muestran cuántos tokens se procesaron y generaron realmente. `load_duration` debe reflejar una carga en las dos filas. Cada configuración se mide una vez, en orden fijo, así que los resultados son ilustrativos: la caché del sistema y la carga de fondo aún pueden afectar la segunda medición.
 
 El programa no informa RSS del proceso ni simula carga de pesos desde SSD. Por tanto, sus mediciones ilustran el efecto de dos solicitudes sobre el estado global del equipo, pero no demuestran *offloading* o *streaming*.
