@@ -1,0 +1,563 @@
+{
+  "created_at_utc": "2026-12-12T23:31:13.827738+00:00",
+  "purpose": "Mostrar piezas del tokenizer Qwen y separar su conteo para texto aislado de métricas de peticiones completas.",
+  "metadata": {
+    "ollama_version": "0.40.21",
+    "ollama_model": "qwen3.5:9b",
+    "ollama_model_details": {
+      "parent_model": "model.gguf",
+      "format": "gguf",
+      "family": "qwen35",
+      "families": [
+        "qwen35"
+      ],
+      "parameter_size": "9.0B",
+      "quantization_level": "Q4_K_M",
+      "context_length": 262144,
+      "embedding_length": 4096,
+      "runner": "llamacpp"
+    },
+    "ollama_request": {
+      "role": "user",
+      "stream": false,
+      "think": false,
+      "temperature": 0,
+      "seed": 42,
+      "num_ctx": 4096,
+      "num_predict": 1
+    },
+    "ollama_warmup_seconds_not_included": 1.357,
+    "tokenizer_source": "https://huggingface.co/Qwen/Qwen3.5-9B/resolve/main/tokenizer.json",
+    "tokenizer_sha256": "5f9e4d4901a92b997e463c1f46055088b6cca5ca61a6522d1b9f64c4bb81cb42",
+    "tokenizers_library_version": "0.23.3",
+    "tokenizer_special_tokens": "add_special_tokens=False; se cuentan únicamente las piezas del texto literal.",
+    "codex_model": "gpt-6-luna",
+    "codex_cli_version": "codex-cli 0.177.3",
+    "codex_reasoning_effort": "none",
+    "codex_usage_note": "input_tokens_turn_total incluye contexto e instrucciones del arnés Codex; no equivale al número de tokens del texto de muestra ni al prompt_eval_count de Ollama."
+  },
+  "runs": [
+    {
+      "id": "saludo",
+      "label": "Español breve",
+      "text": "Hola, mundo.",
+      "qwen_tokenizer": {
+        "raw_text_token_count": 4,
+        "pieces": [
+          {
+            "piece": "Hola",
+            "token_id": 65717,
+            "char_span": [
+              0,
+              4
+            ]
+          },
+          {
+            "piece": ",",
+            "token_id": 11,
+            "char_span": [
+              4,
+              5
+            ]
+          },
+          {
+            "piece": " mundo",
+            "token_id": 27429,
+            "char_span": [
+              5,
+              11
+            ]
+          },
+          {
+            "piece": ".",
+            "token_id": 13,
+            "char_span": [
+              11,
+              12
+            ]
+          }
+        ]
+      },
+      "ollama_chat": {
+        "model": "qwen3.5:9b",
+        "prompt_eval_count": 16,
+        "eval_count": 1,
+        "load_seconds": 0.002,
+        "prompt_eval_seconds": 0.385,
+        "client_wall_seconds": 0.443
+      },
+      "codex_cli": {
+        "input_tokens_turn_total": 13007,
+        "cached_input_tokens": 0,
+        "output_tokens": 5,
+        "reasoning_output_tokens": 0,
+        "reply": "OK",
+        "meaning": "Uso de todo el turno Codex; incluye el prompt y el contexto/instrucciones del arnés, no solo el texto de muestra."
+      }
+    },
+    {
+      "id": "acentos",
+      "label": "Acentos y espacios",
+      "text": "La ingeniería requiere medidas fiables.",
+      "qwen_tokenizer": {
+        "raw_text_token_count": 8,
+        "pieces": [
+          {
+            "piece": "La",
+            "token_id": 8482,
+            "char_span": [
+              0,
+              2
+            ]
+          },
+          {
+            "piece": " ingen",
+            "token_id": 43877,
+            "char_span": [
+              2,
+              8
+            ]
+          },
+          {
+            "piece": "iería",
+            "token_id": 165306,
+            "char_span": [
+              8,
+              13
+            ]
+          },
+          {
+            "piece": " requiere",
+            "token_id": 183818,
+            "char_span": [
+              13,
+              22
+            ]
+          },
+          {
+            "piece": " medidas",
+            "token_id": 79190,
+            "char_span": [
+              22,
+              30
+            ]
+          },
+          {
+            "piece": " fiable",
+            "token_id": 212151,
+            "char_span": [
+              30,
+              37
+            ]
+          },
+          {
+            "piece": "s",
+            "token_id": 82,
+            "char_span": [
+              37,
+              38
+            ]
+          },
+          {
+            "piece": ".",
+            "token_id": 13,
+            "char_span": [
+              38,
+              39
+            ]
+          }
+        ]
+      },
+      "ollama_chat": {
+        "model": "qwen3.5:9b",
+        "prompt_eval_count": 20,
+        "eval_count": 1,
+        "load_seconds": 0.001,
+        "prompt_eval_seconds": 0.954,
+        "client_wall_seconds": 0.984
+      },
+      "codex_cli": {
+        "input_tokens_turn_total": 13013,
+        "cached_input_tokens": 9472,
+        "output_tokens": 5,
+        "reasoning_output_tokens": 0,
+        "reply": "OK",
+        "meaning": "Uso de todo el turno Codex; incluye el prompt y el contexto/instrucciones del arnés, no solo el texto de muestra."
+      }
+    },
+    {
+      "id": "puntuacion",
+      "label": "Signos y exclamación",
+      "text": "¿Me llamo José? ¡Sí!",
+      "qwen_tokenizer": {
+        "raw_text_token_count": 9,
+        "pieces": [
+          {
+            "piece": "¿",
+            "token_id": 29197,
+            "char_span": [
+              0,
+              1
+            ]
+          },
+          {
+            "piece": "Me",
+            "token_id": 7575,
+            "char_span": [
+              1,
+              3
+            ]
+          },
+          {
+            "piece": " ll",
+            "token_id": 9046,
+            "char_span": [
+              3,
+              6
+            ]
+          },
+          {
+            "piece": "amo",
+            "token_id": 20453,
+            "char_span": [
+              6,
+              9
+            ]
+          },
+          {
+            "piece": " José",
+            "token_id": 41839,
+            "char_span": [
+              9,
+              14
+            ]
+          },
+          {
+            "piece": "?",
+            "token_id": 30,
+            "char_span": [
+              14,
+              15
+            ]
+          },
+          {
+            "piece": " ¡",
+            "token_id": 47180,
+            "char_span": [
+              15,
+              17
+            ]
+          },
+          {
+            "piece": "Sí",
+            "token_id": 220645,
+            "char_span": [
+              17,
+              19
+            ]
+          },
+          {
+            "piece": "!",
+            "token_id": 0,
+            "char_span": [
+              19,
+              20
+            ]
+          }
+        ]
+      },
+      "ollama_chat": {
+        "model": "qwen3.5:9b",
+        "prompt_eval_count": 21,
+        "eval_count": 1,
+        "load_seconds": 0.001,
+        "prompt_eval_seconds": 1.122,
+        "client_wall_seconds": 1.151
+      },
+      "codex_cli": {
+        "input_tokens_turn_total": 13014,
+        "cached_input_tokens": 12032,
+        "output_tokens": 5,
+        "reasoning_output_tokens": 0,
+        "reply": "OK",
+        "meaning": "Uso de todo el turno Codex; incluye el prompt y el contexto/instrucciones del arnés, no solo el texto de muestra."
+      }
+    },
+    {
+      "id": "codigo",
+      "label": "Código Python",
+      "text": "for i in range(3): print(f\"token {i}\")",
+      "qwen_tokenizer": {
+        "raw_text_token_count": 14,
+        "pieces": [
+          {
+            "piece": "for",
+            "token_id": 1891,
+            "char_span": [
+              0,
+              3
+            ]
+          },
+          {
+            "piece": " i",
+            "token_id": 585,
+            "char_span": [
+              3,
+              5
+            ]
+          },
+          {
+            "piece": " in",
+            "token_id": 303,
+            "char_span": [
+              5,
+              8
+            ]
+          },
+          {
+            "piece": " range",
+            "token_id": 2020,
+            "char_span": [
+              8,
+              14
+            ]
+          },
+          {
+            "piece": "(",
+            "token_id": 7,
+            "char_span": [
+              14,
+              15
+            ]
+          },
+          {
+            "piece": "3",
+            "token_id": 18,
+            "char_span": [
+              15,
+              16
+            ]
+          },
+          {
+            "piece": "):",
+            "token_id": 1590,
+            "char_span": [
+              16,
+              18
+            ]
+          },
+          {
+            "piece": " print",
+            "token_id": 1133,
+            "char_span": [
+              18,
+              24
+            ]
+          },
+          {
+            "piece": "(f",
+            "token_id": 925,
+            "char_span": [
+              24,
+              26
+            ]
+          },
+          {
+            "piece": "\"",
+            "token_id": 1,
+            "char_span": [
+              26,
+              27
+            ]
+          },
+          {
+            "piece": "token",
+            "token_id": 5658,
+            "char_span": [
+              27,
+              32
+            ]
+          },
+          {
+            "piece": " {",
+            "token_id": 313,
+            "char_span": [
+              32,
+              34
+            ]
+          },
+          {
+            "piece": "i",
+            "token_id": 72,
+            "char_span": [
+              34,
+              35
+            ]
+          },
+          {
+            "piece": "}\")",
+            "token_id": 54084,
+            "char_span": [
+              35,
+              38
+            ]
+          }
+        ]
+      },
+      "ollama_chat": {
+        "model": "qwen3.5:9b",
+        "prompt_eval_count": 26,
+        "eval_count": 1,
+        "load_seconds": 0.001,
+        "prompt_eval_seconds": 1.531,
+        "client_wall_seconds": 1.572
+      },
+      "codex_cli": {
+        "input_tokens_turn_total": 13017,
+        "cached_input_tokens": 9472,
+        "output_tokens": 5,
+        "reasoning_output_tokens": 0,
+        "reply": "OK",
+        "meaning": "Uso de todo el turno Codex; incluye el prompt y el contexto/instrucciones del arnés, no solo el texto de muestra."
+      }
+    },
+    {
+      "id": "json",
+      "label": "JSON",
+      "text": "{\"rol\":\"usuario\",\"edad\":42,\"activo\":true}",
+      "qwen_tokenizer": {
+        "raw_text_token_count": 14,
+        "pieces": [
+          {
+            "piece": "{\"",
+            "token_id": 4754,
+            "char_span": [
+              0,
+              2
+            ]
+          },
+          {
+            "piece": "rol",
+            "token_id": 1045,
+            "char_span": [
+              2,
+              5
+            ]
+          },
+          {
+            "piece": "\":\"",
+            "token_id": 3147,
+            "char_span": [
+              5,
+              8
+            ]
+          },
+          {
+            "piece": "usuario",
+            "token_id": 14776,
+            "char_span": [
+              8,
+              15
+            ]
+          },
+          {
+            "piece": "\",\"",
+            "token_id": 2129,
+            "char_span": [
+              15,
+              18
+            ]
+          },
+          {
+            "piece": "edad",
+            "token_id": 72922,
+            "char_span": [
+              18,
+              22
+            ]
+          },
+          {
+            "piece": "\":",
+            "token_id": 763,
+            "char_span": [
+              22,
+              24
+            ]
+          },
+          {
+            "piece": "4",
+            "token_id": 19,
+            "char_span": [
+              24,
+              25
+            ]
+          },
+          {
+            "piece": "2",
+            "token_id": 17,
+            "char_span": [
+              25,
+              26
+            ]
+          },
+          {
+            "piece": ",\"",
+            "token_id": 1288,
+            "char_span": [
+              26,
+              28
+            ]
+          },
+          {
+            "piece": "activo",
+            "token_id": 80200,
+            "char_span": [
+              28,
+              34
+            ]
+          },
+          {
+            "piece": "\":",
+            "token_id": 763,
+            "char_span": [
+              34,
+              36
+            ]
+          },
+          {
+            "piece": "true",
+            "token_id": 1802,
+            "char_span": [
+              36,
+              40
+            ]
+          },
+          {
+            "piece": "}",
+            "token_id": 92,
+            "char_span": [
+              40,
+              41
+            ]
+          }
+        ]
+      },
+      "ollama_chat": {
+        "model": "qwen3.5:9b",
+        "prompt_eval_count": 26,
+        "eval_count": 1,
+        "load_seconds": 0.001,
+        "prompt_eval_seconds": 1.378,
+        "client_wall_seconds": 1.407
+      },
+      "codex_cli": {
+        "input_tokens_turn_total": 13018,
+        "cached_input_tokens": 0,
+        "output_tokens": 5,
+        "reasoning_output_tokens": 0,
+        "reply": "OK",
+        "meaning": "Uso de todo el turno Codex; incluye el prompt y el contexto/instrucciones del arnés, no solo el texto de muestra."
+      }
+    }
+  ]
+}
