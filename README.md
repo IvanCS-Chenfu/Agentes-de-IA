@@ -22,6 +22,8 @@ El apartado 2.2 incluye `2_visualizar_tokens.py`: visualiza piezas e IDs del tok
 
 El apartado 2.3 compara contexto directo y gestionado con Qwen y Codex CLI, usando un documento sintético y registrando evidencia de lectura.
 
+El apartado 2.4 compara compactación, reutilización de prefijos y caché KV con una conversación sintética; registra el coste del resumen, tokens de caché expuestos y límites de memoria observables.
+
 Los pesos del modelo no se guardan en Git. Consulta [modelos locales](modelos/README.md) para el candidato y la configuración pendiente.
 
 ## Flujo previsto

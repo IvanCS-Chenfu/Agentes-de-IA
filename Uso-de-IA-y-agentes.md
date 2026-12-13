@@ -1364,9 +1364,47 @@ Las cachés de prefijo suelen requerir que una parte inicial de la entrada coinc
 
 Un resumen compacto cambia la información que se presenta al modelo; una caché intenta reutilizar cálculos para una entrada repetida. Reducir contexto o cuantizar la caché KV puede bajar memoria, pero puede afectar información retenida, velocidad u otras métricas según la implementación. La caché KV en disco también existe en sistemas especializados, pero es distinta del streaming de pesos de Kimi: una caché KV contiene estados de activación del contexto; el checkpoint contiene pesos aprendidos.
 
-> TODO — Código principal: enviar solicitudes repetidas y conversaciones crecientes al runtime elegido; registrar latencia y memoria disponibles y mostrar el resumen que produce una compactación controlada. Si el runtime no expone cachés, indicarlo como límite, sin inventar mediciones internas.
->
-> TODO — Recurso visual principal: comparar tres recipientes etiquetados —historial resumido, prefijo de prompt reutilizado y tensores KV— y relacionarlos con el presupuesto de contexto y la memoria de ejecución.
+#### Más contexto y búsqueda delegada
+
+Añadir información puede ayudar si aporta evidencia, pero no garantiza una respuesta más precisa. En tareas y modelos estudiados, la recuperación puede variar según la posición de la evidencia: algunos resultados empeoran cuando el pasaje relevante queda en medio de un contexto largo. Este fenómeno no implica que todos los modelos fallen siempre ni que cualquier contexto amplio sea perjudicial; depende de la tarea, el modelo y la organización de la entrada.
+
+Un subagente puede buscar en una parte delimitada del material y devolver hallazgos con sus fuentes. Su contexto separado puede mantener cada búsqueda más enfocada; aquí «su memoria» significa el contexto de trabajo de esa tarea, no una memoria persistente que conserve automáticamente entre sesiones. El agente principal aún debe revisar y combinar los resultados. Eso es una estrategia de reparto de trabajo y contexto, no una caché ni una mejora de precisión garantizada. En [6.1, roles y mensajes](Codex-y-agente-local#61-roles-mensajes-estado-y-síntesis) se explicará el traspaso de contexto; la comparación de agente único y delegado se probará en [6.2](Codex-y-agente-local#62-construir-una-colaboración-local-y-medir-su-coste), incluyendo exactitud, evidencia y coste.
+
+#### Prueba local: historial, posición, caché y resumen
+
+El programa usa una conversación ficticia de doce turnos y un código aleatorio. Con la misma pregunta, primero amplía el historial de 4 a 8 y 12 turnos; después desplaza el dato al principio, al medio y al final de un historial del mismo tamaño. Repite exactamente una petición completa y, por último, pide a Qwen resumir el historial para hacer la pregunta usando solo el resumen. El calentamiento queda excluido de las mediciones.
+
+![Comparación visual entre compactación, caché de prompt y caché KV; la franja inferior conecta la delegación con la prueba futura del apartado 6.2.](figuras/uso-de-ia-y-agentes/2_Prompts_Tokens_Y_Ventana_De_Contexto/4_Compactacion_Y_Caches.svg)
+
+En esta ejecución, Ollama 0.40.21 sirvió Qwen3.5 9B `Q4_K_M` en CPU, con `num_ctx=4096`, temperatura 0 y semilla 42. La pregunta solicitaba el código `0FCA654A`. Las respuestas de las siete condiciones contenían el valor exacto:
+
+| Condición | Tokens de prompt | Tokens leídos de caché | Prefill (s) | Tiempo total (s) | Código recuperado |
+|---|---:|---:|---:|---:|---|
+| Historial de 4 turnos, marcador inicial | 354 | 0 | 13.164 | 14.997 | Sí |
+| Historial de 8 turnos, marcador inicial | 613 | 0 | 22.661 | 24.453 | Sí |
+| Historial de 12 turnos, primera petición | 864 | 101 | 28.667 | 30.447 | Sí |
+| Misma petición completa, repetida | 864 | 860 | 0.396 | 2.193 | Sí |
+| 12 turnos, marcador en medio | 864 | 0 | 32.272 | 34.196 | Sí |
+| 12 turnos, marcador al final | 864 | 352 | 23.021 | 25.314 | Sí |
+| Pregunta tras compactar el historial | 184 | 0 | 7.045 | 9.108 | Sí |
+
+#### Cómo interpretar la prueba
+
+Al añadir turnos, la petición creció de 354 a 613 y 864 tokens; en las tres longitudes Qwen encontró el código. Moverlo al medio o al final de la conversación de 12 turnos tampoco provocó un fallo. Este historial es corto —muy por debajo de los 4096 tokens configurados—, así que **no reproduce una degradación de contexto largo ni demuestra que la posición nunca importe**. La investigación enlazada arriba encontró sensibilidad a la posición en tareas y modelos estudiados; aquí solo registramos lo que hizo esta combinación local.
+
+La API sí informó `prompt_eval_cached_count`. La primera petición de 12 turnos ya reutilizó 101 tokens del prefijo; al repetir exactamente esa entrada, informó 860 de 864 tokens en caché. Su tiempo de prefill pasó de 28,667 a 0,396 segundos. En esta versión la medida acredita reutilización de tokens del prompt; no revela cuántos bytes ocupa toda la caché KV.
+
+Qwen generó el resumen desde el historial completo en 61,210 segundos (897 tokens de entrada y 85 de salida), conservando el código. La pregunta posterior necesitó 184 tokens de prompt frente a 864 con el historial íntegro: **78,7 % menos tokens**, y respondió correctamente. Sin embargo, resumen más pregunta tardó 70,318 segundos, frente a 30,447 segundos de la primera petición completa. En esta ejecución única, compactar redujo el contexto posterior, pero no aceleró el primer uso; el coste del resumen solo podría amortizarse al reutilizarlo, algo que no medimos aquí.
+
+El RSS máximo muestreado de los procesos Ollama visibles osciló entre 6868 y 7647 MiB; la memoria global disponible mínima estuvo entre 1078 y 1984 MiB y el swap usado máximo entre 2815 y 4079 MiB. Son muestras del sistema y del proceso en este orden de ejecución; **no aíslan la memoria de la KV cache** ni permiten atribuir el aumento a un único mecanismo. El JSON conserva cada muestra y las métricas de API.
+
+La comparación multiagente no se hace en este subapartado: queda para [6.2, donde se medirá la colaboración local](Codex-y-agente-local#62-construir-una-colaboración-local-y-medir-su-coste), frente a una línea base de agente único. Allí se comprobará si dividir la búsqueda mejora evidencia y respuesta lo suficiente para compensar llamadas y coordinación.
+
+- [Código ejecutable](https://github.com/IvanCS-Chenfu/Agentes-de-IA/blob/main/uso-de-ia-y-agentes/Ejercicios/2_Prompts_Tokens_Y_Ventana_De_Contexto/4_medicion_compactacion_cache.py).
+- [Conversación ficticia usada como entrada](https://github.com/IvanCS-Chenfu/Agentes-de-IA/blob/main/uso-de-ia-y-agentes/Ejercicios/2_Prompts_Tokens_Y_Ventana_De_Contexto/4_conversacion_sintetica.json).
+- [Resultados completos y resumen generado](https://github.com/IvanCS-Chenfu/Agentes-de-IA/blob/main/uso-de-ia-y-agentes/Ejercicios/2_Prompts_Tokens_Y_Ventana_De_Contexto/4_resultados_compactacion_cache.json).
+- [Guía de ejecución](https://github.com/IvanCS-Chenfu/Agentes-de-IA/blob/main/uso-de-ia-y-agentes/Ejercicios/2_Prompts_Tokens_Y_Ventana_De_Contexto/README.md).
+- [SVG editable de los mecanismos](https://github.com/IvanCS-Chenfu/Agentes-de-IA/blob/main/uso-de-ia-y-agentes/Figuras/2_Prompts_Tokens_Y_Ventana_De_Contexto/4_Compactacion_Y_Caches.svg).
 
 #### ⚠️ Errores frecuentes
 
@@ -1376,6 +1414,8 @@ Un resumen compacto cambia la información que se presenta al modelo; una caché
 | Confundir caché de prompt con memoria a largo plazo. | Comprobar qué prefijo se reutiliza, durante cuánto y en qué servicio. |
 | Suponer que compactar conserva todo. | Verificar decisiones, números y citas importantes contra el historial original. |
 | Concluir que contexto grande es gratis porque el modelo lo admite. | Medir memoria, latencia y concurrencia con la configuración real. |
+| Afirmar que más información siempre reduce la precisión. | Comparar longitudes, posiciones y tareas concretas; no generalizar desde una ejecución. |
+| Suponer que delegar una búsqueda mejora siempre la respuesta. | Medirla frente a un agente único con la misma evidencia, verificación y coste. |
 
 #### 💡 Resumen
 
@@ -1388,6 +1428,8 @@ La ventana es un límite; la compactación cambia qué historial se envía; la c
 | [Tokens](#22-tokens-y-tokenización) | Permiten expresar longitud de entradas y presupuestos. |
 | [Memoria de inferencia y Kimi K3](#14-memoria-de-inferencia-cuantización-y-carga-desde-disco) | Separa memoria para pesos de memoria para KV cache. |
 | [Contexto gestionado](#23-ventana-de-contexto-frente-a-contexto-gestionado) | Explica quién selecciona, recupera o resume información. |
+| [Roles y mensajes entre agentes](Codex-y-agente-local#61-roles-mensajes-estado-y-síntesis) | Explica cómo limitar el contexto delegado y verificar lo que vuelve. |
+| [Prueba de colaboración local](Codex-y-agente-local#62-construir-una-colaboración-local-y-medir-su-coste) | Comparará la búsqueda delegada con el agente único y medirá su coste. |
 
 #### 📚 Fuentes
 
@@ -1396,6 +1438,10 @@ La ventana es un límite; la compactación cambia qué historial se envía; la c
 | [Hugging Face Transformers: caching](https://huggingface.co/docs/transformers/en/cache_explanation) | Función de la KV cache durante generación autoregresiva y reutilización de pares previos. |
 | [OpenAI API: prompt caching](https://developers.openai.com/api/docs/guides/prompt-caching) | Reutilización de prefijos y condiciones de caché de prompts en la API de OpenAI. |
 | [Hugging Face Transformers: cache strategies](https://huggingface.co/docs/transformers/en/kv_cache) | Opciones de gestión de memoria para cachés KV y dependencias de arquitectura. |
+| [Ollama: Usage metrics](https://docs.ollama.com/api/usage) | Contadores de tokens de prompt, tokens reutilizados de caché y duraciones expuestas por la API. |
+| [Lost in the Middle](https://arxiv.org/abs/2307.03172) | Resultados de recuperación en contexto largo y efecto de la posición de la evidencia en tareas evaluadas. |
+| [OpenAI: Multi-agent](https://developers.openai.com/api/docs/guides/agents-api/multi-agent) | Contexto propio de los subagentes, tareas delimitadas y coordinación. |
+| [OpenAI: guía práctica para construir agentes](https://cdn.openai.com/business-guides-and-resources/a-practical-guide-to-building-agents.pdf) | La delegación puede añadir complejidad y coste; recomienda empezar con un agente único cuando baste. |
 
 ### 2.5. Generación, parámetros y salidas estructuradas
 

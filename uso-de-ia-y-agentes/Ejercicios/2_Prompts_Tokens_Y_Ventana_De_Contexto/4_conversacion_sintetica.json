@@ -1,0 +1,55 @@
+{
+  "title": "Conversación ficticia para estudiar compactación y contexto",
+  "turns": [
+    {
+      "user": "Hola. Para esta conversación ficticia estoy organizando una iniciativa de movilidad urbana y quiero que tengas en cuenta los datos que te vaya dando. La información es inventada y solo se usa para la prueba.",
+      "assistant": "De acuerdo. Tendré en cuenta los datos que compartas durante esta conversación ficticia."
+    },
+    {
+      "user": "Mi nombre es Elena Ruiz y vivo en Zaragoza. Me interesa la ingeniería ambiental y suelo preferir explicaciones breves con pasos numerados cuando hay que tomar una decisión.",
+      "assistant": "Entendido: Elena Ruiz, Zaragoza, ingeniería ambiental y pasos numerados para decisiones."
+    },
+    {
+      "user": "El proyecto compara opciones de movilidad para un barrio. Queremos distinguir los datos medidos de las hipótesis, y evitar presentar una estimación como si fuera un resultado confirmado.",
+      "assistant": "Anotado. Separaré observaciones confirmadas de hipótesis y estimaciones."
+    },
+    {
+      "user": "La revisión del material se hará los jueves. Las notas deben conservar la fecha de origen y el nombre de la fuente, porque podemos recibir versiones nuevas del mismo informe.",
+      "assistant": "De acuerdo. Para las notas, conservaré fecha de origen y fuente."
+    },
+    {
+      "user": "En los ejemplos de la prueba, usa euros para costes, kilómetros para distancias y minutos para duración. Si aparece una unidad distinta, indícala explícitamente en vez de convertirla en silencio.",
+      "assistant": "Entendido. Mantendré las unidades declaradas y señalaré cualquier conversión."
+    },
+    {
+      "user": "La iniciativa tiene tres líneas: seguridad peatonal, acceso al transporte público y calidad del aire. Si resumimos el historial más adelante, conserva las decisiones y cifras que puedan cambiar una recomendación.",
+      "assistant": "Anotado. Priorizaré decisiones y cifras relevantes para las recomendaciones."
+    },
+    {
+      "user": "Para comparar dos propuestas, presenta primero el criterio, luego los datos disponibles y finalmente una conclusión con sus límites. No inventes datos que falten.",
+      "assistant": "De acuerdo. Usaré criterio, datos disponibles y conclusión con límites, sin rellenar datos ausentes."
+    },
+    {
+      "user": "Una nota de trabajo indica que el tramo de prueba mide 1,8 kilómetros. Es una cifra sintética para el ejercicio, no una medición de una calle real.",
+      "assistant": "Entendido. Registraré 1,8 kilómetros como dato sintético del ejercicio."
+    },
+    {
+      "user": "Cuando haya información contradictoria, muestra las dos versiones y pide revisar la fuente. No elijas una solo porque aparezca en el mensaje más reciente.",
+      "assistant": "De acuerdo. Haré visibles las contradicciones y señalaré que hay que revisar la fuente."
+    },
+    {
+      "user": "Para una tabla, usa las columnas alternativa, evidencia, coste y limitación. Si una celda no tiene dato comprobado, escribe ‘sin dato’.",
+      "assistant": "Entendido. Usaré esas columnas y marcaré los datos no disponibles como ‘sin dato’."
+    },
+    {
+      "user": "El equipo ficticio se reunirá el 18 de marzo para revisar el borrador. Esa fecha es parte del escenario de prueba y no representa un evento real.",
+      "assistant": "Anotado: revisión ficticia el 18 de marzo."
+    },
+    {
+      "user": "Antes de cerrar una recomendación, comprueba que las unidades, la fuente y el nivel de certeza estén claros. Si no puedes comprobar un valor, dilo de forma directa.",
+      "assistant": "De acuerdo. Comprobaré unidades, fuente y certeza, e indicaré los valores que no pueda verificar."
+    }
+  ],
+  "summary_prompt": "Resume la conversación para continuarla después en un máximo de 60 palabras. Conserva literalmente el nombre, la ciudad, el código, las cifras y las preferencias relevantes. No inventes datos. Devuelve solo el resumen breve en español.",
+  "summary_system": "Eres un asistente que compacta una conversación ficticia. Conserva con exactitud hechos, nombres, códigos, fechas, unidades y preferencias importantes. Distingue los datos sintéticos de los hechos reales. No inventes ni completes información ausente."
+}

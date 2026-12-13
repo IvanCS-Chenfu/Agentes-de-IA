@@ -1,6 +1,6 @@
 # Apartado 2 — Prompts, tokens y ventana de contexto
 
-Recursos prácticos de los subapartados 2.1–2.3. El ejercicio de **2.1** compara dos formulaciones de una misma tarea ficticia en dos entornos: Qwen3.5 9B mediante la API local de Ollama y GPT-6 Luna mediante Codex CLI. Cada texto de prompt se reutiliza literalmente en ambos.
+Recursos prácticos de los subapartados 2.1–2.4. El ejercicio de **2.1** compara dos formulaciones de una misma tarea ficticia en dos entornos: Qwen3.5 9B mediante la API local de Ollama y GPT-6 Luna mediante Codex CLI. Cada texto de prompt se reutiliza literalmente en ambos.
 
 ## 2.1 — Comparación de prompts
 
@@ -123,3 +123,36 @@ Codex se ejecuta en sandbox de solo lectura y en una carpeta temporal; no accede
 - En el tercero, Codex recibe el nombre del archivo, ejecuta una lectura y usa el resultado para contestar. La lectura aparece en los eventos de ejecución JSONL. La ventana del modelo sigue siendo finita: el arnés es quien obtiene y aporta el contenido.
 
 El contexto local se fija en 4096 tokens para esta prueba breve. El ejercicio compara disponibilidad de evidencia, no pretende volver a medir saturación de contexto ni comparar latencias entre CPU local y servicio remoto. Codex informa tokens del turno entero, incluido su arnés, por lo que ese valor no equivale al `prompt_eval_count` de Ollama.
+
+## 2.4 — Compactación, caché de prompts y caché KV
+
+### Requisitos y ejecución
+
+- Python 3.10 o posterior (solo biblioteca estándar).
+- Ollama activo y el modelo `qwen3.5:9b` disponible. Si los pesos están en el almacén del repositorio, inicia Ollama desde la raíz de `repo/` con `OLLAMA_MODELS="$PWD/modelos/almacen" ollama serve`.
+
+Ejecuta desde la raíz de `repo/`:
+
+```bash
+python3 uso-de-ia-y-agentes/Ejercicios/2_Prompts_Tokens_Y_Ventana_De_Contexto/4_medicion_compactacion_cache.py
+```
+
+El programa calienta el modelo antes de medir y guarda las respuestas, entradas, conteos de prompt, tokens de caché si el servidor los expone, duraciones y muestras de memoria en `4_resultados_compactacion_cache.json`. El marcador secreto cambia en cada ejecución. El diálogo es sintético; no usa información real ni llama a servicios externos.
+
+Puedes variar el límite de contexto o el destino del JSON:
+
+```bash
+python3 uso-de-ia-y-agentes/Ejercicios/2_Prompts_Tokens_Y_Ventana_De_Contexto/4_medicion_compactacion_cache.py --context 4096
+python3 uso-de-ia-y-agentes/Ejercicios/2_Prompts_Tokens_Y_Ventana_De_Contexto/4_medicion_compactacion_cache.py --output /tmp/compactacion.json
+```
+
+### Qué compara
+
+- **Historial creciente:** pregunta por el mismo código tras 4, 8 y 12 turnos; mide tokens, prefill, generación y latencia.
+- **Posición:** mueve el dato relevante al principio, al medio o al final de un historial del mismo tamaño.
+- **Caché observable:** repite exactamente la petición completa y registra `prompt_eval_cached_count` cuando está disponible. Si no aparece, el tiempo de respuesta no basta para afirmar que hubo reutilización.
+- **Compactación:** Qwen resume el diálogo completo; después recibe solo el resumen y la pregunta. Se guardan tanto el coste de resumir como la respuesta posterior para revisar si conservó el dato.
+
+En Linux se muestrean `MemAvailable`, swap y el RSS agregado de los procesos Ollama visibles. Son métricas del sistema/proceso, no bytes atribuibles a la caché KV. La API puede revelar reutilización de tokens del prompt sin exponer el tamaño de la KV cache.
+
+El test no convierte la posición de evidencia en una conclusión universal ni vuelve a probar saturación del contexto. La prueba multiagente para repartir una búsqueda y comparar su coste queda en el subapartado 6.2.

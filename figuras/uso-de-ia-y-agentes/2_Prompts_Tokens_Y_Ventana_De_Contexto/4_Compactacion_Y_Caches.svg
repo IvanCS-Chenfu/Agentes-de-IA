@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1320" height="790" viewBox="0 0 1320 790" role="img" aria-labelledby="title desc">
+  <title id="title">Compactación de contexto y mecanismos de caché</title>
+  <desc id="desc">La compactación sustituye parte del historial por un resumen; la caché de prompt reutiliza cómputo de un prefijo repetido; la caché KV conserva estados de atención durante la generación. La delegación entre agentes reparte tareas y contextos y se evalúa aparte.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#475569"/>
+    </marker>
+    <style>
+      text { font-family: Inter, ui-sans-serif, system-ui, sans-serif; fill: #172033; }
+      .title { font-size: 30px; font-weight: 750; }
+      .subtitle { font-size: 16px; fill: #475569; }
+      .head { font-size: 20px; font-weight: 700; }
+      .body { font-size: 15px; }
+      .small { font-size: 13px; fill: #475569; }
+      .panel { fill: #ffffff; stroke: #cbd5e1; stroke-width: 1.5; }
+      .node { stroke-width: 1.5; }
+      .arrow { stroke: #475569; stroke-width: 2; fill: none; marker-end: url(#arrow); }
+    </style>
+  </defs>
+  <rect width="1320" height="790" rx="24" fill="#f1f5f9"/>
+  <text x="52" y="58" class="title">Tres mecanismos que resuelven problemas distintos</text>
+  <text x="52" y="89" class="subtitle">El resumen cambia el contenido; las cachés reutilizan cómputo o estados internos.</text>
+
+  <rect x="44" y="122" width="394" height="424" rx="18" class="panel"/>
+  <rect x="44" y="122" width="394" height="9" rx="4" fill="#2563eb"/>
+  <text x="68" y="169" class="head">1. Compactación</text>
+  <text x="68" y="198" class="small">Política de contexto del arnés</text>
+  <rect x="70" y="225" width="142" height="136" rx="12" fill="#eff6ff" stroke="#93c5fd" class="node"/>
+  <text x="86" y="253" class="body" font-weight="700">Historial largo</text>
+  <text x="87" y="282" class="small">turno 1</text>
+  <text x="87" y="305" class="small">turno 2</text>
+  <text x="87" y="328" class="small">… datos …</text>
+  <text x="87" y="351" class="small">turno n</text>
+  <path d="M 216 293 L 254 293" class="arrow"/>
+  <rect x="260" y="225" width="150" height="136" rx="12" fill="#dbeafe" stroke="#60a5fa" class="node"/>
+  <text x="278" y="253" class="body" font-weight="700">Resumen</text>
+  <text x="278" y="284" class="small">hechos elegidos</text>
+  <text x="278" y="307" class="small">y turnos recientes</text>
+  <text x="278" y="342" class="small">menos tokens</text>
+  <rect x="70" y="388" width="340" height="110" rx="12" fill="#fff7ed" stroke="#fdba74" class="node"/>
+  <text x="88" y="417" class="body" font-weight="700">Riesgo: perder detalles</text>
+  <text x="88" y="445" class="small">Comprobar nombres, cifras y decisiones</text>
+  <text x="88" y="468" class="small">contra la conversación original.</text>
+
+  <rect x="463" y="122" width="394" height="424" rx="18" class="panel"/>
+  <rect x="463" y="122" width="394" height="9" rx="4" fill="#0f766e"/>
+  <text x="487" y="169" class="head">2. Caché de prompt</text>
+  <text x="487" y="198" class="small">Reutiliza trabajo de un prefijo repetido</text>
+  <rect x="489" y="225" width="342" height="69" rx="12" fill="#ccfbf1" stroke="#5eead4" class="node"/>
+  <text x="510" y="254" class="body" font-weight="700">Prefijo común: instrucciones + contexto</text>
+  <text x="510" y="278" class="small">Se conserva el contenido de entrada.</text>
+  <path d="M 660 298 L 660 326" class="arrow"/>
+  <rect x="489" y="333" width="154" height="75" rx="12" fill="#f0fdfa" stroke="#2dd4bf" class="node"/>
+  <text x="511" y="364" class="body" font-weight="700">Petición 1</text>
+  <text x="511" y="388" class="small">calcula el prefijo</text>
+  <rect x="676" y="333" width="154" height="75" rx="12" fill="#ccfbf1" stroke="#0f766e" class="node"/>
+  <text x="698" y="364" class="body" font-weight="700">Petición 2</text>
+  <text x="698" y="388" class="small">puede reutilizarlo</text>
+  <path d="M 644 371 L 670 371" class="arrow"/>
+  <rect x="489" y="432" width="342" height="66" rx="12" fill="#f8fafc" stroke="#cbd5e1" class="node"/>
+  <text x="510" y="461" class="body" font-weight="700">Métrica: tokens de prompt leídos de caché</text>
+  <text x="510" y="484" class="small">Si la API la expone; el tiempo solo no lo prueba.</text>
+
+  <rect x="882" y="122" width="394" height="424" rx="18" class="panel"/>
+  <rect x="882" y="122" width="394" height="9" rx="4" fill="#7c3aed"/>
+  <text x="906" y="169" class="head">3. Caché KV</text>
+  <text x="906" y="198" class="small">Estados internos de atención al generar tokens</text>
+  <rect x="908" y="226" width="108" height="132" rx="12" fill="#f5f3ff" stroke="#c4b5fd" class="node"/>
+  <text x="927" y="254" class="body" font-weight="700">Contexto</text>
+  <text x="927" y="286" class="small">token 1</text>
+  <text x="927" y="309" class="small">token 2</text>
+  <text x="927" y="332" class="small">…</text>
+  <path d="M 1019 293 L 1043 293" class="arrow"/>
+  <rect x="1050" y="226" width="194" height="132" rx="12" fill="#ede9fe" stroke="#a78bfa" class="node"/>
+  <text x="1067" y="254" class="body" font-weight="700">Estados K/V</text>
+  <text x="1067" y="284" class="small">por capa de atención</text>
+  <text x="1067" y="310" class="small">se reutilizan al predecir</text>
+  <text x="1067" y="336" class="small">el token siguiente</text>
+  <path d="M 1147 361 L 1147 385" class="arrow"/>
+  <rect x="908" y="392" width="336" height="106" rx="12" fill="#faf5ff" stroke="#c4b5fd" class="node"/>
+  <text x="927" y="422" class="body" font-weight="700">Memoria de ejecución</text>
+  <text x="927" y="450" class="small">Puede crecer con el contexto activo.</text>
+  <text x="927" y="474" class="small">No es un resumen ni memoria persistente.</text>
+
+  <rect x="44" y="574" width="1232" height="82" rx="16" fill="#e2e8f0" stroke="#94a3b8"/>
+  <text x="68" y="607" class="body" font-weight="700">Pesos del checkpoint</text>
+  <text x="256" y="607" class="body">Parámetros aprendidos del modelo; permanecen distintos del historial resumido y de las cachés temporales.</text>
+  <text x="68" y="634" class="small">La RAM/RSS observada no permite atribuir por sí sola cuántos bytes pertenecen a la caché KV.</text>
+
+  <rect x="44" y="682" width="1232" height="70" rx="16" fill="#ecfccb" stroke="#a3e635"/>
+  <text x="68" y="712" class="body" font-weight="700">Delegación entre agentes</text>
+  <text x="274" y="712" class="body">Reparte tareas con contextos separados; el coordinador sintetiza. Puede reducir ruido por tarea, con coste de coordinación.</text>
+  <text x="68" y="737" class="small">La comparación con agente único está prevista en 6.2: calidad, evidencia, latencia y coste.</text>
+</svg>

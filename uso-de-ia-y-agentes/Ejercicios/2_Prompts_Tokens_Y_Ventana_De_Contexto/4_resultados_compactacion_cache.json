@@ -1,0 +1,269 @@
+{
+  "metadata": {
+    "created_at_utc": "2026-12-13T11:38:01.822510+00:00",
+    "purpose": "Observar crecimiento del prompt, efecto de posición, compactación y métricas de caché expuestas por Ollama.",
+    "model": "qwen3.5:9b",
+    "ollama_version": "0.40.21",
+    "request_options": {
+      "temperature": 0,
+      "seed": 42,
+      "num_ctx": 4096,
+      "num_predict": 48,
+      "think": false,
+      "keep_alive": "5m"
+    },
+    "marker": "0FCA654A",
+    "question": "Según la conversación, ¿cuál es el código de seguimiento que indiqué? Responde solo con el código exacto. Si no aparece en la información recibida, responde exactamente NO DISPONIBLE.",
+    "turns": 12,
+    "warmup": {
+      "response": "LISTO",
+      "done_reason": "stop",
+      "expected_value_found": null,
+      "prompt_eval_count": 18,
+      "prompt_eval_cached_count": 0,
+      "prompt_eval_duration_seconds": 1.047,
+      "eval_count": 3,
+      "eval_duration_seconds": 0.49,
+      "wall_seconds": 16.314,
+      "mem_available_mib_min": 1465.58,
+      "mem_available_mib_max": 7778.09,
+      "swap_used_mib_min": 2606.79,
+      "swap_used_mib_max": 2819.25,
+      "ollama_rss_mib_min": 38.27,
+      "ollama_rss_mib_max": 6699.4
+    },
+    "cache_metric_returned_by_api": true,
+    "interpretation_limit": "RSS y RAM disponible son métricas del proceso/sistema, no una medición aislada de la caché KV. Si prompt_eval_cached_count falta, la API instalada no confirma directamente reutilización de prefijo; latencias por sí solas no la demuestran.",
+    "summary_output_limit": 160,
+    "summary_may_be_truncated": false,
+    "summary_contains_marker": true
+  },
+  "conversation_template": {
+    "title": "Conversación ficticia para estudiar compactación y contexto",
+    "turns": [
+      {
+        "user": "Hola. Para esta conversación ficticia estoy organizando una iniciativa de movilidad urbana y quiero que tengas en cuenta los datos que te vaya dando. La información es inventada y solo se usa para la prueba.",
+        "assistant": "De acuerdo. Tendré en cuenta los datos que compartas durante esta conversación ficticia."
+      },
+      {
+        "user": "Mi nombre es Elena Ruiz y vivo en Zaragoza. Me interesa la ingeniería ambiental y suelo preferir explicaciones breves con pasos numerados cuando hay que tomar una decisión.",
+        "assistant": "Entendido: Elena Ruiz, Zaragoza, ingeniería ambiental y pasos numerados para decisiones."
+      },
+      {
+        "user": "El proyecto compara opciones de movilidad para un barrio. Queremos distinguir los datos medidos de las hipótesis, y evitar presentar una estimación como si fuera un resultado confirmado.",
+        "assistant": "Anotado. Separaré observaciones confirmadas de hipótesis y estimaciones."
+      },
+      {
+        "user": "La revisión del material se hará los jueves. Las notas deben conservar la fecha de origen y el nombre de la fuente, porque podemos recibir versiones nuevas del mismo informe.",
+        "assistant": "De acuerdo. Para las notas, conservaré fecha de origen y fuente."
+      },
+      {
+        "user": "En los ejemplos de la prueba, usa euros para costes, kilómetros para distancias y minutos para duración. Si aparece una unidad distinta, indícala explícitamente en vez de convertirla en silencio.",
+        "assistant": "Entendido. Mantendré las unidades declaradas y señalaré cualquier conversión."
+      },
+      {
+        "user": "La iniciativa tiene tres líneas: seguridad peatonal, acceso al transporte público y calidad del aire. Si resumimos el historial más adelante, conserva las decisiones y cifras que puedan cambiar una recomendación.",
+        "assistant": "Anotado. Priorizaré decisiones y cifras relevantes para las recomendaciones."
+      },
+      {
+        "user": "Para comparar dos propuestas, presenta primero el criterio, luego los datos disponibles y finalmente una conclusión con sus límites. No inventes datos que falten.",
+        "assistant": "De acuerdo. Usaré criterio, datos disponibles y conclusión con límites, sin rellenar datos ausentes."
+      },
+      {
+        "user": "Una nota de trabajo indica que el tramo de prueba mide 1,8 kilómetros. Es una cifra sintética para el ejercicio, no una medición de una calle real.",
+        "assistant": "Entendido. Registraré 1,8 kilómetros como dato sintético del ejercicio."
+      },
+      {
+        "user": "Cuando haya información contradictoria, muestra las dos versiones y pide revisar la fuente. No elijas una solo porque aparezca en el mensaje más reciente.",
+        "assistant": "De acuerdo. Haré visibles las contradicciones y señalaré que hay que revisar la fuente."
+      },
+      {
+        "user": "Para una tabla, usa las columnas alternativa, evidencia, coste y limitación. Si una celda no tiene dato comprobado, escribe ‘sin dato’.",
+        "assistant": "Entendido. Usaré esas columnas y marcaré los datos no disponibles como ‘sin dato’."
+      },
+      {
+        "user": "El equipo ficticio se reunirá el 18 de marzo para revisar el borrador. Esa fecha es parte del escenario de prueba y no representa un evento real.",
+        "assistant": "Anotado: revisión ficticia el 18 de marzo."
+      },
+      {
+        "user": "Antes de cerrar una recomendación, comprueba que las unidades, la fuente y el nivel de certeza estén claros. Si no puedes comprobar un valor, dilo de forma directa.",
+        "assistant": "De acuerdo. Comprobaré unidades, fuente y certeza, e indicaré los valores que no pueda verificar."
+      }
+    ],
+    "summary_prompt": "Resume la conversación para continuarla después en un máximo de 60 palabras. Conserva literalmente el nombre, la ciudad, el código, las cifras y las preferencias relevantes. No inventes datos. Devuelve solo el resumen breve en español.",
+    "summary_system": "Eres un asistente que compacta una conversación ficticia. Conserva con exactitud hechos, nombres, códigos, fechas, unidades y preferencias importantes. Distingue los datos sintéticos de los hechos reales. No inventes ni completes información ausente."
+  },
+  "summary_generation": {
+    "response": "Elena Ruiz (Zaragoza), código 0FCA654A. Proyecto movilidad: seguridad peatonal, transporte, aire. Revisión notas jueves. Tramo sintético 1,8 km. Reunión ficticia 18 marzo. Tablas con columnas específicas y 'sin dato'. Unidades declaradas (€, km, min). Separar hechos de hipótesis.",
+    "done_reason": "stop",
+    "expected_value_found": null,
+    "prompt_eval_count": 897,
+    "prompt_eval_cached_count": 0,
+    "prompt_eval_duration_seconds": 37.666,
+    "eval_count": 85,
+    "eval_duration_seconds": 23.446,
+    "wall_seconds": 61.21,
+    "mem_available_mib_min": 1136.55,
+    "mem_available_mib_max": 2231.98,
+    "swap_used_mib_min": 3345.91,
+    "swap_used_mib_max": 4095.99,
+    "ollama_rss_mib_min": 7337.29,
+    "ollama_rss_mib_max": 7515.95
+  },
+  "summary_text": "Elena Ruiz (Zaragoza), código 0FCA654A. Proyecto movilidad: seguridad peatonal, transporte, aire. Revisión notas jueves. Tramo sintético 1,8 km. Reunión ficticia 18 marzo. Tablas con columnas específicas y 'sin dato'. Unidades declaradas (€, km, min). Separar hechos de hipótesis.",
+  "runs": [
+    {
+      "id": "historial_4_turnos",
+      "note": "Pregunta fija; se añaden turnos ficticios al mismo historial y el marcador queda al principio.",
+      "response": "0FCA654A",
+      "done_reason": "stop",
+      "expected_value_found": true,
+      "prompt_eval_count": 354,
+      "prompt_eval_cached_count": 0,
+      "prompt_eval_duration_seconds": 13.164,
+      "eval_count": 8,
+      "eval_duration_seconds": 1.767,
+      "wall_seconds": 14.997,
+      "mem_available_mib_min": 1315.46,
+      "mem_available_mib_max": 1557.71,
+      "swap_used_mib_min": 2819.15,
+      "swap_used_mib_max": 2819.25,
+      "ollama_rss_mib_min": 6709.62,
+      "ollama_rss_mib_max": 6867.55
+    },
+    {
+      "id": "historial_8_turnos",
+      "note": "Pregunta fija; se añaden turnos ficticios al mismo historial y el marcador queda al principio.",
+      "response": "0FCA654A",
+      "done_reason": "stop",
+      "expected_value_found": true,
+      "prompt_eval_count": 613,
+      "prompt_eval_cached_count": 0,
+      "prompt_eval_duration_seconds": 22.661,
+      "eval_count": 8,
+      "eval_duration_seconds": 1.767,
+      "wall_seconds": 24.453,
+      "mem_available_mib_min": 1469.14,
+      "mem_available_mib_max": 1647.85,
+      "swap_used_mib_min": 2815.3,
+      "swap_used_mib_max": 2819.15,
+      "ollama_rss_mib_min": 6817.52,
+      "ollama_rss_mib_max": 6939.43
+    },
+    {
+      "id": "historial_12_turnos",
+      "note": "Pregunta fija; se añaden turnos ficticios al mismo historial y el marcador queda al principio.",
+      "response": "0FCA654A",
+      "done_reason": "stop",
+      "expected_value_found": true,
+      "prompt_eval_count": 864,
+      "prompt_eval_cached_count": 101,
+      "prompt_eval_duration_seconds": 28.667,
+      "eval_count": 8,
+      "eval_duration_seconds": 1.747,
+      "wall_seconds": 30.447,
+      "mem_available_mib_min": 1442.8,
+      "mem_available_mib_max": 1503.32,
+      "swap_used_mib_min": 2813.66,
+      "swap_used_mib_max": 2815.3,
+      "ollama_rss_mib_min": 6889.6,
+      "ollama_rss_mib_max": 6990.39
+    },
+    {
+      "id": "historial_12_turnos_repetido",
+      "note": "Repetición exacta del prompt completo de 12 turnos para comprobar reutilización observable.",
+      "response": "0FCA654A",
+      "done_reason": "stop",
+      "expected_value_found": true,
+      "prompt_eval_count": 864,
+      "prompt_eval_cached_count": 860,
+      "prompt_eval_duration_seconds": 0.396,
+      "eval_count": 8,
+      "eval_duration_seconds": 1.767,
+      "wall_seconds": 2.193,
+      "mem_available_mib_min": 1446.61,
+      "mem_available_mib_max": 1456.51,
+      "swap_used_mib_min": 2813.59,
+      "swap_used_mib_max": 2813.66,
+      "ollama_rss_mib_min": 6990.47,
+      "ollama_rss_mib_max": 6990.72
+    },
+    {
+      "id": "marcador_medio",
+      "note": "Mismo número de turnos y pregunta; se desplaza el dato relevante dentro del historial.",
+      "response": "0FCA654A",
+      "done_reason": "stop",
+      "expected_value_found": true,
+      "prompt_eval_count": 864,
+      "prompt_eval_cached_count": 0,
+      "prompt_eval_duration_seconds": 32.272,
+      "eval_count": 8,
+      "eval_duration_seconds": 1.831,
+      "wall_seconds": 34.196,
+      "mem_available_mib_min": 1254.76,
+      "mem_available_mib_max": 1456.51,
+      "swap_used_mib_min": 2812.38,
+      "swap_used_mib_max": 2842.09,
+      "ollama_rss_mib_min": 6990.73,
+      "ollama_rss_mib_max": 7168.67
+    },
+    {
+      "id": "marcador_final",
+      "note": "Mismo número de turnos y pregunta; se desplaza el dato relevante dentro del historial.",
+      "response": "0FCA654A",
+      "done_reason": "stop",
+      "expected_value_found": true,
+      "prompt_eval_count": 864,
+      "prompt_eval_cached_count": 352,
+      "prompt_eval_duration_seconds": 23.021,
+      "eval_count": 8,
+      "eval_duration_seconds": 2.211,
+      "wall_seconds": 25.314,
+      "mem_available_mib_min": 1077.98,
+      "mem_available_mib_max": 1481.53,
+      "swap_used_mib_min": 2842.08,
+      "swap_used_mib_max": 3376.21,
+      "ollama_rss_mib_min": 7168.82,
+      "ollama_rss_mib_max": 7337.14
+    },
+    {
+      "id": "resumen_compactado",
+      "note": "Se genera un resumen desde el historial completo y se pregunta usando solo ese resumen.",
+      "response": "0FCA654A",
+      "done_reason": "stop",
+      "expected_value_found": true,
+      "prompt_eval_count": 184,
+      "prompt_eval_cached_count": 0,
+      "prompt_eval_duration_seconds": 7.045,
+      "eval_count": 8,
+      "eval_duration_seconds": 1.968,
+      "wall_seconds": 9.108,
+      "mem_available_mib_min": 1983.63,
+      "mem_available_mib_max": 2232.01,
+      "swap_used_mib_min": 4075.95,
+      "swap_used_mib_max": 4079.13,
+      "ollama_rss_mib_min": 7516.23,
+      "ollama_rss_mib_max": 7647.42
+    }
+  ],
+  "ollama_process_after_run": {
+    "name": "qwen3.5:9b",
+    "model": "qwen3.5:9b",
+    "size": 6187856689,
+    "digest": "56671c2ab9385f9cfcb404638e32cd62d88e3501d44822208363c010179a3c90",
+    "details": {
+      "parent_model": "",
+      "format": "gguf",
+      "family": "qwen35",
+      "families": [
+        "qwen35"
+      ],
+      "parameter_size": "9.0B",
+      "quantization_level": "Q4_K_M"
+    },
+    "expires_at": "2026-12-13T12:43:01.806822546+01:00",
+    "size_vram": 0,
+    "context_length": 4096,
+    "runner": "llamacpp"
+  }
+}
