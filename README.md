@@ -2,6 +2,8 @@
 
 Este repositorio reúne los recursos prácticos de los dos temas de la [wiki](https://github.com/IvanCS-Chenfu/Agentes-de-IA/wiki). En la primera versión, las explicaciones teóricas están en la wiki; los ejercicios, figuras y vídeos completos se añadirán después de aceptar su texto, subapartado por subapartado.
 
+La rama `main` incluye también una copia de las páginas Markdown y figuras de la Wiki, conservando sus rutas, para que el material teórico quede disponible junto a los recursos prácticos. La Wiki de GitHub continúa siendo el espacio de navegación publicado.
+
 ## Estructura
 
 - `fundamentos-y-entrenamiento-de-modelos-de-ia/`: carpetas por apartado para ejercicios y figuras del tema 1. El desarrollo práctico de este tema queda pendiente mientras se empieza por el tema 2.

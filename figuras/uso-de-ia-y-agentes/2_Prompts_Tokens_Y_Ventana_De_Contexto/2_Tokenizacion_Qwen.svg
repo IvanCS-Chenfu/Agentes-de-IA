@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1200 900" role="img" aria-labelledby="title desc">
+  <title id="title">Conteo directo de una entrada en Qwen, Ollama y GPT-6 Luna</title>
+  <desc id="desc">La cadena La ingeniería requiere medidas fiables se mide como texto aislado por Qwen, como petición de chat completa por Ollama y como entrada directa a la API de GPT-6 Luna sin ejecutar Codex. Los conteos son 8, 20 y 12.</desc>
+  <defs>
+    <style>
+      text { font-family: system-ui, -apple-system, Segoe UI, sans-serif; fill: #18212f; }
+      .title { font-size: 34px; font-weight: 700; }
+      .subtitle { font-size: 19px; fill: #465467; }
+      .lane-title { font-size: 23px; font-weight: 700; }
+      .body { font-size: 18px; }
+      .small { font-size: 15px; fill: #4a586b; }
+      .count { font-size: 22px; font-weight: 700; }
+      .token { font-size: 16px; font-weight: 600; }
+      .id { font-size: 13px; fill: #405066; }
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#58677b"/></marker>
+  </defs>
+  <rect width="1200" height="900" fill="#f5f7fb"/>
+  <text x="56" y="66" class="title">Una entrada, tres conteos de tokens</text>
+  <text x="56" y="101" class="subtitle">Ejemplo observado: «La ingeniería requiere medidas fiables.»</text>
+
+  <rect x="48" y="132" width="1104" height="246" rx="18" fill="#ffffff" stroke="#c9d4e2" stroke-width="2"/>
+  <circle cx="83" cy="174" r="18" fill="#dbeafe"/><text x="83" y="181" text-anchor="middle" class="body" font-weight="700">1</text>
+  <text x="116" y="182" class="lane-title">Texto literal + tokenizer oficial de Qwen3.5</text>
+  <text x="80" y="220" class="small">Texto aislado; sin tokens especiales añadidos (add_special_tokens=False)</text>
+  <g>
+    <rect x="80" y="244" width="66" height="48" rx="8" fill="#e0f2fe" stroke="#38a3d5"/><text x="113" y="273" text-anchor="middle" class="token">La</text><text x="113" y="315" text-anchor="middle" class="id">8482</text>
+    <rect x="151" y="244" width="104" height="48" rx="8" fill="#dbeafe" stroke="#5584d5"/><text x="203" y="273" text-anchor="middle" class="token">␠ingen</text><text x="203" y="315" text-anchor="middle" class="id">43877</text>
+    <rect x="260" y="244" width="88" height="48" rx="8" fill="#dbeafe" stroke="#5584d5"/><text x="304" y="273" text-anchor="middle" class="token">iería</text><text x="304" y="315" text-anchor="middle" class="id">165306</text>
+    <rect x="353" y="244" width="112" height="48" rx="8" fill="#ede9fe" stroke="#8872d6"/><text x="409" y="273" text-anchor="middle" class="token">␠requiere</text><text x="409" y="315" text-anchor="middle" class="id">183818</text>
+    <rect x="470" y="244" width="112" height="48" rx="8" fill="#ede9fe" stroke="#8872d6"/><text x="526" y="273" text-anchor="middle" class="token">␠medidas</text><text x="526" y="315" text-anchor="middle" class="id">79190</text>
+    <rect x="587" y="244" width="106" height="48" rx="8" fill="#fef3c7" stroke="#e7ae2c"/><text x="640" y="273" text-anchor="middle" class="token">␠fiable</text><text x="640" y="315" text-anchor="middle" class="id">212151</text>
+    <rect x="698" y="244" width="44" height="48" rx="8" fill="#fef3c7" stroke="#e7ae2c"/><text x="720" y="273" text-anchor="middle" class="token">s</text><text x="720" y="315" text-anchor="middle" class="id">82</text>
+    <rect x="747" y="244" width="44" height="48" rx="8" fill="#f1f5f9" stroke="#94a3b8"/><text x="769" y="273" text-anchor="middle" class="token">.</text><text x="769" y="315" text-anchor="middle" class="id">13</text>
+  </g>
+  <text x="850" y="276" class="count" fill="#175a8a">8 tokens</text>
+  <text x="850" y="306" class="small">piezas del texto literal</text>
+
+  <path d="M 600 386 L 600 420" stroke="#58677b" stroke-width="3" marker-end="url(#arrow)"/>
+  <rect x="48" y="430" width="1104" height="174" rx="18" fill="#ffffff" stroke="#c9d4e2" stroke-width="2"/>
+  <circle cx="83" cy="472" r="18" fill="#dcfce7"/><text x="83" y="479" text-anchor="middle" class="body" font-weight="700">2</text>
+  <text x="116" y="480" class="lane-title">Mensaje user → API de chat de Ollama → Qwen3.5</text>
+  <rect x="82" y="506" width="420" height="60" rx="10" fill="#f1f5f9" stroke="#cbd5e1"/>
+  <text x="102" y="533" class="body">{ role: "user", content: texto }</text>
+  <text x="102" y="555" class="small">La petición pasa por la plantilla/formato de chat.</text>
+  <path d="M 522 536 L 670 536" stroke="#58677b" stroke-width="3" marker-end="url(#arrow)"/>
+  <text x="710" y="535" class="count" fill="#18734a">prompt_eval_count = 20</text>
+  <text x="710" y="564" class="small">conteo de la petición completa procesada</text>
+
+  <path d="M 600 612 L 600 646" stroke="#58677b" stroke-width="3" marker-end="url(#arrow)"/>
+  <rect x="48" y="656" width="1104" height="174" rx="18" fill="#ffffff" stroke="#c9d4e2" stroke-width="2"/>
+  <circle cx="83" cy="698" r="18" fill="#ffedd5"/><text x="83" y="705" text-anchor="middle" class="body" font-weight="700">3</text>
+  <text x="116" y="706" class="lane-title">Texto literal → contador de entrada de GPT-6 Luna</text>
+  <rect x="82" y="732" width="420" height="60" rx="10" fill="#f1f5f9" stroke="#cbd5e1"/>
+  <text x="102" y="759" class="body">Solo el texto de muestra</text>
+  <text x="102" y="781" class="small">sin instrucciones, herramientas ni historial</text>
+  <path d="M 522 762 L 670 762" stroke="#58677b" stroke-width="3" marker-end="url(#arrow)"/>
+  <text x="710" y="761" class="count" fill="#a84e12">input_tokens = 12</text>
+  <text x="710" y="790" class="small">formato de petición incluido; sin generar respuesta</text>
+
+  <text x="56" y="866" class="body" font-weight="700">Las APIs cuentan también el formato del mensaje; Qwen cuenta el texto literal. Codex añade el contexto de su arnés.</text>
+</svg>

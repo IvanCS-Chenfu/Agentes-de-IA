@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="790" viewBox="0 0 1200 790" role="img" aria-labelledby="title desc">
+  <title id="title">Qué optimiza un servidor de inferencia</title>
+  <desc id="desc">Tres esquemas muestran el ciclo prefill y decode con caché KV, el reemplazo de peticiones en batching continuo y la diferencia entre procesar dos solicitudes con una o dos ranuras paralelas.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#526579"/></marker>
+    <style>
+      text{font-family:Inter,Segoe UI,Arial,sans-serif;fill:#16283b}.title{font-size:28px;font-weight:700}.paneltitle{font-size:20px;font-weight:700}.label{font-size:15px}.small{font-size:13px}.muted{fill:#4d6275}.blue{fill:#dcecff;stroke:#3875b8}.green{fill:#e2f4e8;stroke:#398154}.gold{fill:#fff0cd;stroke:#b7851f}.purple{fill:#eee6ff;stroke:#7450a5}.box{stroke-width:2;rx:12}.line{fill:none;stroke:#526579;stroke-width:2.5;marker-end:url(#arrow)}.dashed{stroke-dasharray:7 6}
+    </style>
+  </defs>
+  <rect width="1200" height="790" fill="#f7f9fc"/>
+  <text x="48" y="52" class="title">Optimizar inferencia: etapas, memoria y concurrencia</text>
+
+  <rect x="36" y="82" width="1128" height="204" rx="18" fill="#fff" stroke="#d5dee8"/>
+  <text x="60" y="116" class="paneltitle">1 · Una petición: prefill y decode</text>
+  <rect x="65" y="145" width="180" height="74" class="box blue"/>
+  <text x="155" y="175" text-anchor="middle" class="label">Prompt</text><text x="155" y="198" text-anchor="middle" class="small muted">tokens de entrada</text>
+  <path d="M245 182 H315" class="line"/>
+  <rect x="320" y="145" width="220" height="74" class="box gold"/>
+  <text x="430" y="175" text-anchor="middle" class="label">Prefill</text><text x="430" y="198" text-anchor="middle" class="small muted">procesa la entrada</text>
+  <path d="M540 182 H610" class="line"/>
+  <rect x="615" y="145" width="230" height="74" class="box green"/>
+  <text x="730" y="175" text-anchor="middle" class="label">Decode</text><text x="730" y="198" text-anchor="middle" class="small muted">genera tokens paso a paso</text>
+  <path d="M845 182 H915" class="line"/>
+  <rect x="920" y="145" width="180" height="74" class="box blue"/>
+  <text x="1010" y="175" text-anchor="middle" class="label">Respuesta</text><text x="1010" y="198" text-anchor="middle" class="small muted">tokens de salida</text>
+  <rect x="365" y="237" width="410" height="31" rx="9" class="box purple"/>
+  <text x="570" y="258" text-anchor="middle" class="small">Caché KV: estado de atención reutilizado durante decode</text>
+  <path d="M430 219 V235" class="line"/><path d="M730 219 V235" class="line"/>
+
+  <rect x="36" y="304" width="548" height="220" rx="18" fill="#fff" stroke="#d5dee8"/>
+  <text x="60" y="339" class="paneltitle">2 · Batching continuo</text>
+  <text x="66" y="371" class="small muted">Lote fijo</text>
+  <rect x="66" y="388" width="175" height="44" rx="8" class="box blue"/><text x="153" y="415" text-anchor="middle" class="label">A · larga</text>
+  <rect x="66" y="440" width="175" height="44" rx="8" class="box green"/><text x="153" y="467" text-anchor="middle" class="label">B · termina</text>
+  <text x="252" y="467" class="small muted">ranura ociosa hasta acabar A</text>
+  <text x="354" y="371" class="small muted">Replanificación continua</text>
+  <rect x="354" y="388" width="150" height="44" rx="8" class="box blue"/><text x="429" y="415" text-anchor="middle" class="label">A · sigue</text>
+  <rect x="354" y="440" width="150" height="44" rx="8" class="box green"/><text x="429" y="467" text-anchor="middle" class="label">C · entra</text>
+  <path d="M500 462 H548" class="line"/>
+  <text x="60" y="506" class="small muted">Al terminar una secuencia, el planificador puede admitir otra.</text>
+
+  <rect x="604" y="304" width="560" height="220" rx="18" fill="#fff" stroke="#d5dee8"/>
+  <text x="628" y="339" class="paneltitle">3 · Dos clientes, distinto límite paralelo</text>
+  <text x="635" y="371" class="small muted">OLLAMA_NUM_PARALLEL=1</text>
+  <rect x="635" y="388" width="198" height="41" rx="8" class="box blue"/><text x="734" y="414" text-anchor="middle" class="label">Cliente A → servidor</text>
+  <rect x="635" y="438" width="198" height="41" fill="#f3f5f8" stroke="#9aa8b7" stroke-width="2" rx="8"/><text x="734" y="464" text-anchor="middle" class="label">Cliente B espera</text>
+  <text x="854" y="371" class="small muted">OLLAMA_NUM_PARALLEL=2</text>
+  <rect x="854" y="388" width="198" height="41" rx="8" class="box blue"/><text x="953" y="414" text-anchor="middle" class="label">Cliente A → ranura 1</text>
+  <rect x="854" y="438" width="198" height="41" rx="8" class="box green"/><text x="953" y="464" text-anchor="middle" class="label">Cliente B → ranura 2</text>
+  <text x="628" y="506" class="small muted">Más paralelismo puede requerir más memoria para las cachés KV.</text>
+
+  <rect x="36" y="542" width="1128" height="210" rx="18" fill="#fff" stroke="#d5dee8"/>
+  <text x="60" y="578" class="paneltitle">Dónde puede ayudar speculative decoding</text>
+  <rect x="74" y="608" width="235" height="62" class="box purple"/><text x="191" y="635" text-anchor="middle" class="label">Modelo borrador</text><text x="191" y="656" text-anchor="middle" class="small muted">propone tokens</text>
+  <path d="M309 639 H410" class="line"/>
+  <rect x="415" y="608" width="250" height="62" class="box gold"/><text x="540" y="635" text-anchor="middle" class="label">Modelo objetivo</text><text x="540" y="656" text-anchor="middle" class="small muted">verifica las propuestas</text>
+  <path d="M665 639 H765" class="line"/>
+  <rect x="770" y="608" width="320" height="62" class="box green"/><text x="930" y="635" text-anchor="middle" class="label">Acepta tokens o continúa</text><text x="930" y="656" text-anchor="middle" class="small muted">la ganancia depende de aceptación y coste</text>
+  <text x="60" y="710" class="small muted">Los esquemas muestran mecanismos posibles; las mediciones de la práctica observan latencia y recursos, no el algoritmo interno.</text>
+</svg>

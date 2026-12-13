@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="590" viewBox="0 0 1180 590" role="img" aria-labelledby="title desc">
+  <title id="title">Comparación de dos prompts en Ollama y Codex</title>
+  <desc id="desc">La misma tarea y notas se expresan como prompt inicial y prompt mejorado. Cada texto se envía por separado a Qwen mediante un mensaje user de la API Ollama y a GPT-6 Luna mediante stdin de Codex CLI. Las cuatro respuestas se revisan con la misma rúbrica.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#526579"/></marker>
+    <style>
+      text{font-family:Arial,Helvetica,sans-serif;fill:#172b3a}.title{font-size:27px;font-weight:700}.head{font-size:19px;font-weight:700}.body{font-size:16px}.small{font-size:14px}.box{rx:16;stroke-width:2}.arr{stroke:#526579;stroke-width:2.5;fill:none;marker-end:url(#arrow)}
+    </style>
+  </defs>
+  <rect width="1180" height="590" rx="24" fill="#f5f8fb"/>
+  <text x="40" y="48" class="title">Una tarea · dos formulaciones · dos entornos · cuatro respuestas</text>
+  <rect x="40" y="90" width="245" height="155" class="box" fill="#e6f0fa" stroke="#6b9bc8"/>
+  <text x="60" y="124" class="head">Datos comunes</text>
+  <text x="60" y="157" class="body">Notas ficticias [N1]–[N6]</text>
+  <text x="60" y="187" class="body">Misma reunión y hechos</text>
+  <text x="60" y="217" class="body">Sin historial previo</text>
+  <rect x="335" y="75" width="340" height="180" class="box" fill="#fff0d9" stroke="#d79538"/>
+  <text x="360" y="112" class="head">Prompt inicial</text>
+  <text x="360" y="150" class="body">«Resume estas notas</text>
+  <text x="360" y="178" class="body">y dime qué se decidió»</text>
+  <text x="360" y="220" class="small">Petición breve y ambigua</text>
+  <rect x="335" y="300" width="340" height="210" class="box" fill="#e7f4ec" stroke="#58a477"/>
+  <text x="360" y="337" class="head">Prompt mejorado</text>
+  <text x="360" y="375" class="body">Objetivo + límites + evidencia</text>
+  <text x="360" y="405" class="body">Acuerdos vs. pendientes</text>
+  <text x="360" y="435" class="body">Formato + «no inventes»</text>
+  <text x="360" y="477" class="small">La misma tarea con criterios explícitos</text>
+  <rect x="745" y="83" width="385" height="186" class="box" fill="#e8eefa" stroke="#7c88c7"/>
+  <text x="770" y="120" class="head">Qwen3.5 9B · Ollama</text>
+  <text x="770" y="158" class="body">POST /api/chat</text>
+  <text x="770" y="188" class="body">messages: [{role: user, content: prompt}]</text>
+  <text x="770" y="228" class="small">Sin system, historial ni herramientas</text>
+  <rect x="745" y="326" width="385" height="184" class="box" fill="#f0eafa" stroke="#9874bd"/>
+  <text x="770" y="363" class="head">GPT-6 Luna · Codex CLI</text>
+  <text x="770" y="401" class="body">codex exec --model gpt-6-luna -</text>
+  <text x="770" y="431" class="body">El prompt completo entra por stdin</text>
+  <text x="770" y="471" class="small">Con arnés e instrucciones de Codex</text>
+  <path d="M285 167 H325" class="arr"/><path d="M285 168 C305 168 305 397 325 397" class="arr"/>
+  <path d="M675 165 H704" class="arr"/><path d="M675 396 H704" class="arr"/><path d="M704 165 V396" stroke="#526579" stroke-width="2.5" fill="none"/><text x="685" y="285" class="small" transform="rotate(-90 685 285)">P1 y P2 reutilizados</text>
+  <path d="M704 176 H735" class="arr"/><path d="M704 418 H735" class="arr"/>
+  <rect x="335" y="530" width="795" height="40" rx="12" fill="#173b55"/>
+  <text x="355" y="557" font-size="16" font-weight="700" fill="#fff">4 respuestas → misma rúbrica manual: hechos · acuerdos · incertidumbre · referencias [N#]</text>
+  <path d="M1130 176 H1150 V520 H1090 V530" class="arr"/><path d="M937 510 V520 H1080 V530" class="arr"/>
+</svg>
