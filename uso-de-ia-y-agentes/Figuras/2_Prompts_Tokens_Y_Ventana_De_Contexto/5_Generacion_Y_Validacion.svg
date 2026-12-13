@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1320" height="790" viewBox="0 0 1320 790" role="img" aria-labelledby="title desc">
+  <title id="title">Generación token a token y validación de una respuesta JSON</title>
+  <desc id="desc">La petición y sus parámetros producen puntuaciones para el siguiente token. Una estrategia selecciona un token y lo añade al contexto hasta alcanzar una parada. Después, una aplicación puede validar sintaxis JSON, estructura y significado.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#365f91"/></marker>
+    <style>
+      text { font-family: system-ui, sans-serif; fill: #172b4d; }
+      .title { font-size: 30px; font-weight: 700; }
+      .subtitle { font-size: 17px; fill: #42526e; }
+      .head { font-size: 19px; font-weight: 700; }
+      .body { font-size: 16px; }
+      .small { font-size: 14px; fill: #42526e; }
+      .box { stroke: #365f91; stroke-width: 2; rx: 14; }
+      .line { fill: none; stroke: #365f91; stroke-width: 2.5; marker-end: url(#arrow); }
+      .loop { fill: none; stroke: #7b61a8; stroke-width: 2.5; marker-end: url(#arrow); }
+    </style>
+  </defs>
+  <rect width="1320" height="790" fill="#f7f9fc"/>
+  <text x="52" y="58" class="title">De la selección de tokens a una salida validada</text>
+  <text x="52" y="91" class="subtitle">Los parámetros influyen en la generación; la validación de la aplicación comprueba lo que recibe.</text>
+
+  <rect x="55" y="145" width="230" height="130" class="box" fill="#e9f2ff"/>
+  <text x="170" y="180" text-anchor="middle" class="head">Entrada y opciones</text>
+  <text x="170" y="210" text-anchor="middle" class="body">prompt + contexto</text>
+  <text x="170" y="237" text-anchor="middle" class="small">temperature · top-k · top-p</text>
+  <text x="170" y="258" text-anchor="middle" class="small">máximo · parada</text>
+
+  <rect x="355" y="145" width="220" height="130" class="box" fill="#eaf7f0"/>
+  <text x="465" y="180" text-anchor="middle" class="head">Puntuaciones</text>
+  <text x="465" y="210" text-anchor="middle" class="body">opciones para</text>
+  <text x="465" y="235" text-anchor="middle" class="body">el siguiente token</text>
+  <text x="465" y="258" text-anchor="middle" class="small">distribución de candidatos</text>
+
+  <rect x="650" y="145" width="250" height="130" class="box" fill="#fff4df"/>
+  <text x="775" y="180" text-anchor="middle" class="head">Estrategia de selección</text>
+  <text x="775" y="211" text-anchor="middle" class="body">greedy o muestreo</text>
+  <text x="775" y="239" text-anchor="middle" class="small">los filtros y parámetros</text>
+  <text x="775" y="260" text-anchor="middle" class="small">cambian las opciones</text>
+
+  <rect x="975" y="145" width="275" height="130" class="box" fill="#f0eaff"/>
+  <text x="1112" y="180" text-anchor="middle" class="head">Token añadido</text>
+  <text x="1112" y="211" text-anchor="middle" class="body">se incorpora al contexto</text>
+  <text x="1112" y="239" text-anchor="middle" class="small">y condiciona el siguiente paso</text>
+  <text x="1112" y="260" text-anchor="middle" class="small">hasta parar o llegar al límite</text>
+
+  <path d="M285 210 H350" class="line"/>
+  <path d="M575 210 H645" class="line"/>
+  <path d="M900 210 H970" class="line"/>
+  <path d="M1110 278 V333 H465 V282" class="loop"/>
+  <text x="780" y="325" text-anchor="middle" class="small" fill="#7b61a8">repetir con el contexto actualizado</text>
+
+  <rect x="125" y="385" width="1070" height="74" rx="13" fill="#e7edf5" stroke="#9aa9bd" stroke-width="1.5"/>
+  <text x="660" y="416" text-anchor="middle" class="head">Respuesta generada</text>
+  <text x="660" y="443" text-anchor="middle" class="small">Pedir JSON en el prompt o activar un formato/esquema restringido afecta a la forma de salida, no a la verdad de los datos.</text>
+  <path d="M1112 278 V360 H660 V380" class="line"/>
+
+  <rect x="75" y="530" width="250" height="150" class="box" fill="#e9f2ff"/>
+  <text x="200" y="567" text-anchor="middle" class="head">1 · Sintaxis</text>
+  <text x="200" y="601" text-anchor="middle" class="body">¿Se puede parsear</text>
+  <text x="200" y="626" text-anchor="middle" class="body">como JSON?</text>
+  <text x="200" y="656" text-anchor="middle" class="small">comillas, comas, tipos JSON</text>
+
+  <rect x="535" y="530" width="250" height="150" class="box" fill="#eaf7f0"/>
+  <text x="660" y="567" text-anchor="middle" class="head">2 · Estructura</text>
+  <text x="660" y="601" text-anchor="middle" class="body">¿Tiene campos</text>
+  <text x="660" y="626" text-anchor="middle" class="body">y tipos esperados?</text>
+  <text x="660" y="656" text-anchor="middle" class="small">esquema, rangos, campos extra</text>
+
+  <rect x="995" y="530" width="250" height="150" class="box" fill="#fff4df"/>
+  <text x="1120" y="567" text-anchor="middle" class="head">3 · Significado</text>
+  <text x="1120" y="601" text-anchor="middle" class="body">¿Los valores tienen</text>
+  <text x="1120" y="626" text-anchor="middle" class="body">sentido y evidencia?</text>
+  <text x="1120" y="656" text-anchor="middle" class="small">reglas de negocio y fuente</text>
+
+  <path d="M660 459 V495 H200 V525" class="line"/>
+  <path d="M325 605 H530" class="line"/>
+  <path d="M785 605 H990" class="line"/>
+  <text x="660" y="735" text-anchor="middle" class="subtitle">Formato válido ≠ contenido correcto: el programa debe comprobar ambos.</text>
+</svg>

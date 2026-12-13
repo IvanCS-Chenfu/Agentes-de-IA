@@ -1,0 +1,14 @@
+{
+  "title": "Pedido sintético para extracción estructurada",
+  "source": "Pedido PED-2042. Cliente: Marta Soler. Producto: lámparas LED. Cantidad: 3 unidades. Precio por unidad: 18,50 EUR. Transporte: 5,00 EUR. El importe final del comprobante es 60,50 EUR. Usa ese importe final como total y no inventes impuestos.",
+  "expected": {
+    "pedido_id": "PED-2042",
+    "cliente": "Marta Soler",
+    "producto": "lámparas LED",
+    "unidades": 3,
+    "precio_unitario_eur": 18.5,
+    "transporte_eur": 5.0,
+    "total_eur": 60.5
+  },
+  "semantic_rule": "El total debe ser unidades × precio unitario + transporte, y coincidir con el importe final indicado."
+}

@@ -1,6 +1,6 @@
 # Apartado 2 — Prompts, tokens y ventana de contexto
 
-Recursos prácticos de los subapartados 2.1–2.4. El ejercicio de **2.1** compara dos formulaciones de una misma tarea ficticia en dos entornos: Qwen3.5 9B mediante la API local de Ollama y GPT-6 Luna mediante Codex CLI. Cada texto de prompt se reutiliza literalmente en ambos.
+Recursos prácticos de los subapartados 2.1–2.5. El ejercicio de **2.1** compara dos formulaciones de una misma tarea ficticia en dos entornos: Qwen3.5 9B mediante la API local de Ollama y GPT-6 Luna mediante Codex CLI. Cada texto de prompt se reutiliza literalmente en ambos.
 
 ## 2.1 — Comparación de prompts
 
@@ -156,3 +156,34 @@ python3 uso-de-ia-y-agentes/Ejercicios/2_Prompts_Tokens_Y_Ventana_De_Contexto/4_
 En Linux se muestrean `MemAvailable`, swap y el RSS agregado de los procesos Ollama visibles. Son métricas del sistema/proceso, no bytes atribuibles a la caché KV. La API puede revelar reutilización de tokens del prompt sin exponer el tamaño de la KV cache.
 
 El test no convierte la posición de evidencia en una conclusión universal ni vuelve a probar saturación del contexto. La prueba multiagente para repartir una búsqueda y comparar su coste queda en el subapartado 6.2.
+
+## 2.5 — Generación, parámetros y salidas estructuradas
+
+### Requisitos y ejecución
+
+- Python 3.10 o posterior (solo biblioteca estándar).
+- Ollama activo y `qwen3.5:9b` disponible. Si los pesos están en el almacén del repositorio, inicia Ollama desde la raíz de `repo/` con `OLLAMA_MODELS="$PWD/modelos/almacen" ollama serve`.
+
+Desde la raíz de `repo/`, ejecuta:
+
+```bash
+python3 uso-de-ia-y-agentes/Ejercicios/2_Prompts_Tokens_Y_Ventana_De_Contexto/5_comparar_generacion_json.py
+```
+
+El programa calienta el modelo y hace tres repeticiones por condición. Guarda cada respuesta y las métricas de Ollama en `5_resultados_generacion_json.json`. El JSON incluye también un control didáctico creado por el cliente: un objeto sintáctica y estructuralmente válido pero con un total falso, para mostrar que el validador lo rechaza por semántica. Ese control no es una respuesta del modelo. La salida se puede guardar en otra ruta y se pueden ajustar las repeticiones, el contexto y el límite de generación:
+
+```bash
+python3 uso-de-ia-y-agentes/Ejercicios/2_Prompts_Tokens_Y_Ventana_De_Contexto/5_comparar_generacion_json.py --repeats 2 --output /tmp/generacion.json
+```
+
+### Qué compara y qué valida
+
+- **JSON pedido en el prompt:** el mismo texto pide un objeto JSON; el runtime no recibe un modo de formato.
+- **Modo JSON:** Ollama recibe `format: "json"`, sin restringir los campos permitidos.
+- **Esquema JSON:** Ollama recibe los campos, tipos y política de propiedades adicionales del esquema.
+- **Temperatura:** dentro de la condición de esquema, se compara `0` con `0.8`. Se mantienen `top_p=0.9` y `top_k=40`; cada ejecución guarda su semilla.
+- **Validación:** el cliente cuenta si la respuesta se puede parsear, si los campos y tipos esperados están presentes y si coinciden con la respuesta conocida y las reglas de cálculo del pedido ficticio.
+
+El calentamiento se excluye de las mediciones de las condiciones. La tabla de resultados muestra una tarea pequeña y repetida en Qwen3.5 9B; no es una evaluación general ni un benchmark. Que JSON Schema se envíe al servidor no elimina la validación del cliente: el código vuelve a comprobar lo recibido.
+
+Codex no se incluye en la comparación numérica. En esta ruta de Codex CLI no quedan expuestos `temperature`, `top_p` y `top_k` como controles equivalentes, por lo que emparejar valores sería ficticio y mezclaría diferencias del arnés con las del modelo.

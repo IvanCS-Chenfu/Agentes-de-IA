@@ -1305,7 +1305,7 @@ Los **55,1 segundos** del segundo caso local tampoco indican saturación. De ese
 
 En Qwen se solicitó `num_ctx=4096`, `temperature=0`, `seed=42`, `num_predict=64` y `think=false`; la versión local fue Ollama 0.40.21 con Qwen3.5 9B `Q4_K_M` sobre CPU. La petición con informe ocupó 1167 tokens según `prompt_eval_count`, así que en esta prueba no se alcanzó el límite solicitado. La prueba trata de disponibilidad y selección de evidencia, no vuelve a medir saturación de contexto.
 
-El marcador cambia en cada repetición; la ejecución guardada y el hash de su documento sintético están en el JSON.
+Codex informó tokens de entrada de todo el turno, con su arnés e instrucciones; ese total no se compara directamente con `prompt_eval_count` de Ollama. Las latencias tampoco forman un benchmark: la ruta Qwen fue local y la ruta Codex usa el servicio gestionado, y se realizó una sola ejecución de cada condición. El marcador cambia en cada repetición; la ejecución guardada y el hash de su documento sintético están en el JSON.
 
 El ejercicio usa Codex CLI en un workspace temporal para hacer observable la lectura de archivo; no afirma que el contenido estuviera adjunto manualmente en la extensión de VS Code. La documentación de la extensión permite añadir archivos abiertos y selecciones al prompt. En el apartado 3, cuando exista un arnés local con herramienta de lectura, repetiremos la misma tarea y podremos inspeccionar qué fragmento seleccionó.
 
@@ -1449,7 +1449,7 @@ En un modelo generativo, cada paso produce puntuaciones para los tokens posibles
 
 **Greedy decoding** elige el token de puntuación mayor en cada paso. En estrategias de muestreo, parámetros como `temperature`, `top-k` o `top-p` modifican cuáles opciones permanecen y con qué probabilidad se seleccionan. `max_new_tokens` limita la longitud generada y las secuencias de parada pueden finalizar antes. El significado exacto, los valores predeterminados y la disponibilidad dependen del runtime, del endpoint y, a veces, del modelo. Reducir temperatura no vuelve verdadera una respuesta; puede hacer más repetible la selección sin corregir información incorrecta.
 
-En la prueba local registraremos los parámetros realmente configurados. En Codex compararemos la variación y el cumplimiento que observamos, sin adjudicar valores internos que la interfaz no muestre ni suponer que la opción tenga el mismo significado en ambos sistemas.
+En la prueba local registraremos los parámetros realmente configurados. Codex solo sería comparable si expusiera esos mismos controles; en esta ejecución no lo añadimos porque Codex CLI no ofrece aquí `temperature`, `top-k` y `top-p` como opciones observables equivalentes. No atribuimos valores internos que la interfaz no muestre.
 
 Para integrar una salida con un programa, podemos pedir JSON en el prompt. Eso solo guía el modelo: puede devolver texto mal formado o valores que contradicen la tarea. Algunos servidores admiten **salida estructurada** con JSON Schema, gramáticas u otras restricciones durante la decodificación. Esta opción reduce errores de formato, pero no demuestra que los datos sean ciertos ni que cumplan reglas de negocio. La aplicación debe validar sintaxis, tipos, rangos y significado antes de usar la salida.
 
@@ -1460,9 +1460,32 @@ Para integrar una salida con un programa, podemos pedir JSON en el prompt. Eso s
 | Prompt que solicita JSON | La forma que el modelo intenta producir. | No impone por sí solo un formato válido. |
 | JSON Schema/gramática restringida | Limita las secuencias válidas que puede generar una implementación compatible. | Una salida sintácticamente válida puede ser falsa o semánticamente inválida. |
 
-> TODO — Código principal: comparar varias configuraciones sobre una tarea de extracción fija; validar cada salida primero como JSON y después contra reglas semánticas. Si el runtime admite JSON Schema restringido, contrastarlo con JSON solicitado solo en el prompt.
->
-> TODO — Recurso visual principal: mostrar puntuaciones → selección del siguiente token → repetición de generación, y separar validación sintáctica de validación semántica.
+#### 🧪 Ejemplo integrado: extracción estructurada
+
+El ejercicio usa un pedido ficticio con una respuesta conocida. Envía la misma petición a Qwen mediante la API de Ollama en tres modos: JSON solicitado en el prompt, `format: "json"` y un esquema JSON enviado en `format`. Mantiene fija la tarea y los controles `top_p` y `top_k`; después cambia únicamente `temperature` de 0 a 0,8 en la condición con esquema.
+
+El cliente comprueba tres cosas por separado: si puede parsear la salida, si cumple los campos y tipos esperados, y si los valores coinciden con la fuente y el cálculo del pedido. El JSON de resultados incluye además un control didáctico creado por el programa: el mismo tipo de objeto con un total falso. Pasa sintaxis y estructura, pero falla la comprobación semántica; no es una salida generada por el modelo. El validador del ejercicio comprueba este esquema concreto; no sustituye una biblioteca general de validación JSON Schema.
+
+![Flujo de generación token a token y validación de una respuesta JSON](figuras/uso-de-ia-y-agentes/2_Prompts_Tokens_Y_Ventana_De_Contexto/5_Generacion_Y_Validacion.svg)
+
+- [Código ejecutable](https://github.com/IvanCS-Chenfu/Agentes-de-IA/blob/main/uso-de-ia-y-agentes/Ejercicios/2_Prompts_Tokens_Y_Ventana_De_Contexto/5_comparar_generacion_json.py).
+- [Datos ficticios y respuesta esperada](https://github.com/IvanCS-Chenfu/Agentes-de-IA/blob/main/uso-de-ia-y-agentes/Ejercicios/2_Prompts_Tokens_Y_Ventana_De_Contexto/5_datos_extraccion.json).
+- [Resultados completos](https://github.com/IvanCS-Chenfu/Agentes-de-IA/blob/main/uso-de-ia-y-agentes/Ejercicios/2_Prompts_Tokens_Y_Ventana_De_Contexto/5_resultados_generacion_json.json).
+- [Guía de ejecución](https://github.com/IvanCS-Chenfu/Agentes-de-IA/blob/main/uso-de-ia-y-agentes/Ejercicios/2_Prompts_Tokens_Y_Ventana_De_Contexto/README.md).
+- [Figura SVG editable](https://github.com/IvanCS-Chenfu/Agentes-de-IA/blob/main/uso-de-ia-y-agentes/Figuras/2_Prompts_Tokens_Y_Ventana_De_Contexto/5_Generacion_Y_Validacion.svg).
+
+La tabla de abajo resume esta ejecución pequeña; no es una tasa general de éxito ni un benchmark. Las condiciones reutilizan el mismo texto de entrada, por lo que las peticiones posteriores pueden beneficiarse de la caché de prompt. Por esa razón las latencias se conservan para inspección, pero no se interpretan como una comparación limpia de velocidad entre formatos.
+
+La tarea sintética contenía el pedido `PED-2042`: tres lámparas a 18,50 EUR cada una y 5,00 EUR de transporte, con un total indicado de 60,50 EUR. Las ocho salidas acertaron los siete campos. En las dos muestras con `temperature=0.8`, una cambió el espaciado y produjo 89 tokens frente a 82; los valores extraídos siguieron siendo iguales. Esta muestra pequeña no demuestra que subir la temperatura mejore o empeore la calidad.
+
+| Modo | Temperature | JSON válido | Estructura correcta | Valores y cálculo correctos | Tokens generados | Generación media |
+|---|---:|---:|---:|---:|---:|---:|
+| JSON pedido en el prompt | 0 | 2/2 | 2/2 | 2/2 | 82 | 27,36 s |
+| `format: "json"` | 0 | 2/2 | 2/2 | 2/2 | 82 | 28,15 s |
+| Esquema JSON en `format` | 0 | 2/2 | 2/2 | 2/2 | 82 | 25,10 s |
+| Esquema JSON en `format` | 0,8 | 2/2 | 2/2 | 2/2 | 82 y 89 | 26,77 s |
+
+**Configuración:** Qwen3.5 9B `Q4_K_M`, Ollama 0.40.21, CPU; `top_p=0.9`, `top_k=40`, contexto 4096, salida máxima 160 y `think=false`. Se calentó el modelo antes de medir. La ejecución publicada usa dos repeticiones por condición (el programa ejecuta tres por defecto). La API informó 207 tokens en cada prompt: la primera petición tuvo 0 tokens de prompt en caché y las siete siguientes reutilizaron 203. Por ello, el primer prefill fue 10,43 s y los posteriores estuvieron entre 0,42 y 0,80 s; las latencias de pared mezclan condiciones fría y cacheada. Son dos repeticiones por condición y una sola tarea, por lo que los tiempos son descriptivos, no una comparación de rendimiento.
 
 #### ⚠️ Errores frecuentes
 
@@ -1484,14 +1507,17 @@ Los parámetros influyen en cómo se eligen tokens y cuándo termina la generaci
 | [Instrucciones y prompts](#21-instrucciones-prompts-y-salidas-comprobables) | El prompt define objetivo y forma esperada, pero no sustituye validación. |
 | [Tokens](#22-tokens-y-tokenización) | La generación avanza y suele medirse en tokens del tokenizer del modelo. |
 | [Bucle del agente](Codex-y-agente-local#31-bucle-del-agente-y-llamadas-a-herramientas) | El arnés puede interpretar una llamada estructurada, validarla y ejecutar una herramienta. |
+| [Evaluación reproducible](Evaluacion-y-automatizacion#71-comparación-reproducible-de-capacidades) | Una tarea con resultado esperado permite comprobar estructura y contenido sin puntuar solo por impresión. |
 
 #### 📚 Fuentes
 
 | Fuente | Concepto respaldado |
 |---|---|
-| [Hugging Face: parámetros de generación](https://huggingface.co/docs/transformers/main_classes/text_generation) | Temperature, top-k/top-p, longitud máxima y estrategias de caché en generación. |
-| [vLLM: structured outputs](https://docs.vllm.ai/en/stable/features/structured_outputs/) | Salidas restringidas por JSON Schema, regex o gramática y soporte concreto del servidor. |
-| [Hugging Face: chat templates](https://huggingface.co/docs/transformers/chat_templating) | La plantilla puede incluir marcadores de formato y mensajes específicos del modelo. |
+| [Ollama: parámetros del Modelfile](https://docs.ollama.com/modelfile#valid-parameters-and-values) | Parámetros `temperature`, `top-k`, `top-p`, longitud máxima y parada; los valores dependen del runtime. |
+| [Ollama: structured outputs](https://docs.ollama.com/capabilities/structured-outputs) | Campo `format` para JSON o esquema y validación de la respuesta en la aplicación. |
+| [Hugging Face: parámetros de generación](https://huggingface.co/docs/transformers/main_classes/text_generation) | Descripción general de estrategias de selección y parámetros; su implementación concreta varía entre runtimes. |
+
+En el runtime local `0.40.21`, la petición con JSON Schema fue aceptada y ejecutada. La disponibilidad y los valores predeterminados deben verificarse para la versión y el endpoint que se usen.
 
 ### 2.6. Modelos multimodales: texto, imagen, audio y vídeo
 

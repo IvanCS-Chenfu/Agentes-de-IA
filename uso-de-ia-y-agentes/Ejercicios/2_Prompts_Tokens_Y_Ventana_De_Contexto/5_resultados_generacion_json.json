@@ -1,0 +1,397 @@
+{
+  "metadata": {
+    "created_at_utc": "2026-12-13T16:54:16.797762+00:00",
+    "ollama_version": "0.40.21",
+    "model": "qwen3.5:9b",
+    "model_details": {
+      "parent_model": "model.gguf",
+      "format": "gguf",
+      "family": "qwen35",
+      "families": [
+        "qwen35"
+      ],
+      "parameter_size": "9.0B",
+      "quantization_level": "Q4_K_M",
+      "context_length": 262144,
+      "embedding_length": 4096,
+      "runner": "llamacpp"
+    },
+    "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.39",
+    "context": 4096,
+    "max_tokens": 160,
+    "repeats_per_condition": 2,
+    "fixed_options": {
+      "top_p": 0.9,
+      "top_k": 40,
+      "num_ctx": 4096,
+      "num_predict": 160,
+      "think": false
+    },
+    "conditions": [
+      {
+        "mode": "prompt",
+        "temperature": 0.0
+      },
+      {
+        "mode": "json",
+        "temperature": 0.0
+      },
+      {
+        "mode": "schema",
+        "temperature": 0.0
+      },
+      {
+        "mode": "schema",
+        "temperature": 0.8
+      }
+    ],
+    "warmup_wall_seconds_excluded": 19.895827,
+    "dataset": "5_datos_extraccion.json",
+    "prompt": "Extrae los datos del texto siguiente y devuélvelos como un único objeto JSON, sin Markdown ni explicaciones.\n\nCampos obligatorios:\n- pedido_id (cadena)\n- cliente (cadena)\n- producto (cadena)\n- unidades (entero)\n- precio_unitario_eur (número)\n- transporte_eur (número)\n- total_eur (número)\n\nNo inventes campos ni valores. Usa los datos explícitos del texto.\nNo incluyas propiedades distintas de las siete indicadas.\n\nTexto:\nPedido PED-2042. Cliente: Marta Soler. Producto: lámparas LED. Cantidad: 3 unidades. Precio por unidad: 18,50 EUR. Transporte: 5,00 EUR. El importe final del comprobante es 60,50 EUR. Usa ese importe final como total y no inventes impuestos.\n",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "pedido_id": {
+          "type": "string"
+        },
+        "cliente": {
+          "type": "string"
+        },
+        "producto": {
+          "type": "string"
+        },
+        "unidades": {
+          "type": "integer"
+        },
+        "precio_unitario_eur": {
+          "type": "number",
+          "minimum": 0
+        },
+        "transporte_eur": {
+          "type": "number",
+          "minimum": 0
+        },
+        "total_eur": {
+          "type": "number",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "pedido_id",
+        "cliente",
+        "producto",
+        "unidades",
+        "precio_unitario_eur",
+        "transporte_eur",
+        "total_eur"
+      ],
+      "additionalProperties": false
+    },
+    "codex_comparison": "No se incluye: Codex CLI no expone en esta prueba controles de muestreo directamente comparables con temperature/top_p/top_k de Ollama."
+  },
+  "expected": {
+    "pedido_id": "PED-2042",
+    "cliente": "Marta Soler",
+    "producto": "lámparas LED",
+    "unidades": 3,
+    "precio_unitario_eur": 18.5,
+    "transporte_eur": 5.0,
+    "total_eur": 60.5
+  },
+  "runs": [
+    {
+      "mode": "prompt",
+      "temperature": 0.0,
+      "seed": 42,
+      "content": "{\n\"pedido_id\": \"PED-2042\",\n\"cliente\": \"Marta Soler\",\n\"producto\": \"lámparas LED\",\n\"unidades\": 3,\n\"precio_unitario_eur\": 18.5,\n\"transporte_eur\": 5.0,\n\"total_eur\": 60.5\n}",
+      "json_parseable": true,
+      "json_parse_error": null,
+      "parsed": {
+        "pedido_id": "PED-2042",
+        "cliente": "Marta Soler",
+        "producto": "lámparas LED",
+        "unidades": 3,
+        "precio_unitario_eur": 18.5,
+        "transporte_eur": 5.0,
+        "total_eur": 60.5
+      },
+      "structure_valid": true,
+      "structure_errors": [],
+      "semantic_valid": true,
+      "semantic_errors": [],
+      "wall_seconds": 36.035809,
+      "server_total_seconds": 36.032937,
+      "load_seconds": 0.015631,
+      "prompt_eval_seconds": 10.433309,
+      "prompt_eval_cached_tokens": 0,
+      "generation_seconds": 25.537871,
+      "prompt_tokens": 207,
+      "generated_tokens": 82,
+      "done_reason": "stop"
+    },
+    {
+      "mode": "json",
+      "temperature": 0.0,
+      "seed": 42,
+      "content": "{\n\"pedido_id\": \"PED-2042\",\n\"cliente\": \"Marta Soler\",\n\"producto\": \"lámparas LED\",\n\"unidades\": 3,\n\"precio_unitario_eur\": 18.5,\n\"transporte_eur\": 5.0,\n\"total_eur\": 60.5\n}",
+      "json_parseable": true,
+      "json_parse_error": null,
+      "parsed": {
+        "pedido_id": "PED-2042",
+        "cliente": "Marta Soler",
+        "producto": "lámparas LED",
+        "unidades": 3,
+        "precio_unitario_eur": 18.5,
+        "transporte_eur": 5.0,
+        "total_eur": 60.5
+      },
+      "structure_valid": true,
+      "structure_errors": [],
+      "semantic_valid": true,
+      "semantic_errors": [],
+      "wall_seconds": 25.964534,
+      "server_total_seconds": 25.962444,
+      "load_seconds": 0.004598,
+      "prompt_eval_seconds": 0.44469,
+      "prompt_eval_cached_tokens": 203,
+      "generation_seconds": 25.501164,
+      "prompt_tokens": 207,
+      "generated_tokens": 82,
+      "done_reason": "stop"
+    },
+    {
+      "mode": "schema",
+      "temperature": 0.0,
+      "seed": 42,
+      "content": "{\n\"pedido_id\": \"PED-2042\",\n\"cliente\": \"Marta Soler\",\n\"producto\": \"lámparas LED\",\n\"unidades\": 3,\n\"precio_unitario_eur\": 18.5,\n\"transporte_eur\": 5.0,\n\"total_eur\": 60.5\n}",
+      "json_parseable": true,
+      "json_parse_error": null,
+      "parsed": {
+        "pedido_id": "PED-2042",
+        "cliente": "Marta Soler",
+        "producto": "lámparas LED",
+        "unidades": 3,
+        "precio_unitario_eur": 18.5,
+        "transporte_eur": 5.0,
+        "total_eur": 60.5
+      },
+      "structure_valid": true,
+      "structure_errors": [],
+      "semantic_valid": true,
+      "semantic_errors": [],
+      "wall_seconds": 25.603953,
+      "server_total_seconds": 25.60229,
+      "load_seconds": 0.003345,
+      "prompt_eval_seconds": 0.515456,
+      "prompt_eval_cached_tokens": 203,
+      "generation_seconds": 25.074847,
+      "prompt_tokens": 207,
+      "generated_tokens": 82,
+      "done_reason": "stop"
+    },
+    {
+      "mode": "schema",
+      "temperature": 0.8,
+      "seed": 42,
+      "content": "{\n  \"pedido_id\": \"PED-2042\",\n  \"cliente\": \"Marta Soler\",\n  \"producto\": \"lámparas LED\",\n  \"unidades\": 3,\n  \"precio_unitario_eur\": 18.5,\n  \"transporte_eur\": 5.0,\n  \"total_eur\": 60.5\n}",
+      "json_parseable": true,
+      "json_parse_error": null,
+      "parsed": {
+        "pedido_id": "PED-2042",
+        "cliente": "Marta Soler",
+        "producto": "lámparas LED",
+        "unidades": 3,
+        "precio_unitario_eur": 18.5,
+        "transporte_eur": 5.0,
+        "total_eur": 60.5
+      },
+      "structure_valid": true,
+      "structure_errors": [],
+      "semantic_valid": true,
+      "semantic_errors": [],
+      "wall_seconds": 29.364713,
+      "server_total_seconds": 29.361246,
+      "load_seconds": 0.001058,
+      "prompt_eval_seconds": 0.424605,
+      "prompt_eval_cached_tokens": 203,
+      "generation_seconds": 28.928957,
+      "prompt_tokens": 207,
+      "generated_tokens": 89,
+      "done_reason": "stop"
+    },
+    {
+      "mode": "prompt",
+      "temperature": 0.0,
+      "seed": 43,
+      "content": "{\n\"pedido_id\": \"PED-2042\",\n\"cliente\": \"Marta Soler\",\n\"producto\": \"lámparas LED\",\n\"unidades\": 3,\n\"precio_unitario_eur\": 18.5,\n\"transporte_eur\": 5.0,\n\"total_eur\": 60.5\n}",
+      "json_parseable": true,
+      "json_parse_error": null,
+      "parsed": {
+        "pedido_id": "PED-2042",
+        "cliente": "Marta Soler",
+        "producto": "lámparas LED",
+        "unidades": 3,
+        "precio_unitario_eur": 18.5,
+        "transporte_eur": 5.0,
+        "total_eur": 60.5
+      },
+      "structure_valid": true,
+      "structure_errors": [],
+      "semantic_valid": true,
+      "semantic_errors": [],
+      "wall_seconds": 29.732299,
+      "server_total_seconds": 29.706783,
+      "load_seconds": 0.0016,
+      "prompt_eval_seconds": 0.497772,
+      "prompt_eval_cached_tokens": 203,
+      "generation_seconds": 29.185205,
+      "prompt_tokens": 207,
+      "generated_tokens": 82,
+      "done_reason": "stop"
+    },
+    {
+      "mode": "json",
+      "temperature": 0.0,
+      "seed": 43,
+      "content": "{\n\"pedido_id\": \"PED-2042\",\n\"cliente\": \"Marta Soler\",\n\"producto\": \"lámparas LED\",\n\"unidades\": 3,\n\"precio_unitario_eur\": 18.5,\n\"transporte_eur\": 5.0,\n\"total_eur\": 60.5\n}",
+      "json_parseable": true,
+      "json_parse_error": null,
+      "parsed": {
+        "pedido_id": "PED-2042",
+        "cliente": "Marta Soler",
+        "producto": "lámparas LED",
+        "unidades": 3,
+        "precio_unitario_eur": 18.5,
+        "transporte_eur": 5.0,
+        "total_eur": 60.5
+      },
+      "structure_valid": true,
+      "structure_errors": [],
+      "semantic_valid": true,
+      "semantic_errors": [],
+      "wall_seconds": 31.697938,
+      "server_total_seconds": 31.651256,
+      "load_seconds": 0.017888,
+      "prompt_eval_seconds": 0.80188,
+      "prompt_eval_cached_tokens": 203,
+      "generation_seconds": 30.801801,
+      "prompt_tokens": 207,
+      "generated_tokens": 82,
+      "done_reason": "stop"
+    },
+    {
+      "mode": "schema",
+      "temperature": 0.0,
+      "seed": 43,
+      "content": "{\n\"pedido_id\": \"PED-2042\",\n\"cliente\": \"Marta Soler\",\n\"producto\": \"lámparas LED\",\n\"unidades\": 3,\n\"precio_unitario_eur\": 18.5,\n\"transporte_eur\": 5.0,\n\"total_eur\": 60.5\n}",
+      "json_parseable": true,
+      "json_parse_error": null,
+      "parsed": {
+        "pedido_id": "PED-2042",
+        "cliente": "Marta Soler",
+        "producto": "lámparas LED",
+        "unidades": 3,
+        "precio_unitario_eur": 18.5,
+        "transporte_eur": 5.0,
+        "total_eur": 60.5
+      },
+      "structure_valid": true,
+      "structure_errors": [],
+      "semantic_valid": true,
+      "semantic_errors": [],
+      "wall_seconds": 25.765924,
+      "server_total_seconds": 25.754299,
+      "load_seconds": 0.024152,
+      "prompt_eval_seconds": 0.576766,
+      "prompt_eval_cached_tokens": 203,
+      "generation_seconds": 25.123235,
+      "prompt_tokens": 207,
+      "generated_tokens": 82,
+      "done_reason": "stop"
+    },
+    {
+      "mode": "schema",
+      "temperature": 0.8,
+      "seed": 43,
+      "content": "{\n\"pedido_id\": \"PED-2042\",\n\"cliente\": \"Marta Soler\",\n\"producto\": \"lámparas LED\",\n\"unidades\": 3,\n\"precio_unitario_eur\": 18.5,\n\"transporte_eur\": 5.0,\n\"total_eur\": 60.5\n}",
+      "json_parseable": true,
+      "json_parse_error": null,
+      "parsed": {
+        "pedido_id": "PED-2042",
+        "cliente": "Marta Soler",
+        "producto": "lámparas LED",
+        "unidades": 3,
+        "precio_unitario_eur": 18.5,
+        "transporte_eur": 5.0,
+        "total_eur": 60.5
+      },
+      "structure_valid": true,
+      "structure_errors": [],
+      "semantic_valid": true,
+      "semantic_errors": [],
+      "wall_seconds": 25.064372,
+      "server_total_seconds": 25.063089,
+      "load_seconds": 0.001679,
+      "prompt_eval_seconds": 0.44271,
+      "prompt_eval_cached_tokens": 203,
+      "generation_seconds": 24.606468,
+      "prompt_tokens": 207,
+      "generated_tokens": 82,
+      "done_reason": "stop"
+    }
+  ],
+  "summary": [
+    {
+      "condition": "prompt_temp_0.0",
+      "runs": 2,
+      "json_valid": 2,
+      "structure_valid": 2,
+      "semantically_correct": 2,
+      "mean_wall_seconds": 32.884054,
+      "mean_generation_seconds": 27.361538,
+      "mean_prompt_eval_seconds": 5.46554
+    },
+    {
+      "condition": "json_temp_0.0",
+      "runs": 2,
+      "json_valid": 2,
+      "structure_valid": 2,
+      "semantically_correct": 2,
+      "mean_wall_seconds": 28.831236,
+      "mean_generation_seconds": 28.151483,
+      "mean_prompt_eval_seconds": 0.623285
+    },
+    {
+      "condition": "schema_temp_0.0",
+      "runs": 2,
+      "json_valid": 2,
+      "structure_valid": 2,
+      "semantically_correct": 2,
+      "mean_wall_seconds": 25.684939,
+      "mean_generation_seconds": 25.099041,
+      "mean_prompt_eval_seconds": 0.546111
+    },
+    {
+      "condition": "schema_temp_0.8",
+      "runs": 2,
+      "json_valid": 2,
+      "structure_valid": 2,
+      "semantically_correct": 2,
+      "mean_wall_seconds": 27.214543,
+      "mean_generation_seconds": 26.767713,
+      "mean_prompt_eval_seconds": 0.433658
+    }
+  ],
+  "validator_control": {
+    "purpose": "Control didáctico creado por el programa; no es una respuesta del modelo.",
+    "serialized_json": "{\"pedido_id\": \"PED-2042\", \"cliente\": \"Marta Soler\", \"producto\": \"lámparas LED\", \"unidades\": 3, \"precio_unitario_eur\": 18.5, \"transporte_eur\": 5.0, \"total_eur\": 61.5}",
+    "json_parseable": true,
+    "structure_valid": true,
+    "structure_errors": [],
+    "semantic_valid": false,
+    "semantic_errors": [
+      "total_eur: se esperaba 60.5, se recibió 61.5.",
+      "La suma no cuadra: unidades × precio + transporte = 60.5, no 61.5."
+    ]
+  }
+}

@@ -32,3 +32,5 @@ Los pesos del modelo no se guardan en Git. Consulta [modelos locales](modelos/RE
 2. Empieza por los recursos de **Uso de IA y agentes** y decide el diseño de cada código antes de implementarlo.
 3. Usa el mismo modelo local en los arneses pertinentes; añade herramientas a cada uno solo cuando el apartado las necesite.
 4. Valida código y recursos antes de integrarlos y publicarlos.
+
+El apartado 2.5 incluye `5_comparar_generacion_json.py`: contrasta JSON pedido en el prompt, formato JSON y esquema restringido, y valida la estructura y el significado de cada respuesta.
