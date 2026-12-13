@@ -1,0 +1,110 @@
+{
+  "created_at_utc": "2026-12-13T17:19:56.061850+00:00",
+  "purpose": "Comparar la comprensión visible de una imagen sintética con igual imagen y pregunta.",
+  "image": {
+    "path_in_repo": "uso-de-ia-y-agentes/Figuras/2_Prompts_Tokens_Y_Ventana_De_Contexto/6_Imagen_Prueba_Vision.png",
+    "sha256": "3242c3213fa7c8c5bf652c17541e465a08968084b7c1ab766638755a95598167",
+    "bytes": 1983786,
+    "width_height": "1536x1024"
+  },
+  "prompt": "Observa la imagen adjunta. Enumera los tres objetos de izquierda a derecha e indica el color principal de cada uno. Indica también cuál aparece en el centro. Limítate a lo que se ve en la imagen y responde en una frase concisa.",
+  "prompt_sha256": "1df02aaf146bd36a960fb07fa7e1a7e9839f2a45b22686bb414e15b998dcffa3",
+  "expected_facts_and_rubric": {
+    "left_to_right": [
+      "taza amarilla",
+      "cactus verde en una maceta de terracota",
+      "libro azul"
+    ],
+    "center_object": "el cactus en la maceta"
+  },
+  "rubric": [
+    {
+      "criterion": "Orden espacial",
+      "points": 1,
+      "check": "Identifica taza a la izquierda, cactus en el centro y libro a la derecha."
+    },
+    {
+      "criterion": "Colores",
+      "points": 1,
+      "check": "Asocia amarillo con la taza, verde con el cactus y azul con el libro."
+    },
+    {
+      "criterion": "Objeto central",
+      "points": 1,
+      "check": "Indica que el cactus (en la maceta) está en el centro."
+    }
+  ],
+  "metadata": {
+    "ollama_version": "0.40.21",
+    "ollama_model": "qwen3.5:9b",
+    "ollama_model_capabilities": [
+      "completion",
+      "vision",
+      "tools",
+      "thinking"
+    ],
+    "ollama_options": {
+      "temperature": 0,
+      "seed": 42,
+      "num_ctx": 4096,
+      "num_predict": 160,
+      "think": false
+    },
+    "ollama_warmup_excluded": {
+      "wall_seconds": 19.658933,
+      "load_seconds": 17.487586,
+      "response": "LISTO"
+    },
+    "codex_cli_version": "codex-cli 0.177.4",
+    "codex_model": "gpt-6-luna",
+    "comparison_limit": "Comparación entre el cliente directo Ollama/Qwen y Codex CLI; no aísla solo los pesos porque Codex añade su arnés y la ruta es remota.",
+    "latency_limit": "Las latencias de CPU local y servicio Codex no son comparables como benchmark."
+  },
+  "runs": {
+    "qwen_ollama": {
+      "model": "qwen3.5:9b",
+      "response": "De izquierda a derecha: taza amarilla, cactus verde en maceta terracota (centro), libro azul; el objeto central es el cactus.",
+      "wall_seconds": 141.306351,
+      "load_seconds": 0.149749,
+      "prompt_eval_seconds": 129.312577,
+      "generation_seconds": 11.415928,
+      "prompt_tokens_reported": 1603,
+      "generated_tokens": 34,
+      "done_reason": "stop",
+      "input_method": "POST /api/chat; prompt en messages[0].content e imagen Base64 en messages[0].images[0]."
+    },
+    "codex": {
+      "model": "gpt-6-luna",
+      "response": "De izquierda a derecha: una taza amarilla, un cactus verde y un libro azul; en el centro aparece el cactus.",
+      "wall_seconds": 5.882435,
+      "image_sha256_attached": "3242c3213fa7c8c5bf652c17541e465a08968084b7c1ab766638755a95598167",
+      "input_tokens_turn_total": 14927,
+      "cached_input_tokens": 9472,
+      "output_tokens": 29,
+      "reasoning_output_tokens": 0,
+      "input_method": "Codex CLI: imagen adjunta al prompt inicial con --image <ruta>; el mismo texto del prompt se lee desde stdin mediante el argumento '-'.",
+      "execution": {
+        "sandbox": "read-only",
+        "ephemeral": true,
+        "user_config_ignored": true,
+        "reasoning_effort": "none",
+        "completed_item_types": [
+          "agent_message"
+        ]
+      },
+      "usage_note": "Uso del turno entero de Codex; incluye el arnés e instrucciones y no equivale a prompt_eval_count de Ollama."
+    }
+  },
+  "manual_evaluation": {
+    "method": "Aplicación manual de la rúbrica declarada; no se usó un segundo modelo como juez.",
+    "scores_out_of_3": {
+      "qwen_ollama": 3,
+      "codex": 3
+    },
+    "notes": [
+      "Ambas respuestas identifican taza amarilla, cactus verde en maceta terracota y libro azul de izquierda a derecha.",
+      "Ambas indican que el cactus está en el centro.",
+      "La imagen muestra un libro; la clave se corrigió de cuaderno a libro tras inspeccionar la imagen."
+    ]
+  }
+}

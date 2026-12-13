@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="590" viewBox="0 0 1200 590" role="img" aria-labelledby="title desc">
+  <title id="title">Dos rutas para preguntar por la misma imagen</title>
+  <desc id="desc">La misma imagen sintética y el mismo prompt se envían a Qwen mediante la API de Ollama y a Codex CLI con la opción image. Ambas respuestas se puntúan manualmente con la misma rúbrica.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#526579"/></marker>
+    <style>
+      text{font-family:Inter,Segoe UI,Arial,sans-serif;fill:#182b3a}.title{font-size:27px;font-weight:700}.head{font-size:20px;font-weight:700}.body{font-size:16px}.small{font-size:14px;fill:#43586b}.box{stroke-width:2;rx:15}.arrow{stroke:#526579;stroke-width:2.5;fill:none;marker-end:url(#arrow)}
+    </style>
+  </defs>
+  <rect width="1200" height="590" fill="#f5f8fb"/>
+  <text x="600" y="46" text-anchor="middle" class="title">Mismo contenido, dos formas de adjuntar una imagen</text>
+  <rect x="35" y="93" width="280" height="135" class="box" fill="#fff4d6" stroke="#d5a62e"/>
+  <text x="175" y="127" text-anchor="middle" class="head">Entrada común</text>
+  <text x="175" y="162" text-anchor="middle" class="body">Imagen sintética</text>
+  <text x="175" y="190" text-anchor="middle" class="body">+ el mismo prompt</text>
+  <rect x="425" y="74" width="340" height="188" class="box" fill="#eaf5ff" stroke="#4582b4"/>
+  <text x="595" y="111" text-anchor="middle" class="head">Qwen3.5 9B · Ollama</text>
+  <text x="595" y="150" text-anchor="middle" class="body">POST /api/chat</text>
+  <text x="595" y="181" text-anchor="middle" class="body">content = pregunta</text>
+  <text x="595" y="211" text-anchor="middle" class="body">images = bytes en Base64</text>
+  <rect x="425" y="314" width="340" height="188" class="box" fill="#f1eaff" stroke="#8061aa"/>
+  <text x="595" y="351" text-anchor="middle" class="head">GPT-6 Luna · Codex CLI</text>
+  <text x="595" y="390" text-anchor="middle" class="body">codex exec --image &lt;ruta&gt;</text>
+  <text x="595" y="421" text-anchor="middle" class="body">pregunta por stdin</text>
+  <text x="595" y="451" text-anchor="middle" class="small">directorio temporal, solo lectura</text>
+  <rect x="890" y="184" width="275" height="210" class="box" fill="#e8f6ec" stroke="#48975c"/>
+  <text x="1027" y="222" text-anchor="middle" class="head">Evaluación común</text>
+  <text x="1027" y="261" text-anchor="middle" class="body">Respuesta guardada</text>
+  <text x="1027" y="293" text-anchor="middle" class="body">+ rúbrica manual</text>
+  <text x="1027" y="335" text-anchor="middle" class="small">orden · colores · centro</text>
+  <text x="1027" y="366" text-anchor="middle" class="small">3 puntos posibles</text>
+  <path d="M315 145 C360 145 370 168 420 168" class="arrow"/>
+  <path d="M315 183 C360 183 370 408 420 408" class="arrow"/>
+  <path d="M765 168 C822 168 832 249 885 249" class="arrow"/>
+  <path d="M765 408 C822 408 832 329 885 329" class="arrow"/>
+  <text x="600" y="554" text-anchor="middle" class="small">Se igualan imagen y pregunta; el modelo, runtime, cliente y arnés siguen siendo distintos.</text>
+</svg>

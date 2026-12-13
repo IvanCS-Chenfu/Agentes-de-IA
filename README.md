@@ -34,3 +34,5 @@ Los pesos del modelo no se guardan en Git. Consulta [modelos locales](modelos/RE
 4. Valida código y recursos antes de integrarlos y publicarlos.
 
 El apartado 2.5 incluye `5_comparar_generacion_json.py`: contrasta JSON pedido en el prompt, formato JSON y esquema restringido, y valida la estructura y el significado de cada respuesta.
+
+El apartado 2.6 incluye `6_comparar_vision.py`: envía la misma imagen sintética y pregunta a Qwen mediante la API de Ollama y a GPT-6 Luna mediante Codex CLI. Conserva respuestas, hashes, tiempos y evaluación manual en JSON; la guía explica la ruta de entrada de cada cliente y los límites de comparación.

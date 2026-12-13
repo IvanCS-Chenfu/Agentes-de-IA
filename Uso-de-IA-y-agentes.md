@@ -1530,15 +1530,43 @@ Un modelo **multimodal** puede procesar más de una modalidad, pero la interfaz 
 | Audio de salida | Genera voz o audio, a veces junto a texto y fragmentos alineados. | Tiempo de generación, calidad, voz disponible y soporte del runtime. |
 | Vídeo | Selecciona fotogramas o procesa una secuencia visual junto con marcas temporales. | Duración, frecuencia de muestreo, resolución y coste acumulado de fotogramas. |
 
-En este tema la comparación multimodal depende del modelo escogido para el equipo. Si el candidato local no admite imagen, audio o vídeo, la prueba directa debe mostrar esa limitación; se podrá documentar el flujo con una fuente oficial y comparar una función de Codex solo cuando sea observable. No presentaremos una cadena de varios modelos (por ejemplo, voz a texto, LLM y texto a voz) como si fuera un único modelo multimodal.
+En este tema probamos **entrada de imagen** con Qwen3.5 9B en Ollama y con GPT-6 Luna desde Codex CLI. La prueba no implica que estos dos clientes reciban el archivo de la misma manera ni permite atribuir al modelo todo lo que hace el sistema. La ruta de audio y vídeo depende de compatibilidad comprobada; aquí no se presentan resultados de esas modalidades.
 
 Los archivos multimedia también pueden contener datos sensibles o instrucciones hostiles. Antes de enviarlos a un servicio remoto se identifica dónde se procesan y qué información sale del equipo. En un flujo local, imágenes de alta resolución y vídeos largos pueden desbordar memoria o presupuesto: seleccionar recortes o fotogramas también es una decisión del arnés/processor.
 
-> TODO — Código principal: preparar un cliente para enviar una imagen y una pregunta a un modelo multimodal compatible, mostrando el processor, la petición y respuesta; añadir audio o vídeo solo si el candidato práctico lo soporta.
->
-> TODO — Recurso visual principal: representar archivo → processor → representación de modalidad → modelo → respuesta, con una rama de fotogramas de vídeo y sus costes.
->
-> TODO — Vídeo principal: el usuario graba una prueba local breve y compara la misma imagen con Codex si la función está disponible, indicando explícitamente qué componente procesa el medio.
+#### 🧪 Prueba práctica: la misma imagen en Qwen y Codex
+
+La imagen siguiente es un bodegón sintético creado para esta prueba. Su contenido esperado es deliberadamente sencillo: una taza amarilla a la izquierda, un cactus verde en una maceta de terracota en el centro y un libro azul a la derecha. Se usa el mismo archivo y el mismo texto de pregunta en las dos ejecuciones.
+
+![Imagen sintética de prueba: taza amarilla a la izquierda, cactus en el centro y libro azul a la derecha](figuras/uso-de-ia-y-agentes/2_Prompts_Tokens_Y_Ventana_De_Contexto/6_Imagen_Prueba_Vision.png)
+
+**Pregunta enviada literalmente a ambos sistemas:** «Observa la imagen adjunta. Enumera los tres objetos de izquierda a derecha e indica el color principal de cada uno. Indica también cuál aparece en el centro. Limítate a lo que se ve en la imagen y responde en una frase concisa.»
+
+La comparación práctica tiene dos ramas. **Ollama/Qwen** recibe un `POST /api/chat`; el cliente pone el texto en `messages[0].content` y los bytes de la imagen codificados en Base64 en `messages[0].images[0]`. **Codex CLI** recibe el mismo texto por la entrada estándar como prompt inicial y adjunta la imagen con `codex exec --image <ruta>`. Codex corre con directorio temporal, sesión efímera y sandbox de solo lectura; sigue siendo un sistema con su propio arnés e instrucciones.
+
+![Diagrama: el mismo archivo de imagen y pregunta se envían a Ollama/Qwen mediante la API y a Codex CLI mediante --image; las respuestas se puntúan con la misma rúbrica](figuras/uso-de-ia-y-agentes/2_Prompts_Tokens_Y_Ventana_De_Contexto/6_Rutas_Entrada_Imagen.svg)
+
+El ejercicio en [el repositorio de recursos](https://github.com/IvanCS-Chenfu/Agentes-de-IA/tree/main/uso-de-ia-y-agentes/Ejercicios/2_Prompts_Tokens_Y_Ventana_De_Contexto) incluye el programa reproducible, la pregunta, una rúbrica manual y el resultado JSON. El programa comprueba las capacidades declaradas por Ollama, calienta Qwen antes de medir y guarda por separado su respuesta y la de Codex. También conserva hashes para comprobar que la pregunta y la imagen se mantuvieron iguales.
+
+La rúbrica concede un punto por cada criterio: orden espacial, asociación correcta de colores y objeto central. Al revisar las dos respuestas guardadas, ambas cumplen los tres criterios (3/3): cada una nombra los objetos de izquierda a derecha, acierta los colores y sitúa el cactus en el centro. La imagen muestra un libro —no permite afirmar que sea un cuaderno— y ambos sistemas lo identificaron como libro. La valoración aplica una clave explícita a las respuestas; no se usa un segundo modelo como juez. Una respuesta correcta en este ejemplo solo demuestra que el sistema respondió correctamente a esta imagen y pregunta; no mide una capacidad general de visión.
+
+| Sistema | Respuesta observada | Rúbrica | Tiempo reportado |
+|---|---|---:|---:|
+| Qwen3.5 9B con Ollama | Taza amarilla, cactus verde en maceta terracota y libro azul; sitúa el cactus en el centro. | 3/3 | 141,31 s de pared: 129,31 s de prefill/procesamiento de entrada y 11,42 s de generación, según Ollama. Carga del modelo informada: 0,15 s tras el calentamiento. |
+| GPT-6 Luna mediante Codex CLI | Taza amarilla, cactus verde y libro azul; sitúa el cactus en el centro. | 3/3 | 5,88 s de pared en esta llamada. |
+
+En esta ejecución Qwen trabajó en CPU; el registro de Ollama muestra que la codificación de la imagen se dividió en tres bloques y consumió la mayor parte del tiempo de entrada. Codex procesó la misma imagen con su ruta remota y su propio arnés. La cifra de Codex mide el turno completo del cliente, mientras que los campos de Ollama desglosan el procesamiento y la generación local. Por tanto, la diferencia observada explica esta ejecución concreta, pero no permite afirmar que un modelo sea más rápido en general.
+
+| Ruta | Cómo se incorpora la imagen | Qué representa el resultado |
+|---|---|---|
+| Qwen3.5 9B + Ollama | API local `/api/chat`, imagen como Base64 en `images` y texto en `content`. | Respuesta de Qwen servida localmente por Ollama, con duraciones y conteos informados por esa API. |
+| GPT-6 Luna + Codex CLI | `codex exec --image`, prompt inicial por `stdin`; ejecución efímera en un directorio temporal. | Respuesta del sistema Codex. Las métricas de uso abarcan el turno de Codex y su arnés. |
+
+Los tiempos no son un benchmark comparable: una ruta corre localmente y la otra usa un servicio remoto con un arnés distinto. Tampoco se pueden equiparar sus conteos de entrada. La comparación sirve para observar el proceso de adjuntar una imagen y revisar ambas respuestas frente a un criterio común, no para concluir que un modelo es universalmente mejor.
+
+Esta prueba cubre visión con una imagen fija. **No se ha medido entrada/salida de audio ni comprensión de vídeo**: no se deben inferir esas capacidades a partir de este resultado. Para estudiar vídeo se necesitaría fijar y documentar cómo se extraen fotogramas y marcas temporales; para audio, el formato, la duración y si se procesa directamente o mediante transcripción.
+
+> **Vídeo demostrativo pendiente:** falta una grabación breve del usuario que muestre cómo ejecutar el ejemplo y leer sus resultados, aclarando que esta prueba cubre imagen fija y no audio/vídeo. El vídeo no se considera realizado ni necesario para interpretar las métricas publicadas.
 
 #### ⚠️ Errores frecuentes
 
@@ -1567,6 +1595,8 @@ Las modalidades requieren formatos y preprocesamiento específicos. Revisar qué
 
 | Fuente | Concepto respaldado |
 |---|---|
+| [Ollama: visión](https://docs.ollama.com/capabilities/vision) | Modelos que aceptan imágenes junto al texto y codificación Base64 exigida por la API REST. |
+| [OpenAI: Codex CLI](https://developers.openai.com/codex/cli) | Ejecución repetible con `codex exec` y adjuntar contexto visual inicial con `--image`. |
 | [Hugging Face: plantillas multimodales](https://huggingface.co/docs/transformers/main/chat_templating_multimodal) | Contenido tipado para imagen/vídeo y preprocesamiento mediante `Processor`. |
 | [Hugging Face: patrones de contenido de chat](https://huggingface.co/docs/transformers/chat_content_patterns) | Formatos de mensajes que combinan texto, imagen, vídeo y audio. |
 | [Hugging Face: tarea image-text-to-text](https://huggingface.co/docs/transformers/main/tasks/image_text_to_text) | Flujo de processor/modelo para recibir imagen y texto y generar una respuesta. |

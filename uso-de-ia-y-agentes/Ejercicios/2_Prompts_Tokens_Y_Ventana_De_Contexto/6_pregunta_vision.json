@@ -1,0 +1,26 @@
+{
+  "title": "Identificar objetos, colores y posición en una imagen sintética",
+  "prompt": "Observa la imagen adjunta. Enumera los tres objetos de izquierda a derecha e indica el color principal de cada uno. Indica también cuál aparece en el centro. Limítate a lo que se ve en la imagen y responde en una frase concisa.",
+  "expected_facts": {
+    "left_to_right": ["taza amarilla", "cactus verde en una maceta de terracota", "libro azul"],
+    "center_object": "el cactus en la maceta"
+  },
+  "rubric": [
+    {
+      "criterion": "Orden espacial",
+      "points": 1,
+      "check": "Identifica taza a la izquierda, cactus en el centro y libro a la derecha."
+    },
+    {
+      "criterion": "Colores",
+      "points": 1,
+      "check": "Asocia amarillo con la taza, verde con el cactus y azul con el libro."
+    },
+    {
+      "criterion": "Objeto central",
+      "points": 1,
+      "check": "Indica que el cactus (en la maceta) está en el centro."
+    }
+  ],
+  "note": "La rúbrica se aplica manualmente a las respuestas conservadas; no se usa un segundo modelo como juez."
+}

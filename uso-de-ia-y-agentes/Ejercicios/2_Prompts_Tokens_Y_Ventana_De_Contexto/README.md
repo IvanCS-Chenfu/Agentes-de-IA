@@ -187,3 +187,32 @@ python3 uso-de-ia-y-agentes/Ejercicios/2_Prompts_Tokens_Y_Ventana_De_Contexto/5_
 El calentamiento se excluye de las mediciones de las condiciones. La tabla de resultados muestra una tarea pequeña y repetida en Qwen3.5 9B; no es una evaluación general ni un benchmark. Que JSON Schema se envíe al servidor no elimina la validación del cliente: el código vuelve a comprobar lo recibido.
 
 Codex no se incluye en la comparación numérica. En esta ruta de Codex CLI no quedan expuestos `temperature`, `top_p` y `top_k` como controles equivalentes, por lo que emparejar valores sería ficticio y mezclaría diferencias del arnés con las del modelo.
+
+## 2.6 — Visión: misma imagen para Qwen y Codex
+
+### Requisitos
+
+- Python 3.10 o posterior (solo biblioteca estándar).
+- Ollama activo y `qwen3.5:9b` disponible con capacidad `vision` declarada.
+- Codex CLI instalado, autenticado y con acceso a `gpt-6-luna`. Esta llamada usa la cuota o facturación aplicable a Codex; el programa no configura una API key independiente.
+- Conectividad al servicio de Codex.
+
+Desde la raíz de `repo/`, ejecuta:
+
+```bash
+python3 uso-de-ia-y-agentes/Ejercicios/2_Prompts_Tokens_Y_Ventana_De_Contexto/6_comparar_vision.py
+```
+
+El script comprueba la capacidad de visión del modelo en `/api/tags`, calienta Qwen con una petición de texto que queda excluida y luego envía la imagen y pregunta a ambos sistemas. El JSON `6_resultados_vision.json` guarda el hash de la imagen y del prompt, los dos textos de respuesta, la puntuación que debe rellenarse manualmente y los datos reportados por cada cliente. La imagen es sintética y se conserva en `uso-de-ia-y-agentes/Figuras/2_Prompts_Tokens_Y_Ventana_De_Contexto/6_Imagen_Prueba_Vision.png`.
+
+La misma imagen llega por canales diferentes: en Ollama el cliente lee los bytes, los codifica en Base64 y los coloca en `messages[0].images`; en Codex CLI se copia a un directorio temporal y se adjunta con `--image`, mientras el texto del prompt se pasa por `stdin`. La carpeta temporal de Codex contiene solo la imagen, y la ejecución usa `--ephemeral` y sandbox de solo lectura.
+
+La rúbrica de `6_pregunta_vision.json` asigna tres puntos posibles y se aplica manualmente; no se usa un modelo como juez. En la ejecución guardada ambos obtuvieron 3/3: identificaron la taza amarilla, el cactus verde en la maceta y el libro azul, y señalaron el cactus como objeto central. La imagen se revisó visualmente para que la clave dijera «libro», no «cuaderno».
+
+En esta pasada, Qwen informó 141,31 s de pared (129,31 s de prefill/procesamiento de entrada y 11,42 s de generación; carga tras calentar: 0,15 s). Codex tardó 5,88 s de pared. No es un benchmark: la primera ruta es Qwen local en CPU y la segunda es Codex remoto con su arnés; además, las métricas de tokens tienen alcances distintos. El resultado solo caracteriza esta pregunta e imagen.
+
+Para cambiar el contexto de Qwen, el límite de salida o el destino del JSON:
+
+```bash
+python3 uso-de-ia-y-agentes/Ejercicios/2_Prompts_Tokens_Y_Ventana_De_Contexto/6_comparar_vision.py --context 8192 --max-tokens 160 --output /tmp/vision.json
+```
