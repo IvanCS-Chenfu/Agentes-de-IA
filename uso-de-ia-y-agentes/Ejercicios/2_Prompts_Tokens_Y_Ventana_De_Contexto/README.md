@@ -48,7 +48,8 @@ El contraste entre prompt inicial y mejorado dentro de cada entorno muestra qué
 - Python 3.10 o posterior.
 - `tokenizers==0.23.3` (incluido en `2_requirements.txt`).
 - Ollama activo y `qwen3.5:9b` disponible.
-- Para medir también Codex: Codex CLI instalado, autenticado y con acceso a `gpt-6-luna`. Se puede omitir con `--without-codex`.
+- Para contar la entrada directa de GPT-6 Luna: una variable `OPENAI_API_KEY` válida. El endpoint de conteo no genera respuesta y OpenAI indica que es gratuito y no consume cuota de inferencia.
+- Codex CLI es opcional; solo se ejecuta si se añade `--with-codex`.
 - Acceso a Hugging Face la primera vez para descargar `tokenizer.json` (unos 13 MB); el script verifica su SHA-256 y lo guarda en la caché del usuario.
 
 ### Preparación y ejecución
@@ -67,19 +68,23 @@ Con Ollama disponible, ejecuta:
 python uso-de-ia-y-agentes/Ejercicios/2_Prompts_Tokens_Y_Ventana_De_Contexto/2_visualizar_tokens.py
 ```
 
-El script calienta Ollama antes de medir, pero excluye ese calentamiento de los cinco ejemplos. Guarda el texto, las piezas e IDs de Qwen, métricas de la API de Ollama y, si está activado, el uso del turno Codex en `2_resultados_tokenizacion.json`. Para omitir Codex o elegir otro archivo de salida:
+El script calienta Ollama antes de medir, pero excluye ese calentamiento de los cinco ejemplos. Guarda el texto, las piezas e IDs de Qwen, métricas de la API de Ollama y, si se activan, los conteos de la API directa de OpenAI y el uso de Codex en `2_resultados_tokenizacion.json`. Para comparar las entradas directas de ambas APIs o añadir la referencia auxiliar de Codex:
 
 ```bash
-python uso-de-ia-y-agentes/Ejercicios/2_Prompts_Tokens_Y_Ventana_De_Contexto/2_visualizar_tokens.py --without-codex
+python uso-de-ia-y-agentes/Ejercicios/2_Prompts_Tokens_Y_Ventana_De_Contexto/2_visualizar_tokens.py --with-openai-count
+python uso-de-ia-y-agentes/Ejercicios/2_Prompts_Tokens_Y_Ventana_De_Contexto/2_visualizar_tokens.py --with-codex
 python uso-de-ia-y-agentes/Ejercicios/2_Prompts_Tokens_Y_Ventana_De_Contexto/2_visualizar_tokens.py --output /tmp/tokens.json
 ```
 
-Los ejemplos son sintéticos. Las llamadas a Codex usan el modelo configurado y consumen su cuota o facturación aplicable; cada ejecución completa lanza cinco turnos. Las peticiones locales de Ollama usan temperatura 0, semilla 42, `num_ctx=4096` y una salida de un token para obtener métricas de entrada sin convertir la prueba en una comparación de calidad.
+`--with-openai-count` envía los cinco textos al endpoint `POST /v1/responses/input_tokens` de forma directa, sin instrucciones, herramientas, historial ni generación de respuestas. Requiere `OPENAI_API_KEY`; el script nunca guarda ni imprime su valor. Para que `OPENAI_API_KEY` llegue al proceso, expórtala en la terminal que ejecutará Python. La documentación de OpenAI indica que el conteo es gratuito y no consume cuota normal de inferencia.
+
+`--with-codex` es una medición auxiliar distinta: ejecuta cinco turnos y usa la cuota o facturación aplicable, además de incluir el arnés de Codex. No hace falta para comparar los conteos de las dos APIs. Los ejemplos son sintéticos. Las peticiones locales de Ollama usan temperatura 0, semilla 42, `num_ctx=4096` y una salida de un token; no se evalúa calidad de respuestas.
 
 ### Qué mide cada número
 
 - **Tokenizer Qwen:** piezas del texto literal aislado, sin añadir tokens especiales (`add_special_tokens=False`). El tokenizer JSON oficial queda fijado por SHA-256.
 - **Ollama `prompt_eval_count`:** tokens de la petición completa procesada por el modelo; incluye el formato de chat y los marcadores que intervengan en esa petición. No es el conteo del texto literal aislado.
-- **Codex `input_tokens`:** uso de entrada de todo el turno de Codex, con su arnés, instrucciones y contexto. No es el conteo del texto de muestra. `cached_input_tokens` indica la parte contabilizada como entrada en caché, según la métrica del turno.
+- **API GPT-6 Luna `input_tokens`:** conteo directo de la entrada de la Responses API, incluido su formato de mensaje. El cuerpo contiene solo el texto de muestra, sin instrucciones, herramientas ni historial. Se usa el endpoint gratuito de conteo; no se llama a generación.
+- **Codex `input_tokens`:** dato opcional de contexto, no parte de la comparación principal. Cuenta el turno completo de Codex, con su arnés e instrucciones; `cached_input_tokens` detalla la parte en caché según la métrica del turno.
 
 El script registra tiempos de pared y métricas de Ollama para inspección, pero una sola pasada en este equipo no constituye un benchmark. Para una repetición más controlada, conserva versión, modelo, hardware, contexto y configuración junto al JSON.

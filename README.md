@@ -16,7 +16,7 @@ El apartado 1.6 incluye `6_comparar_paralelismo.py`, que compara peticiones secu
 
 El apartado 2.1 incluye `1_comparar_prompts.py`: reutiliza dos prompts en Qwen vía Ollama y GPT-6 Luna vía Codex CLI, guarda las cuatro respuestas y documenta el canal de entrada y los límites de la comparación.
 
-El apartado 2.2 incluye `2_visualizar_tokens.py`: visualiza piezas e IDs del tokenizer oficial de Qwen3.5 y separa ese conteo del `prompt_eval_count` de Ollama y del uso de entrada del turno completo de Codex.
+El apartado 2.2 incluye `2_visualizar_tokens.py`: visualiza piezas e IDs del tokenizer oficial de Qwen3.5 y compara esos datos con el conteo directo de entrada de GPT-6 Luna y `prompt_eval_count` de Ollama; Codex queda como referencia separada por su arnés.
 
 Los pesos del modelo no se guardan en Git. Consulta [modelos locales](modelos/README.md) para el candidato y la configuración pendiente.
 

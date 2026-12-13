@@ -1,5 +1,5 @@
 {
-  "created_at_utc": "2026-12-12T23:31:13.827738+00:00",
+  "created_at_utc": "2026-12-13T10:27:46.973622+00:00",
   "purpose": "Mostrar piezas del tokenizer Qwen y separar su conteo para texto aislado de métricas de peticiones completas.",
   "metadata": {
     "ollama_version": "0.40.21",
@@ -26,15 +26,20 @@
       "num_ctx": 4096,
       "num_predict": 1
     },
-    "ollama_warmup_seconds_not_included": 1.357,
+    "ollama_warmup_seconds_not_included": 16.397,
     "tokenizer_source": "https://huggingface.co/Qwen/Qwen3.5-9B/resolve/main/tokenizer.json",
     "tokenizer_sha256": "5f9e4d4901a92b997e463c1f46055088b6cca5ca61a6522d1b9f64c4bb81cb42",
     "tokenizers_library_version": "0.23.3",
     "tokenizer_special_tokens": "add_special_tokens=False; se cuentan únicamente las piezas del texto literal.",
+    "openai_api_count_model": "gpt-6-luna",
+    "openai_api_count_endpoint": "https://api.openai.com/v1/responses/input_tokens",
+    "openai_api_count_note": "Conteo gratuito de entrada; no se generó respuesta. Cada llamada envió únicamente el texto de muestra, sin instrucciones, herramientas ni historial; el total incluye tokens de formato de la petición API.",
     "codex_model": "gpt-6-luna",
     "codex_cli_version": "codex-cli 0.177.3",
     "codex_reasoning_effort": "none",
-    "codex_usage_note": "input_tokens_turn_total incluye contexto e instrucciones del arnés Codex; no equivale al número de tokens del texto de muestra ni al prompt_eval_count de Ollama."
+    "codex_usage_note": "Medición anterior de Codex CLI. input_tokens_turn_total incluye contexto e instrucciones del arnés; se conserva como referencia y no se compara con el texto aislado ni con la API directa de GPT-6 Luna.",
+    "openai_api_count_date": "2026-12-13",
+    "codex_measurement_date": "2026-12-12"
   },
   "runs": [
     {
@@ -82,9 +87,15 @@
         "model": "qwen3.5:9b",
         "prompt_eval_count": 16,
         "eval_count": 1,
-        "load_seconds": 0.002,
-        "prompt_eval_seconds": 0.385,
-        "client_wall_seconds": 0.443
+        "load_seconds": 0.01,
+        "prompt_eval_seconds": 1.178,
+        "client_wall_seconds": 1.248
+      },
+      "openai_api_count": {
+        "model": "gpt-6-luna",
+        "input_tokens": 10,
+        "input_scope": "Texto enviado sin instrucciones, herramientas ni historial; incluye los tokens de estructura de la petición API.",
+        "endpoint": "https://api.openai.com/v1/responses/input_tokens"
       },
       "codex_cli": {
         "input_tokens_turn_total": 13007,
@@ -172,9 +183,15 @@
         "model": "qwen3.5:9b",
         "prompt_eval_count": 20,
         "eval_count": 1,
-        "load_seconds": 0.001,
-        "prompt_eval_seconds": 0.954,
-        "client_wall_seconds": 0.984
+        "load_seconds": 0.004,
+        "prompt_eval_seconds": 1.52,
+        "client_wall_seconds": 1.69
+      },
+      "openai_api_count": {
+        "model": "gpt-6-luna",
+        "input_tokens": 12,
+        "input_scope": "Texto enviado sin instrucciones, herramientas ni historial; incluye los tokens de estructura de la petición API.",
+        "endpoint": "https://api.openai.com/v1/responses/input_tokens"
       },
       "codex_cli": {
         "input_tokens_turn_total": 13013,
@@ -270,9 +287,15 @@
         "model": "qwen3.5:9b",
         "prompt_eval_count": 21,
         "eval_count": 1,
-        "load_seconds": 0.001,
-        "prompt_eval_seconds": 1.122,
-        "client_wall_seconds": 1.151
+        "load_seconds": 0.027,
+        "prompt_eval_seconds": 1.968,
+        "client_wall_seconds": 2.102
+      },
+      "openai_api_count": {
+        "model": "gpt-6-luna",
+        "input_tokens": 15,
+        "input_scope": "Texto enviado sin instrucciones, herramientas ni historial; incluye los tokens de estructura de la petición API.",
+        "endpoint": "https://api.openai.com/v1/responses/input_tokens"
       },
       "codex_cli": {
         "input_tokens_turn_total": 13014,
@@ -409,8 +432,14 @@
         "prompt_eval_count": 26,
         "eval_count": 1,
         "load_seconds": 0.001,
-        "prompt_eval_seconds": 1.531,
-        "client_wall_seconds": 1.572
+        "prompt_eval_seconds": 1.951,
+        "client_wall_seconds": 2.003
+      },
+      "openai_api_count": {
+        "model": "gpt-6-luna",
+        "input_tokens": 20,
+        "input_scope": "Texto enviado sin instrucciones, herramientas ni historial; incluye los tokens de estructura de la petición API.",
+        "endpoint": "https://api.openai.com/v1/responses/input_tokens"
       },
       "codex_cli": {
         "input_tokens_turn_total": 13017,
@@ -546,9 +575,15 @@
         "model": "qwen3.5:9b",
         "prompt_eval_count": 26,
         "eval_count": 1,
-        "load_seconds": 0.001,
-        "prompt_eval_seconds": 1.378,
-        "client_wall_seconds": 1.407
+        "load_seconds": 0.002,
+        "prompt_eval_seconds": 1.824,
+        "client_wall_seconds": 1.873
+      },
+      "openai_api_count": {
+        "model": "gpt-6-luna",
+        "input_tokens": 19,
+        "input_scope": "Texto enviado sin instrucciones, herramientas ni historial; incluye los tokens de estructura de la petición API.",
+        "endpoint": "https://api.openai.com/v1/responses/input_tokens"
       },
       "codex_cli": {
         "input_tokens_turn_total": 13018,

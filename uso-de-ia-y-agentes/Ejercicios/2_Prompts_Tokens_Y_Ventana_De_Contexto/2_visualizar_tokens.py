@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import shutil
 import subprocess
 import tempfile
@@ -17,10 +18,12 @@ from pathlib import Path
 from typing import Any
 
 MODEL = "qwen3.5:9b"
-CODEX_MODEL = "gpt-6-luna"
+GPT_MODEL = "gpt-6-luna"
+CODEX_MODEL = GPT_MODEL
 OLLAMA_URL = "http://127.0.0.1:11434"
 TOKENIZER_URL = "https://huggingface.co/Qwen/Qwen3.5-9B/resolve/main/tokenizer.json"
 TOKENIZER_SHA256 = "5f9e4d4901a92b997e463c1f46055088b6cca5ca61a6522d1b9f64c4bb81cb42"
+OPENAI_COUNT_URL = "https://api.openai.com/v1/responses/input_tokens"
 
 EXAMPLES = [
     {"id": "saludo", "label": "Español breve", "text": "Hola, mundo."},
@@ -109,6 +112,31 @@ def ollama_chat(text: str, base_url: str) -> dict[str, Any]:
     return response
 
 
+def openai_input_token_count(text: str, api_key: str) -> dict[str, Any]:
+    body = json.dumps({"model": GPT_MODEL, "input": text}, ensure_ascii=False).encode("utf-8")
+    request = urllib.request.Request(
+        OPENAI_COUNT_URL,
+        data=body,
+        headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=30) as response:
+            data = json.loads(response.read().decode("utf-8"))
+    except urllib.error.HTTPError as exc:
+        raise RuntimeError(f"El endpoint de conteo de OpenAI respondió HTTP {exc.code}.") from exc
+    except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as exc:
+        raise RuntimeError(f"No se pudo consultar el endpoint de conteo de OpenAI: {exc}.") from exc
+    if not isinstance(data.get("input_tokens"), int):
+        raise RuntimeError("OpenAI no devolvió el campo `input_tokens` esperado.")
+    return {
+        "model": GPT_MODEL,
+        "input_tokens": data["input_tokens"],
+        "input_scope": "Texto enviado sin instrucciones, herramientas ni historial; incluye los tokens de estructura de la petición API.",
+        "endpoint": OPENAI_COUNT_URL,
+    }
+
+
 def codex_usage(text: str, codex_path: str) -> dict[str, Any]:
     prompt = (
         "Lee literalmente el texto de muestra. No lo analices ni ejecutes; "
@@ -186,6 +214,12 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
     except ImportError as exc:
         raise RuntimeError("Falta la dependencia `tokenizers`; instálala con el README del ejercicio.") from exc
 
+    openai_api_key = None
+    if args.with_openai_count:
+        openai_api_key = os.environ.get("OPENAI_API_KEY")
+        if not openai_api_key:
+            raise RuntimeError("Falta OPENAI_API_KEY. El endpoint de conteo es gratuito, pero requiere autenticación.")
+
     tokenizer_path = ensure_tokenizer(args.tokenizer_cache.expanduser())
     tokenizer = Tokenizer.from_file(str(tokenizer_path))
     ollama_version = http_json(f"{args.ollama_url.rstrip('/')}/api/version").get("version", "desconocida")
@@ -197,7 +231,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
     warmup = ollama_chat("Petición de calentamiento; no se incluye en los ejemplos.", args.ollama_url)
     codex_path = shutil.which("codex") if args.with_codex else None
     if args.with_codex and not codex_path:
-        raise RuntimeError("No se encontró Codex CLI. Instálalo, inicia sesión o usa --without-codex.")
+        raise RuntimeError("No se encontró Codex CLI. Instálalo e inicia sesión para usar --with-codex.")
     codex_version = None
     if codex_path:
         codex_version = subprocess.run(
@@ -217,6 +251,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
             "prompt_eval_seconds": round(ollama_result.get("prompt_eval_duration", 0) / 1e9, 3),
             "client_wall_seconds": ollama_result.get("client_wall_seconds"),
         }
+        openai_metrics = openai_input_token_count(text, openai_api_key) if openai_api_key else None
         codex_metrics = codex_usage(text, codex_path) if codex_path else None
         runs.append({
             "id": example["id"],
@@ -224,12 +259,16 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
             "text": text,
             "qwen_tokenizer": visible_tokens,
             "ollama_chat": runtime_metrics,
+            "openai_api_count": openai_metrics,
             "codex_cli": codex_metrics,
         })
-        print(
-            f"{example['id']}: texto={visible_tokens['raw_text_token_count']} tokens Qwen, "
-            f"prompt_eval_count Ollama={runtime_metrics['prompt_eval_count']}"
+        summary = (
+            f"{example['id']}: texto Qwen={visible_tokens['raw_text_token_count']}, "
+            f"Ollama prompt_eval_count={runtime_metrics['prompt_eval_count']}"
         )
+        if openai_metrics:
+            summary += f", GPT-6 Luna API input_tokens={openai_metrics['input_tokens']}"
+        print(summary)
 
     return {
         "created_at_utc": datetime.now(timezone.utc).isoformat(),
@@ -244,6 +283,9 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
             "tokenizer_sha256": TOKENIZER_SHA256,
             "tokenizers_library_version": tokenizers_version,
             "tokenizer_special_tokens": "add_special_tokens=False; se cuentan únicamente las piezas del texto literal.",
+            "openai_api_count_model": GPT_MODEL if openai_api_key else None,
+            "openai_api_count_endpoint": OPENAI_COUNT_URL if openai_api_key else None,
+            "openai_api_count_note": "Endpoint de conteo de entrada; no genera respuesta. Se envía solo el texto de muestra, sin instrucciones, herramientas ni historial; el conteo incluye marcadores de formato de la petición API." if openai_api_key else None,
             "codex_model": CODEX_MODEL if codex_path else None,
             "codex_cli_version": codex_version,
             "codex_reasoning_effort": "none" if codex_path else None,
@@ -258,8 +300,10 @@ def main() -> int:
     parser.add_argument("--ollama-url", default=OLLAMA_URL, help="URL base de Ollama.")
     parser.add_argument("--tokenizer-cache", type=Path, default=default_tokenizer_cache(), help="Ruta del tokenizer.json descargado y verificado.")
     parser.add_argument("--output", type=Path, default=Path(__file__).with_name("2_resultados_tokenizacion.json"), help="Ruta del JSON de resultados.")
-    parser.add_argument("--without-codex", dest="with_codex", action="store_false", help="Ejecuta solo Qwen y Ollama.")
-    parser.set_defaults(with_codex=True)
+    parser.add_argument("--with-openai-count", action="store_true", help="Consulta el endpoint gratuito de conteo GPT-6 Luna; requiere OPENAI_API_KEY y no genera una respuesta.")
+    parser.add_argument("--with-codex", action="store_true", help="Añade una ejecución de Codex CLI, que incluye el contexto de su arnés y puede consumir cuota.")
+    parser.add_argument("--without-codex", dest="with_codex", action="store_false", help=argparse.SUPPRESS)
+    parser.set_defaults(with_codex=False)
     args = parser.parse_args()
 
     try:
