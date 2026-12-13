@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="920" viewBox="0 0 1200 920" role="img" aria-labelledby="title desc">
+  <title id="title">Qué evidencia llega a la ventana de contexto</title>
+  <desc id="desc">Tres rutas usan el mismo dato sintético: Qwen recibe solo la pregunta y no conoce el marcador; Qwen recibe la pregunta y el documento completo y lo recupera; Codex recibe una instrucción para leer el archivo en un workspace y lo recupera mediante un comando de solo lectura. La ventana sigue siendo finita y el arnés decide qué evidencia incorporar.</desc>
+  <defs>
+    <style>
+      text { font-family: system-ui, -apple-system, Segoe UI, sans-serif; fill: #18212f; }
+      .title { font-size: 32px; font-weight: 700; }
+      .subtitle { font-size: 18px; fill: #465467; }
+      .head { font-size: 21px; font-weight: 700; }
+      .body { font-size: 17px; }
+      .small { font-size: 14px; fill: #4a586b; }
+      .metric { font-size: 19px; font-weight: 700; }
+      .answer { font-size: 19px; font-weight: 700; fill: #176b45; }
+      .unknown { font-size: 19px; font-weight: 700; fill: #9c3d32; }
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#58677b"/></marker>
+  </defs>
+  <rect width="1200" height="920" fill="#f5f7fb"/>
+  <text x="52" y="58" class="title">La ventana no busca archivos: alguien prepara lo que entra</text>
+  <text x="52" y="91" class="subtitle">Marcador aleatorio en un informe sintético de 4 780 caracteres; ventana local solicitada: 4 096 tokens.</text>
+
+  <rect x="42" y="120" width="1116" height="196" rx="16" fill="#fff" stroke="#d5b8b2" stroke-width="2"/>
+  <circle cx="78" cy="158" r="18" fill="#fee2e2"/><text x="78" y="165" text-anchor="middle" class="body" font-weight="700">1</text>
+  <text x="110" y="165" class="head">Pregunta sola → cliente directo → Qwen3.5 9B</text>
+  <rect x="76" y="186" width="438" height="62" rx="9" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="94" y="211" class="body">«¿Cuál es el código de verificación?»</text>
+  <text x="94" y="235" class="small">Un mensaje user; no se adjuntó ni leyó el archivo.</text>
+  <path d="M 532 217 L 626 217" stroke="#58677b" stroke-width="3" marker-end="url(#arrow)"/>
+  <rect x="650" y="186" width="236" height="62" rx="9" fill="#eff6ff" stroke="#93b8e4"/>
+  <text x="768" y="211" text-anchor="middle" class="body">Ventana Qwen</text>
+  <text x="768" y="235" text-anchor="middle" class="small">60 tokens de petición</text>
+  <path d="M 902 217 L 976 217" stroke="#58677b" stroke-width="3" marker-end="url(#arrow)"/>
+  <text x="1002" y="212" class="unknown">NO DISPONIBLE</text>
+  <text x="1002" y="239" class="small">marcador no encontrado</text>
+  <text x="76" y="286" class="small">El modelo no puede conocer el valor aleatorio que no se envió.</text>
+
+  <rect x="42" y="334" width="1116" height="218" rx="16" fill="#fff" stroke="#a9cfb8" stroke-width="2"/>
+  <circle cx="78" cy="372" r="18" fill="#dcfce7"/><text x="78" y="379" text-anchor="middle" class="body" font-weight="700">2</text>
+  <text x="110" y="379" class="head">Pregunta + documento completo → cliente directo → Qwen3.5 9B</text>
+  <rect x="76" y="401" width="438" height="76" rx="9" fill="#f0fdf4" stroke="#9dccaa"/>
+  <text x="94" y="428" class="body">Pregunta seguida del informe completo</text>
+  <text x="94" y="454" class="small">El cliente inserta el texto como contenido del mensaje.</text>
+  <path d="M 532 439 L 626 439" stroke="#58677b" stroke-width="3" marker-end="url(#arrow)"/>
+  <rect x="650" y="401" width="236" height="76" rx="9" fill="#eff6ff" stroke="#93b8e4"/>
+  <text x="768" y="428" text-anchor="middle" class="body">Ventana Qwen</text>
+  <text x="768" y="454" text-anchor="middle" class="small">1 167 tokens de petición</text>
+  <path d="M 902 439 L 976 439" stroke="#58677b" stroke-width="3" marker-end="url(#arrow)"/>
+  <text x="1002" y="434" class="answer">27C9288F</text>
+  <text x="1002" y="461" class="small">marcador encontrado</text>
+  <text x="76" y="515" class="small">55,101 s en esta ejecución; una pasada local, no un benchmark.</text>
+
+  <rect x="42" y="570" width="1116" height="222" rx="16" fill="#fff" stroke="#c5b4df" stroke-width="2"/>
+  <circle cx="78" cy="608" r="18" fill="#ede9fe"/><text x="78" y="615" text-anchor="middle" class="body" font-weight="700">3</text>
+  <text x="110" y="615" class="head">Pregunta + nombre del archivo → Codex lee el workspace</text>
+  <rect x="76" y="638" width="322" height="76" rx="9" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="94" y="665" class="body">Prompt: lee el archivo de trabajo</text>
+  <text x="94" y="691" class="small">No contiene el texto del informe.</text>
+  <path d="M 414 676 L 486 676" stroke="#58677b" stroke-width="3" marker-end="url(#arrow)"/>
+  <rect x="506" y="638" width="300" height="76" rx="9" fill="#faf5ff" stroke="#c4b5df"/>
+  <text x="656" y="665" text-anchor="middle" class="body">Codex ejecuta lectura</text>
+  <text x="656" y="691" text-anchor="middle" class="small">rg ... documento_sintetico.md</text>
+  <path d="M 822 676 L 884 676" stroke="#58677b" stroke-width="3" marker-end="url(#arrow)"/>
+  <rect x="904" y="638" width="214" height="76" rx="9" fill="#eff6ff" stroke="#93b8e4"/>
+  <text x="1011" y="665" text-anchor="middle" class="body">Contexto de Codex</text>
+  <text x="1011" y="691" text-anchor="middle" class="small">incluye salida de lectura</text>
+  <text x="76" y="749" class="answer">Respuesta: 27C9288F</text>
+  <text x="337" y="749" class="small">6,071 s; lectura del archivo observada.</text>
+  <text x="650" y="749" class="small">Uso del turno: 26 259 tokens, arnés incluido; no comparable con Ollama.</text>
+
+  <rect x="42" y="812" width="1116" height="74" rx="14" fill="#e9eef5"/>
+  <text x="64" y="842" class="body" font-weight="700">La ventana sigue siendo finita en los tres casos.</text>
+  <text x="64" y="868" class="small">La diferencia demostrada es quién leyó y añadió la evidencia: cliente, mensaje o arnés con herramienta.</text>
+</svg>

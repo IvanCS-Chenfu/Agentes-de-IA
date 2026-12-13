@@ -88,3 +88,38 @@ python uso-de-ia-y-agentes/Ejercicios/2_Prompts_Tokens_Y_Ventana_De_Contexto/2_v
 - **Codex `input_tokens`:** dato opcional de contexto, no parte de la comparación principal. Cuenta el turno completo de Codex, con su arnés e instrucciones; `cached_input_tokens` detalla la parte en caché según la métrica del turno.
 
 El script registra tiempos de pared y métricas de Ollama para inspección, pero una sola pasada en este equipo no constituye un benchmark. Para una repetición más controlada, conserva versión, modelo, hardware, contexto y configuración junto al JSON.
+
+## 2.3 — Ventana de contexto frente a contexto gestionado
+
+### Requisitos
+
+- Python 3.10 o posterior (solo biblioteca estándar).
+- Ollama activo y `qwen3.5:9b` disponible.
+- Para la comparación completa, Codex CLI instalado, autenticado y con acceso a `gpt-6-luna`. Con `--without-codex` se ejecutan solo los dos casos de Qwen.
+
+### Ejecución
+
+Desde la carpeta raíz `repo/`:
+
+```bash
+python3 uso-de-ia-y-agentes/Ejercicios/2_Prompts_Tokens_Y_Ventana_De_Contexto/3_comparar_contexto.py
+```
+
+El script calienta Qwen y después envía dos peticiones independientes, cada una con un solo mensaje `user`: una contiene solo la pregunta; la otra contiene la misma pregunta y el informe completo. Genera un marcador aleatorio para cada ejecución, inserta ese valor en `3_documento_sintetico.md` y guarda el informe en un workspace temporal para que Codex lo lea con un comando de solo lectura. El JSON registra entradas, respuestas, coincidencias, tokens que informa cada servicio y prueba observable de la lectura del archivo.
+
+Para repetir solo los dos casos locales, o guardar la ejecución en otra ruta:
+
+```bash
+python3 uso-de-ia-y-agentes/Ejercicios/2_Prompts_Tokens_Y_Ventana_De_Contexto/3_comparar_contexto.py --without-codex
+python3 uso-de-ia-y-agentes/Ejercicios/2_Prompts_Tokens_Y_Ventana_De_Contexto/3_comparar_contexto.py --output /tmp/contexto.json
+```
+
+Codex se ejecuta en sandbox de solo lectura y en una carpeta temporal; no accede al resto del repositorio. La llamada usa el modelo y la autenticación configurados en Codex CLI, y puede consumir la cuota o facturación aplicable. La opción `--without-codex` evita esa ejecución. El documento y el marcador son ficticios; no se envían datos reales.
+
+### Interpretación
+
+- En el primer caso el valor aleatorio no se envía: se espera que Qwen responda `NO DISPONIBLE`. Si lo adivina, el criterio exacto de coincidencia sigue marcando que no recuperó la evidencia.
+- En el segundo, el cliente incluye todo el informe en el mensaje `user`. El modelo puede encontrar el dato porque ahora forma parte de su entrada.
+- En el tercero, Codex recibe el nombre del archivo, ejecuta una lectura y usa el resultado para contestar. La lectura aparece en los eventos de ejecución JSONL. La ventana del modelo sigue siendo finita: el arnés es quien obtiene y aporta el contenido.
+
+El contexto local se fija en 4096 tokens para esta prueba breve. El ejercicio compara disponibilidad de evidencia, no pretende volver a medir saturación de contexto ni comparar latencias entre CPU local y servicio remoto. Codex informa tokens del turno entero, incluido su arnés, por lo que ese valor no equivale al `prompt_eval_count` de Ollama.

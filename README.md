@@ -18,6 +18,8 @@ El apartado 2.1 incluye `1_comparar_prompts.py`: reutiliza dos prompts en Qwen v
 
 El apartado 2.2 incluye `2_visualizar_tokens.py`: visualiza piezas e IDs del tokenizer oficial de Qwen3.5 y compara esos datos con el conteo directo de entrada de GPT-6 Luna y `prompt_eval_count` de Ollama; Codex queda como referencia separada por su arnés.
 
+El apartado 2.3 compara contexto directo y gestionado con Qwen y Codex CLI, usando un documento sintético y registrando evidencia de lectura.
+
 Los pesos del modelo no se guardan en Git. Consulta [modelos locales](modelos/README.md) para el candidato y la configuración pendiente.
 
 ## Flujo previsto

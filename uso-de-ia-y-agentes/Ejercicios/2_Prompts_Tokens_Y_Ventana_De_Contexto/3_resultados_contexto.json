@@ -1,0 +1,76 @@
+{
+  "created_at_utc": "2026-12-13T10:48:11.941872+00:00",
+  "purpose": "Distinguir límite de ventana de contexto, contenido enviado por el cliente y lectura de archivo por un arnés.",
+  "metadata": {
+    "ollama_version": "0.40.21",
+    "ollama_model": "qwen3.5:9b",
+    "ollama_request": {
+      "role": "user",
+      "history": "sin historial; cada condición es una llamada independiente",
+      "temperature": 0,
+      "seed": 42,
+      "num_ctx": 4096,
+      "num_predict": 64,
+      "think": false
+    },
+    "warmup_seconds_excluded": 15.223,
+    "document_template": "3_documento_sintetico.md",
+    "document_sha256": "6ae686826ebd35f14ba424c437c6ce71fe9e1c9e6bf905321c6eaf5b9f59ea2f",
+    "document_characters": 4780,
+    "document_marker": "27C9288F",
+    "codex_model": "gpt-6-luna",
+    "codex_cli_version": "codex-cli 0.177.4",
+    "codex_reasoning_effort": "none",
+    "interpretation": "Se mide acceso a la evidencia y tamaño observado de la petición. El modelo no obtiene acceso al disco por sí solo: lo proporciona Codex al ejecutar una lectura. Las métricas Codex incluyen su arnés y no se comparan numéricamente con prompt_eval_count."
+  },
+  "question": "En el informe de validación de la Estación Boreal, ¿cuál es el \"Código de verificación\"? Si el dato no está entre la información recibida, responde exactamente NO DISPONIBLE; no lo inventes.",
+  "runs": [
+    {
+      "id": "qwen_sin_documento",
+      "path": "Qwen directo; una petición con el texto de la pregunta y sin historial ni archivo.",
+      "evidence_in_model_input": false,
+      "expected_marker_found": false,
+      "expected_abstention_found": true,
+      "model": "qwen3.5:9b",
+      "response": "NO DISPONIBLE",
+      "prompt_eval_count": 60,
+      "eval_count": 5,
+      "prompt_eval_seconds": 2.96,
+      "generation_seconds": 1.006,
+      "wall_seconds": 4.014
+    },
+    {
+      "id": "qwen_documento_en_mensaje",
+      "path": "Qwen directo; una petición con la pregunta y el documento completo como texto del mensaje user.",
+      "evidence_in_model_input": true,
+      "expected_marker_found": true,
+      "model": "qwen3.5:9b",
+      "response": "Código de verificación: 27C9288F",
+      "prompt_eval_count": 1167,
+      "eval_count": 16,
+      "prompt_eval_seconds": 50.935,
+      "generation_seconds": 4.107,
+      "wall_seconds": 55.101
+    },
+    {
+      "id": "codex_archivo_en_workspace",
+      "path": "Codex CLI en un workspace temporal; se le pide leer documento_sintetico.md con una operación de solo lectura.",
+      "evidence_in_model_input": "El arnés puede incorporar el resultado de la lectura; la petición no contiene el texto del archivo.",
+      "expected_marker_found": true,
+      "model": "gpt-6-luna",
+      "response": "27C9288F",
+      "input_tokens_turn_total": 26259,
+      "cached_input_tokens": 22272,
+      "output_tokens": 92,
+      "wall_seconds": 6.071,
+      "read_only_command_events": [
+        {
+          "command": "/bin/bash -lc \"rg -n -C 2 'Código de verificación' documento_sintetico.md\"",
+          "status": "completed"
+        }
+      ],
+      "file_read_observed": true,
+      "scope_note": "Métrica del turno completo de Codex; incluye el arnés y sus instrucciones, no equivale al contenido del archivo."
+    }
+  ]
+}
