@@ -1,0 +1,41 @@
+{
+  "tipo": "ejecucion_ilustrativa_agente_local_escritura",
+  "modelo": "qwen3.5:9b",
+  "cuantizacion": "Q4_K_M",
+  "runtime": "Ollama 0.40.21",
+  "hardware": "CPU",
+  "num_ctx": 4096,
+  "temperature": 0,
+  "think": false,
+  "num_predict": 256,
+  "herramienta": "escribir_archivo",
+  "prompt": "Crea 3_suma.py con una función sumar(a, b) y un programa de línea de comandos que reciba dos números y muestre su suma. Usa solo argparse y Python estándar. No ejecutes el archivo. Usa escribir_archivo con el contenido completo.",
+  "turno_modelo": {
+    "wall_seconds": 83.762,
+    "ollama_total_duration_seconds": 83.669,
+    "resultado": "solicita escribir_archivo(path=3_suma.py, content=...)"
+  },
+  "permisos": {
+    "lectura_para_diff": "aprobada por el usuario",
+    "escritura_del_diff": "aprobada por el usuario",
+    "lectura_de_verificacion": "aprobada por el usuario"
+  },
+  "archivo_creado": {
+    "path": "3_suma.py",
+    "bytes": 442,
+    "sha256": "8220a82ec158ab50acec546de0835941183dd42e2d57df58d9354fcfe426770a",
+    "sintaxis_python": "válida",
+    "ejecutado": false
+  },
+  "simulaciones": [
+    "denegación de escritura sin invocar escritor",
+    "rechazo de ruta ../fuera.py antes de pedir permiso",
+    "flujo completo tool call → diff → permisos separados → escritura → respuesta mediante clientes y escritor falsos"
+  ],
+  "limitaciones": [
+    "Una ejecución ilustrativa; no es benchmark.",
+    "La primera inferencia tras iniciar Ollama puede incluir carga/calentamiento.",
+    "La sesión real se interrumpió antes de registrar un turno final de Qwen después del resultado de herramienta; la continuación se cubrió con self-check simulado.",
+    "La ejecución del programa creado se reserva para el subapartado 3.4."
+  ]
+}

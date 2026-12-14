@@ -49,7 +49,7 @@ En la prueba real, el primer `POST /api/chat` hizo que Ollama cargara `qwen3.5:9
 python3 2_agente_qwen.py --self-check
 ```
 
-Esta opción prueba aprobación, denegación, ruta fuera del workspace, salida mal formada y límite de pasos usando dobles. No conecta con Ollama ni lee archivos reales.
+Esta opción simula lecturas aprobadas/denegadas, diff, permisos separados de lectura/escritura, rutas fuera del workspace, salida mal formada y límite de pasos. Usa dobles; no conecta con Ollama ni lee/escribe el contenido de archivos reales.
 
 ## Prueba real con Qwen
 
@@ -63,9 +63,9 @@ Cuando Qwen proponga `leer_archivo`, el programa mostrará la ruta y preguntará
 
 ## Límites de esta primera versión
 
-- La única herramienta real es lectura UTF-8 de archivos de hasta 16 000 bytes.
+- En modo predeterminado, la única herramienta disponible es lectura UTF-8 de archivos de hasta 16 000 bytes. El modo opcional `--enable-write`, desarrollado en 3.3, añade una escritura revisable.
 - Solo admite rutas relativas y resuelve enlaces simbólicos antes de comprobar que el destino sigue dentro de `3_2_Arnés/`.
-- No expone escritura, terminal, búsqueda web ni acceso a red desde las herramientas. La conexión del cliente se fija a `127.0.0.1:11434`.
+- Sin `--enable-write`, no expone escritura; nunca expone terminal ni búsqueda web. La única conexión del cliente es `127.0.0.1:11434`.
 - Cada llamada de lectura requiere aprobación; el valor predeterminado es denegar.
 - `--max-steps` limita los turnos de modelo; una llamada del último turno queda sin ejecutar porque no habría turno para procesar su resultado.
 - La validación de ruta del programa reduce errores y bloquea escapes detectables; no reemplaza un sandbox del sistema operativo frente a procesos hostiles o cambios concurrentes del filesystem.
@@ -87,3 +87,16 @@ La primera llamada fue la primera inferencia tras iniciar Ollama y puede incluir
 ## Qué registrar
 
 El programa muestra el tiempo de pared de cada respuesta del modelo, la métrica `total_duration` de Ollama cuando existe, el número de mensajes, la herramienta propuesta, el permiso y el tiempo total de la herramienta (que incluye la espera de la persona). No se deben comparar los tiempos de inferencia con los de aprobación.
+
+
+## 3.3 — Crear un archivo y revisar cambios
+
+El mismo loop añade `escribir_archivo` solo si se activa el modo de escritura. El arnés pide un permiso para leer/inspeccionar el destino y preparar el diff; después muestra el diff y pide otro permiso antes de guardar. La ruta debe quedar dentro de `3_2_Arnés/`, el texto no puede superar 16 000 bytes y una denegación deja el archivo intacto.
+
+Para generar el ejemplo de suma:
+
+```bash
+python3 2_agente_qwen.py --enable-write --message 'Crea 3_suma.py con una función sumar(a, b) y un programa de consola que reciba dos números y muestre su suma. Usa argparse y Python estándar. No lo ejecutes.'
+```
+
+Qwen creó [`3_suma.py`](3_suma.py) con `sumar(a, b)` y una interfaz de consola con dos argumentos numéricos. La configuración, el diff aprobado y las mediciones están en [`3_resultados_edicion.json`](3_resultados_edicion.json). La primera llamada tardó 83,762 s de pared (83,669 s informados por Ollama). El archivo aprobado tiene 442 bytes y SHA-256 `8220a82ec158ab50acec546de0835941183dd42e2d57df58d9354fcfe426770a`. Se leyó con permiso y la sintaxis pasó; no se ejecutó. La ejecución con `12` y `15` queda para el subapartado 3.4.

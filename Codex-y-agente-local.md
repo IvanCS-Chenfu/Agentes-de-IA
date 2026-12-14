@@ -12,7 +12,7 @@
 
   - [3.2. Bucle del agente y llamadas a herramientas](#32-bucle-del-agente-y-llamadas-a-herramientas)
 
-  - [3.3. Acceso al espacio de trabajo y modificación de archivos](#33-acceso-al-espacio-de-trabajo-y-modificación-de-archivos)
+  - [3.3. Acceso confinado a archivos y cambios revisables](#33-acceso-confinado-a-archivos-y-cambios-revisables)
 
   - [3.4. Terminal, permisos y supervisión](#34-terminal-permisos-y-supervisión)
 
@@ -60,7 +60,7 @@ flowchart LR
     click M "#31-agentes-y-arneses-conceptos-capas-y-ejemplos" "Modelo, runtime y arnés"
     click L "#32-bucle-del-agente-y-llamadas-a-herramientas" "Bucle del agente"
     click V "#34-terminal-permisos-y-supervisión" "Validar y autorizar"
-    click A "#33-acceso-al-espacio-de-trabajo-y-modificación-de-archivos" "Workspace y terminal"
+    click A "#33-acceso-confinado-a-archivos-y-cambios-revisables" "Workspace y terminal"
     click D "#35-recuperación-y-rag-aportar-documentos-relevantes" "Preparar documentos"
     click R "#35-recuperación-y-rag-aportar-documentos-relevantes" "Recuperar evidencia"
     click Q "#36-rag-avanzado-consultas-índices-y-recuperación-en-varias-etapas" "Mejorar retrieval"
@@ -192,7 +192,7 @@ En Codex se observará la secuencia disponible en el IDE: contexto incorporado, 
 
 El programa [`2_agente_qwen.py`](https://github.com/IvanCS-Chenfu/Agentes-de-IA/blob/main/uso-de-ia-y-agentes/Ejercicios/3_Del_Modelo_Al_Agente_Arnes_Herramientas_Y_Cambios/3_2_Arnés/2_agente_qwen.py) usa `POST /api/chat` de Ollama. Envía el historial y un esquema para `leer_archivo`; el modelo puede responder con texto o con una llamada estructurada. Ollama devuelve esa llamada en `message.tool_calls`; el arnés valida nombre y argumentos, presenta la ruta y solicita permiso. Solo tras recibir la aprobación abre el archivo y añade el resultado como mensaje `tool` antes de pedir la respuesta final. Este flujo coincide con el patrón que documenta [Ollama: tool calling](https://docs.ollama.com/capabilities/tool-calling) y con el formato de la [API de chat](https://docs.ollama.com/api/chat).
 
-El workspace se fija al directorio del programa: `3_2_Arnés/`. La herramienta rechaza rutas absolutas y `..`, resuelve el destino después de pedir permiso, comprueba que siga dentro de la raíz y admite solo archivos de texto de hasta 16 000 bytes. Cada llamada requiere aprobación nueva. El programa no expone escritura, terminal ni web; esas capacidades se incorporarán en sus subapartados.
+El workspace se fija al directorio del programa: `3_2_Arnés/`. En el modo predeterminado, la herramienta de lectura rechaza rutas absolutas y `..`, resuelve el destino después de pedir permiso, comprueba que siga dentro de la raíz y admite archivos de texto de hasta 16 000 bytes. Cada lectura requiere aprobación nueva. El modo opcional `--enable-write` se explica y prueba en el [3.3](#33-acceso-confinado-a-archivos-y-cambios-revisables); terminal y búsqueda web siguen deshabilitadas.
 
 La guía [`README.md`](https://github.com/IvanCS-Chenfu/Agentes-de-IA/blob/main/uso-de-ia-y-agentes/Ejercicios/3_Del_Modelo_Al_Agente_Arnes_Herramientas_Y_Cambios/3_2_Arnés/README.md) explica cómo iniciar las comprobaciones simuladas y ejecutar la prueba real. [`dato_sintetico.txt`](https://github.com/IvanCS-Chenfu/Agentes-de-IA/blob/main/uso-de-ia-y-agentes/Ejercicios/3_Del_Modelo_Al_Agente_Arnes_Herramientas_Y_Cambios/3_2_Arnés/dato_sintetico.txt) contiene el dato inventado. [`2_resultados_agente_qwen.json`](https://github.com/IvanCS-Chenfu/Agentes-de-IA/blob/main/uso-de-ia-y-agentes/Ejercicios/3_Del_Modelo_Al_Agente_Arnes_Herramientas_Y_Cambios/3_2_Arnés/2_resultados_agente_qwen.json) conserva la configuración y las observaciones.
 
@@ -269,23 +269,79 @@ Un agente nace cuando una aplicación organiza un ciclo y conecta salidas del mo
 | [Ollama: tool calling](https://docs.ollama.com/capabilities/tool-calling) | El ejemplo recibe una llamada, ejecuta la función en la aplicación, agrega el resultado y vuelve a consultar al modelo. |
 | [OpenAI: Building agents](https://developers.openai.com/api/docs/guides/agents) | Componentes y patrones de agentes con herramientas y control de flujo. |
 
-### 3.3. Acceso al espacio de trabajo y modificación de archivos
+### 3.3. Acceso confinado a archivos y cambios revisables
 
-Un agente puede modificar un archivo solo si alguna herramienta tiene acceso de escritura y el arnés la ejecuta. Para comprender el efecto hay que seguir una cadena observable: archivo seleccionado, ruta permitida, lectura, propuesta, diff, aprobación o escritura y comprobación posterior. La salida «he actualizado el archivo» no prueba que exista un cambio.
+El 3.2 dio al arnés una herramienta de lectura aprobada. Aquí el mismo bucle añade escritura revisable: Qwen propone una ruta y un contenido, el arnés muestra qué cambiaría y solicita permisos separados para inspeccionar el destino y para guardar la modificación. Una llamada del modelo nunca escribe por sí sola.
 
-#### De leer a escribir
+#### Del bucle de lectura a la escritura
 
-La evolución de la práctica empezará con lectura de datos sintéticos y después añadirá una propuesta de cambio y escritura restringida a un archivo de copia. **Cada lectura y escritura solicitará permiso antes de acceder al archivo**, y todas las rutas se resolverán bajo `3_2_Arnés/`. Para cada intento se verifican ruta, tamaño/tipo permitido, resultado de sistema y contenido final.
+La herramienta `escribir_archivo` sigue estos pasos:
 
-La protección debe aplicarse fuera del modelo: normalizar rutas y comprobar que quedan dentro del workspace, limitar tipos de operación, evitar que enlaces simbólicos salgan de la raíz permitida cuando corresponda, y rechazar destinos no esperados. Una interfaz de aprobación sirve para mantener a la persona en el ciclo, pero no sustituye restricciones técnicas. Mantener el diff y una copia de prueba permite explicar exactamente qué cambió y revertirlo.
+1. Valida el nombre de herramienta, los argumentos, el tamaño y la ruta relativa.
+2. Pide permiso para leer/inspeccionar el destino y preparar el diff. Si el archivo ya existe, solo lo abre después de esa aprobación; si no existe, el diff se genera desde `/dev/null`.
+3. Muestra el diff completo y pide una autorización nueva para escribir esa versión concreta.
+4. Si se deniega cualquiera de los permisos, no escribe. Si se aprueba, resuelve de nuevo la ruta dentro de `3_2_Arnés/` y guarda el texto UTF-8 de forma atómica; si el archivo cambió tras revisar el diff, cancela.
+5. Devuelve al modelo el resultado de la herramienta para que pueda continuar el ciclo.
 
-En Codex usaremos un repositorio de práctica sin datos reales. La extensión presenta cambios en su flujo de revisión; observaremos propuesta, diff y aplicación, y comprobaremos el resultado directamente. La prueba local seguirá la misma tarea, primero en modo lectura y luego con la herramienta que aprobemos.
+No se permiten rutas absolutas, `..`, enlaces simbólicos que resuelvan fuera de la raíz, archivos no regulares ni contenido superior a 16 000 bytes. Esta comprobación reduce el alcance, pero no sustituye un sandbox del sistema operativo frente a procesos hostiles o carreras del filesystem. No se añade borrado ni ejecución de código en este subapartado.
 
-> TODO — Código principal: implementar primero lectura bajo una ruta de prueba y luego una edición de copia con validación de ruta, diff y registro. Ejecutar los mismos casos en Codex y el agente local para ver qué cambio llegó al disco.
->
-> La frontera workspace/ordenador y la secuencia lectura → propuesta → aprobación → escritura → verificación se apoyarán en el diagrama de arquitectura del [3.1](#31-agentes-y-arneses-conceptos-capas-y-ejemplos); la implementación deberá demostrar que cada lectura y escritura vuelve a solicitar autorización.
->
-> TODO — Vídeo principal: el usuario graba la revisión de un diff, la aprobación y la comprobación del archivo final en los dos entornos.
+#### Crear un programa de suma
+
+La práctica continúa en el mismo arnés del 3.2. En modo normal, el programa sigue siendo de solo lectura. `--enable-write` incorpora explícitamente la herramienta de escritura:
+
+```bash
+python3 2_agente_qwen.py --enable-write --message 'Crea 3_suma.py con una función sumar(a, b) y un programa de consola que reciba dos números y muestre su suma. Usa argparse y Python estándar. No lo ejecutes.'
+```
+
+El modo se activa en [el código del agente](https://github.com/IvanCS-Chenfu/Agentes-de-IA/blob/main/uso-de-ia-y-agentes/Ejercicios/3_Del_Modelo_Al_Agente_Arnes_Herramientas_Y_Cambios/3_2_Arnés/2_agente_qwen.py). La ejecución se conserva en [los resultados JSON](https://github.com/IvanCS-Chenfu/Agentes-de-IA/blob/main/uso-de-ia-y-agentes/Ejercicios/3_Del_Modelo_Al_Agente_Arnes_Herramientas_Y_Cambios/3_2_Arnés/3_resultados_edicion.json), el [archivo de suma](https://github.com/IvanCS-Chenfu/Agentes-de-IA/blob/main/uso-de-ia-y-agentes/Ejercicios/3_Del_Modelo_Al_Agente_Arnes_Herramientas_Y_Cambios/3_2_Arnés/3_suma.py) y la [guía del ejercicio](https://github.com/IvanCS-Chenfu/Agentes-de-IA/blob/main/uso-de-ia-y-agentes/Ejercicios/3_Del_Modelo_Al_Agente_Arnes_Herramientas_Y_Cambios/3_2_Arnés/README.md).
+
+Qwen prepara el contenido de `3_suma.py`. El arnés pide permiso para leer/inspeccionar ese destino y elaborar el diff; después de enseñarlo, pregunta por separado si autorizas la escritura. Un `s` en la primera pregunta no aprueba la segunda. La denegación deja el archivo sin cambios. La opción `--self-check` permite recorrer escenarios de permiso y denegación sin consultar Qwen ni leer/escribir contenido de archivos reales:
+
+```bash
+python3 2_agente_qwen.py --self-check
+```
+
+El archivo creado en la ejecución real contiene esta función y una interfaz de consola con dos argumentos numéricos:
+
+```python
+import argparse
+
+
+def sumar(a, b):
+    """Calcula la suma de dos números."""
+    return a + b
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description="Suma dos números.")
+    parser.add_argument("a", type=float, help="Primer número")
+    parser.add_argument("b", type=float, help="Segundo número")
+    args = parser.parse_args()
+
+    resultado = sumar(args.a, args.b)
+    print(f"{args.a} + {args.b} = {resultado}")
+```
+
+La llamada `python3 3_suma.py 12 15` y la comprobación de que imprime la suma se reservan al [3.4, sobre terminal y supervisión](#34-terminal-permisos-y-supervisión). En este paso no se ejecutó el archivo.
+
+#### Resultado de la prueba con Qwen
+
+La petición se envió a Qwen3.5 9B `Q4_K_M` mediante Ollama 0.40.21 en CPU, con contexto 4096, temperatura 0 y `think=false`. Qwen propuso `escribir_archivo` para `3_suma.py`. Tras aprobar la lectura para el diff y luego la escritura de ese contenido, el arnés creó un archivo de 442 bytes. Se volvió a leer con permiso, se validó su sintaxis Python y el SHA-256 coincidió con el contenido aprobado.
+
+| Comprobación | Resultado |
+|---|---|
+| Llamada real de Qwen | Propuso `escribir_archivo(path="3_suma.py", content=...)`. La primera respuesta tardó 83,762 s de pared; Ollama informó `total_duration=83,669 s`. Era la primera inferencia del servidor recién iniciado y puede incluir carga/calentamiento. |
+| Permisos reales | La lectura para preparar el diff y la escritura recibieron aprobaciones distintas. El diff mostraba creación desde `/dev/null`. |
+| Archivo creado | `3_suma.py`, 442 bytes; hash `8220a82ec158ab50acec546de0835941183dd42e2d57df58d9354fcfe426770a`. Lectura de verificación autorizada; sintaxis válida. |
+| Escritura denegada | Simulada con un escritor falso; no se modificó ningún archivo. |
+| Ruta `../fuera.py` | Rechazada en la comprobación simulada, antes de pedir permisos o escribir. |
+| Ciclo completo llamada–diff–permisos–escritura–respuesta | Probado con cliente y escritor falsos; no cuenta como otra generación real de Qwen. |
+
+La sesión interactiva real se interrumpió después de la aprobación de escritura, antes de recoger un turno final de Qwen; el guardado se completó después con la misma función atómica y comprobando que el diff coincidía exactamente con el aprobado. Por tanto, la generación y el archivo son reales, mientras que la continuación del modelo después del resultado de la herramienta se comprobó solo en `--self-check`. Es una demostración, no una evaluación de calidad general.
+
+**Comparación y recurso pendientes:** no se ejecutó todavía la misma edición desde Codex, por lo que aquí no se comparan los dos flujos ni sus tiempos. La comparación queda pendiente. También queda pendiente el vídeo que el usuario grabará mostrando diff, autorización y comprobación del archivo.
+
+> TODO — Vídeo: grabar una edición de copia en el agente local y en Codex, mostrar las aprobaciones separadas y comprobar el contenido final. No ejecutar el código en este vídeo; la prueba con terminal corresponde al 3.4.
 
 #### ⚠️ Errores frecuentes
 
@@ -320,7 +376,7 @@ Una herramienta de terminal puede invocar procesos y combinar operaciones; por e
 
 Para cada prueba se debe saber qué proceso se ejecuta, con qué identidad, qué directorio usa, si puede escribir, acceder a la red o leer secretos, y qué registro queda. En nuestro agente, cada comando de terminal pedirá permiso explícito antes de lanzarse, incluso si parece de solo lectura; el proceso quedará confinado a `3_2_Arnés/`. La primera práctica se limita a comandos de inspección inofensivos dentro de un contenedor o workspace desechable. Se añade una operación de escritura solo cuando se conoce el efecto y existe recuperación.
 
-Las aprobaciones se tratan como decisiones visibles: mostrar comando y propósito antes de permitir una acción sensible; diferenciar lectura, edición, ejecución, red y borrado. Una acción aprobada no se considera correcta por defecto: se verifica la salida y el estado. Codex se observa con la política disponible en la sesión real; no se generaliza desde un único nivel de aprobación.
+Las aprobaciones se tratan como decisiones visibles: mostrar propósito y operación antes de cada lectura, escritura, comando o búsqueda web; denegar una solicitud debe impedir su ejecución. Una acción aprobada no se considera correcta por defecto: se verifica la salida y el estado. Codex se observa con la política disponible en la sesión real; no se generaliza desde un único nivel de aprobación.
 
 La **CLI** (*command-line interface*) permite invocar el agente y configurar una tarea desde la terminal. Una ejecución **headless** o no interactiva se inicia sin una persona contestando a cada paso en una interfaz gráfica; no significa que desaparezcan permisos, límites o logs. Por ejemplo, `codex exec` está documentado para tareas no interactivas. Antes de automatizarlo hay que restringir el workspace, la política de aprobación, el tiempo y los recursos, porque un proceso automático puede ejecutar las capacidades que se le hayan concedido.
 
@@ -412,7 +468,7 @@ RAG prepara evidencia externa para cada petición: indexa documentos, recupera f
 |---|---|
 | [Ventana de contexto y gestión](Uso-de-IA-y-agentes#23-ventana-de-contexto-frente-a-contexto-gestionado) | Los fragmentos recuperados ocupan parte del presupuesto de entrada. |
 | [Caché KV y compactación](Uso-de-IA-y-agentes#24-compactación-caché-de-prompts-y-caché-kv) | Explica cachés de ejecución, distintas del índice documental de RAG. |
-| [Acceso al workspace](#33-acceso-al-espacio-de-trabajo-y-modificación-de-archivos) | Contrasta búsqueda en una colección con abrir archivos del proyecto. |
+| [Acceso confinado a archivos](#33-acceso-confinado-a-archivos-y-cambios-revisables) | Contrasta búsqueda en una colección con abrir archivos del proyecto. |
 | [Evaluación](Evaluacion-y-automatizacion#71-comparación-reproducible-de-capacidades) | Permite medir recuperación y generación por separado. |
 
 #### 📚 Fuentes

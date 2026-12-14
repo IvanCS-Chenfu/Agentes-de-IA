@@ -59,7 +59,7 @@ El modelo de trabajo se eligió en 1.3: Qwen3.5 9B con Ollama, probado en el equ
 
   - [3.2. Bucle del agente y llamadas a herramientas](Codex-y-agente-local#32-bucle-del-agente-y-llamadas-a-herramientas)
 
-  - [3.3. Acceso al espacio de trabajo y modificación de archivos](Codex-y-agente-local#33-acceso-al-espacio-de-trabajo-y-modificación-de-archivos)
+  - [3.3. Acceso confinado a archivos y cambios revisables](Codex-y-agente-local#33-acceso-confinado-a-archivos-y-cambios-revisables)
 
   - [3.4. Terminal, permisos y supervisión](Codex-y-agente-local#34-terminal-permisos-y-supervisión)
 
@@ -1340,7 +1340,7 @@ El modelo tiene un límite propio; el arnés decide qué información entra en e
 | Contenido | Relación |
 |---|---|
 | [Memoria de inferencia y ventanas de contexto](#14-memoria-de-inferencia-cuantización-y-carga-desde-disco) | Aporta las mediciones previas de contextos 2048/8192 y conversación creciente. |
-| [Acceso al espacio de trabajo](Codex-y-agente-local#33-acceso-al-espacio-de-trabajo-y-modificación-de-archivos) | Muestra el paso de incluir datos a dar acceso controlado mediante una herramienta. |
+| [Acceso confinado a archivos](Codex-y-agente-local#33-acceso-confinado-a-archivos-y-cambios-revisables) | Muestra el paso de incluir datos a dar acceso controlado mediante una herramienta. |
 | [Tokens](#22-tokens-y-tokenización) | Permiten medir longitud de entrada y generación según tokenizer. |
 
 #### 📚 Fuentes
