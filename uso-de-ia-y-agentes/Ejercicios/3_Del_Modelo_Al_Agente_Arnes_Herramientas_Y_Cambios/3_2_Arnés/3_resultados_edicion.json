@@ -92,5 +92,36 @@
       "escritura": "El usuario autorizó guardar el código devuelto por Codex; el asistente lo materializó en el workspace para conservar la comparación.",
       "ejecutado": false
     }
+  },
+  "intento_edicion_denegada": {
+    "cliente": "arnés Python → Ollama 0.40.21 → Qwen3.5 9B Q4_K_M",
+    "num_ctx": 4096,
+    "prompt": "Modifica 3_suma.py añadiendo anotaciones de tipo a la función, exactamente def sumar(a: float, b: float) -> float:. Mantén argparse, los textos de ayuda y la salida actuales, sin otros cambios. No ejecutes el archivo. Lee el contenido y prepara el diff con escribir_archivo.",
+    "turnos_modelo": [
+      {
+        "wall_seconds": 43.016,
+        "ollama_total_duration_seconds": 42.965,
+        "accion": "Qwen solicitó leer 3_suma.py"
+      },
+      {
+        "wall_seconds": 81.483,
+        "ollama_total_duration_seconds": 81.481,
+        "accion": "Qwen propuso escribir_archivo con la anotación y un cambio adicional en la guarda de ejecución"
+      },
+      {
+        "wall_seconds": 96.886,
+        "ollama_total_duration_seconds": 96.884,
+        "accion": "Respuesta tras recibir la denegación"
+      }
+    ],
+    "permisos": {
+      "lectura_inicial": "aprobada",
+      "lectura_para_diff": "aprobada",
+      "escritura": "denegada por el usuario tras revisar el diff"
+    },
+    "diff_observado": "Añadía los tipos solicitados, pero también cambiaba if __name__ == \"__main__\": por if __name__ == \"main__\":, lo que habría impedido ejecutar la CLI normalmente.",
+    "respuesta_tras_denegacion": "Qwen afirmó que no hubo cambios y describió incorrectamente la guarda, diciendo que corrigió main__ por __name__.",
+    "duracion_herramienta_seconds": 41.717,
+    "resultado": "El arnés no escribió; el archivo se mantuvo intacto. Ejemplo real de detección y rechazo de un cambio colateral defectuoso. El archivo no se ejecutó."
   }
 }

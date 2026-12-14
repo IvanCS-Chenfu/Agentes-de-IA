@@ -337,9 +337,12 @@ La petición se envió a Qwen3.5 9B `Q4_K_M` mediante Ollama 0.40.21 en CPU, con
 | Ruta `../fuera.py` | Rechazada en la comprobación simulada, antes de pedir permisos o escribir. |
 | Ciclo real completo posterior | En una segunda sesión, Qwen solicitó leer `3_suma.py` (87,141 s; Ollama 87,086 s), luego propuso el mismo contenido con `escribir_archivo` (117,494 s; 117,433 s). Tras otra lectura aprobada, el diff resultó idéntico: `unchanged=true`, `written=false`. Qwen recibió el resultado y respondió (46,789 s; 46,780 s). |
 | Esperas de autorización | Las dos operaciones de herramienta duraron 33,076 s y 29,150 s; incluyen la espera humana y no son tiempos de disco. |
+| Edición defectuosa denegada | En otra sesión, Qwen solicitó añadir anotaciones de tipo, pero el diff también cambiaba `if __name__ == "__main__":` por `if __name__ == "main__":`. La lectura y la revisión del diff se autorizaron; la escritura se denegó y el archivo quedó intacto. Tras la denegación, Qwen respondió incorrectamente que había corregido la guarda. |
 | Ciclo simulado | `--self-check` también recorre el ciclo completo con clientes y escritor falsos; es una simulación separada de la sesión real descrita arriba. |
 
 En la primera sesión de creación, la interfaz se interrumpió después de la aprobación de escritura; el guardado se completó después con el mismo escritor atómico y verificando que el diff coincidiera exactamente con el aprobado. Para comprobar la continuación real del bucle, se hizo después la sesión completa de la tabla: Qwen leyó el archivo, propuso una escritura sin cambios y formuló una respuesta final al recibir `unchanged=true`. Es una demostración, no una evaluación de calidad general.
+
+El intento denegado muestra por qué se revisa el diff completo: una mejora pequeña puede incluir cambios colaterales que rompan el programa, y la respuesta del modelo tras una denegación también debe contrastarse con el archivo real.
 
 #### Comparación de código con GPT-6 Luna mediante Codex CLI
 

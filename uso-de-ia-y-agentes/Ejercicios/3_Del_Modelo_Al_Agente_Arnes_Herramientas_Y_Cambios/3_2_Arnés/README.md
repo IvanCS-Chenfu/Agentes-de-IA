@@ -103,4 +103,6 @@ Qwen creó [`3_suma.py`](3_suma.py) con `sumar(a, b)` y una interfaz de consola 
 
 En una segunda sesión real, Qwen leyó el archivo con permiso, propuso `escribir_archivo` con el contenido idéntico, recibió `unchanged=true` y respondió al resultado. No hubo escritura nueva en ese ciclo. Los tiempos por turno, el tiempo de herramientas (que incluye la espera de aprobación) y las limitaciones están en el JSON.
 
+En otra edición, Qwen propuso añadir tipos, pero el diff también alteraba la guarda `if __name__ == "__main__":`. La escritura se denegó después de revisar el diff y el archivo quedó intacto; la respuesta final de Qwen describió mal ese cambio. Este caso muestra el valor de revisar el parche y verificar el estado en disco.
+
 Como comparación de código, GPT-6 Luna mediante Codex CLI 0.177.4 recibió la misma especificación en sesión efímera y sandbox `read-only`. Devolvió el programa en su respuesta, sin acceder a archivos ni ejecutar comandos. Tras autorización del usuario, esa salida se guardó como [`3_suma_codex.py`](3_suma_codex.py); Codex no escribió directamente el archivo. Ambos programas pasaron parseo sintáctico, pero ninguno se ejecutó. El usuario decidió no hacer un vídeo para este subapartado.
