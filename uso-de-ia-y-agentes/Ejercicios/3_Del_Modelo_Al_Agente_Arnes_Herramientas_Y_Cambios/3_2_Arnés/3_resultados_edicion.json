@@ -37,5 +37,60 @@
     "La primera inferencia tras iniciar Ollama puede incluir carga/calentamiento.",
     "La sesión real se interrumpió antes de registrar un turno final de Qwen después del resultado de herramienta; la continuación se cubrió con self-check simulado.",
     "La ejecución del programa creado se reserva para el subapartado 3.4."
-  ]
+  ],
+  "seguimiento_ciclo_real": {
+    "cliente": "arnés Python → Ollama 0.40.21 → Qwen3.5 9B Q4_K_M",
+    "num_ctx": 4096,
+    "temperatura": 0,
+    "think": false,
+    "intercambio": [
+      {
+        "paso": 1,
+        "accion": "Qwen solicitó leer 3_suma.py con leer_archivo",
+        "wall_seconds": 87.141,
+        "ollama_total_duration_seconds": 87.086,
+        "permiso": "lectura aprobada por el usuario"
+      },
+      {
+        "paso": 2,
+        "accion": "Qwen propuso escribir_archivo con el contenido ya existente; tras inspeccionar el diff, el arnés detectó que no había cambios",
+        "wall_seconds": 117.494,
+        "ollama_total_duration_seconds": 117.433,
+        "permiso": "segunda lectura aprobada; no hubo escritura ni fue necesaria autorización de escritura"
+      },
+      {
+        "paso": 3,
+        "accion": "Qwen recibió unchanged=true y written=false y devolvió respuesta final reconociendo el resultado",
+        "wall_seconds": 46.789,
+        "ollama_total_duration_seconds": 46.78
+      }
+    ],
+    "duraciones_herramienta_seconds": [
+      33.076,
+      29.15
+    ],
+    "nota_tiempos": "Los tiempos de herramienta incluyen la espera de los permisos y no son tiempos de lectura/escritura del disco. Ejecución ilustrativa, no benchmark.",
+    "resultado": "Ciclo real completo: llamada estructurada, permisos de lectura, resultado unchanged, respuesta final. No hubo escritura en este ciclo porque el contenido propuesto ya coincidía con el archivo."
+  },
+  "comparacion_codex": {
+    "cliente": "Codex CLI 0.177.4",
+    "modelo": "gpt-6-luna",
+    "reasoning_effort": "none",
+    "sandbox": "read-only",
+    "sesion": "ephemeral",
+    "prompt": "Genera desde cero, sin leer ni modificar archivos y sin ejecutar comandos, un único programa Python estándar llamado 3_suma.py. Debe definir sumar(a, b), usar argparse para recibir dos argumentos numéricos y mostrar la operación y el resultado. No añadas capacidades extra. Devuelve únicamente el contenido completo del archivo en un bloque Python.",
+    "archivos_leidos_o_escritos": false,
+    "comandos_ejecutados": false,
+    "tokens_reportados_por_codex_cli": 3621,
+    "codigo_respuesta": "import argparse\n\n\ndef sumar(a, b):\n    return a + b\n\n\ndef main():\n    parser = argparse.ArgumentParser()\n    parser.add_argument(\"a\", type=float)\n    parser.add_argument(\"b\", type=float)\n    args = parser.parse_args()\n\n    print(f\"{args.a} + {args.b} = {sumar(args.a, args.b)}\")\n\n\nif __name__ == \"__main__\":\n    main()\n",
+    "sintaxis_python": "válida (parseada con ast; no ejecutada)",
+    "resultado": "Codex devolvió una implementación equivalente en el mensaje final. El contenido se guardó después en 3_suma_codex.py tras autorización explícita del usuario; Codex CLI corrió en sandbox read-only y no leyó/escribió archivos ni ejecutó comandos. Por tanto, se compara el código generado y la ruta de uso, no una edición directa de archivo hecha por Codex.",
+    "archivo_comparativo": {
+      "path": "3_suma_codex.py",
+      "sha256": "6411c6d0ffd866053f5745932607bfb7da87735fa8bc81c392592dec91cad514",
+      "bytes": 319,
+      "escritura": "El usuario autorizó guardar el código devuelto por Codex; el asistente lo materializó en el workspace para conservar la comparación.",
+      "ejecutado": false
+    }
+  }
 }

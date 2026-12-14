@@ -100,3 +100,7 @@ python3 2_agente_qwen.py --enable-write --message 'Crea 3_suma.py con una funci�
 ```
 
 Qwen creó [`3_suma.py`](3_suma.py) con `sumar(a, b)` y una interfaz de consola con dos argumentos numéricos. La configuración, el diff aprobado y las mediciones están en [`3_resultados_edicion.json`](3_resultados_edicion.json). La primera llamada tardó 83,762 s de pared (83,669 s informados por Ollama). El archivo aprobado tiene 442 bytes y SHA-256 `8220a82ec158ab50acec546de0835941183dd42e2d57df58d9354fcfe426770a`. Se leyó con permiso y la sintaxis pasó; no se ejecutó. La ejecución con `12` y `15` queda para el subapartado 3.4.
+
+En una segunda sesión real, Qwen leyó el archivo con permiso, propuso `escribir_archivo` con el contenido idéntico, recibió `unchanged=true` y respondió al resultado. No hubo escritura nueva en ese ciclo. Los tiempos por turno, el tiempo de herramientas (que incluye la espera de aprobación) y las limitaciones están en el JSON.
+
+Como comparación de código, GPT-6 Luna mediante Codex CLI 0.177.4 recibió la misma especificación en sesión efímera y sandbox `read-only`. Devolvió el programa en su respuesta, sin acceder a archivos ni ejecutar comandos. Tras autorización del usuario, esa salida se guardó como [`3_suma_codex.py`](3_suma_codex.py); Codex no escribió directamente el archivo. Ambos programas pasaron parseo sintáctico, pero ninguno se ejecutó. El usuario decidió no hacer un vídeo para este subapartado.

@@ -41,4 +41,4 @@ El apartado 2.7 incluye `7_comparar_compute.py`, un conjunto fijo de ocho proble
 
 El subapartado 3.2 añade `2_agente_qwen.py`: un bucle Qwen/Ollama que valida tool calls y pide aprobación antes de leer archivos confinados a su carpeta. La guía y `2_resultados_agente_qwen.json` documentan el self-check simulado y una ejecución real autorizada.
 
-El subapartado 3.3 amplía `2_agente_qwen.py` con `--enable-write`: Qwen puede proponer un archivo, mostrar el diff y pedir permisos separados para leerlo y guardarlo. La prueba generó `3_suma.py`; su ejecución queda para el 3.4.
+El subapartado 3.3 amplía `2_agente_qwen.py` con `--enable-write`: Qwen propone archivos y el arnés muestra el diff con permisos separados. Compara `3_suma.py` con la propuesta de GPT-6 Luna conservada en `3_suma_codex.py`; ambos códigos se ejecutarán en el 3.4.

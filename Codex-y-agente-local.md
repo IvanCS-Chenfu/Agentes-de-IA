@@ -335,13 +335,47 @@ La petición se envió a Qwen3.5 9B `Q4_K_M` mediante Ollama 0.40.21 en CPU, con
 | Archivo creado | `3_suma.py`, 442 bytes; hash `8220a82ec158ab50acec546de0835941183dd42e2d57df58d9354fcfe426770a`. Lectura de verificación autorizada; sintaxis válida. |
 | Escritura denegada | Simulada con un escritor falso; no se modificó ningún archivo. |
 | Ruta `../fuera.py` | Rechazada en la comprobación simulada, antes de pedir permisos o escribir. |
-| Ciclo completo llamada–diff–permisos–escritura–respuesta | Probado con cliente y escritor falsos; no cuenta como otra generación real de Qwen. |
+| Ciclo real completo posterior | En una segunda sesión, Qwen solicitó leer `3_suma.py` (87,141 s; Ollama 87,086 s), luego propuso el mismo contenido con `escribir_archivo` (117,494 s; 117,433 s). Tras otra lectura aprobada, el diff resultó idéntico: `unchanged=true`, `written=false`. Qwen recibió el resultado y respondió (46,789 s; 46,780 s). |
+| Esperas de autorización | Las dos operaciones de herramienta duraron 33,076 s y 29,150 s; incluyen la espera humana y no son tiempos de disco. |
+| Ciclo simulado | `--self-check` también recorre el ciclo completo con clientes y escritor falsos; es una simulación separada de la sesión real descrita arriba. |
 
-La sesión interactiva real se interrumpió después de la aprobación de escritura, antes de recoger un turno final de Qwen; el guardado se completó después con la misma función atómica y comprobando que el diff coincidía exactamente con el aprobado. Por tanto, la generación y el archivo son reales, mientras que la continuación del modelo después del resultado de la herramienta se comprobó solo en `--self-check`. Es una demostración, no una evaluación de calidad general.
+En la primera sesión de creación, la interfaz se interrumpió después de la aprobación de escritura; el guardado se completó después con el mismo escritor atómico y verificando que el diff coincidiera exactamente con el aprobado. Para comprobar la continuación real del bucle, se hizo después la sesión completa de la tabla: Qwen leyó el archivo, propuso una escritura sin cambios y formuló una respuesta final al recibir `unchanged=true`. Es una demostración, no una evaluación de calidad general.
 
-**Comparación y recurso pendientes:** no se ejecutó todavía la misma edición desde Codex, por lo que aquí no se comparan los dos flujos ni sus tiempos. La comparación queda pendiente. También queda pendiente el vídeo que el usuario grabará mostrando diff, autorización y comprobación del archivo.
+#### Comparación de código con GPT-6 Luna mediante Codex CLI
 
-> TODO — Vídeo: grabar una edición de copia en el agente local y en Codex, mostrar las aprobaciones separadas y comprobar el contenido final. No ejecutar el código en este vídeo; la prueba con terminal corresponde al 3.4.
+Se pidió a Codex CLI que generara el mismo programa desde cero. Se usó `gpt-6-luna`, Codex CLI 0.177.4, esfuerzo `none`, sesión efímera y sandbox `read-only`. El prompt prohibía leer o modificar archivos y ejecutar comandos; Codex devolvió el código en su respuesta. Tras revisarlo, se guardó esa respuesta como `3_suma_codex.py` con autorización del usuario. **Codex CLI no escribió directamente el archivo** en esta prueba.
+
+```python
+import argparse
+
+
+def sumar(a, b):
+    return a + b
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("a", type=float)
+    parser.add_argument("b", type=float)
+    args = parser.parse_args()
+
+    print(f"{args.a} + {args.b} = {sumar(args.a, args.b)}")
+
+
+if __name__ == "__main__":
+    main()
+```
+
+La implementación de Codex también define `sumar(a, b)`, acepta dos argumentos `float` y muestra la operación y el resultado. Qwen añadió un docstring y descripciones de uso en `argparse`; Codex organizó el punto de entrada en `main()`. Ambos códigos pasaron un parseo de sintaxis; ninguno se ejecutó.
+
+| Aspecto | Qwen con arnés local | GPT-6 Luna mediante Codex CLI |
+|---|---|---|
+| Cómo recibió la tarea | Prompt de `--message`; Qwen pidió herramientas estructuradas `leer_archivo` y `escribir_archivo`. | Prompt enviado a `codex exec`; devolvió el código en la respuesta. |
+| Acceso al archivo | El arnés confinó rutas a `3_2_Arnés/` y solicitó autorización antes de cada lectura y escritura. | Esta comparación usó sandbox `read-only`; Codex no abrió ni escribió archivos. El código de respuesta se guardó después, con autorización, para conservar la comparación. |
+| Resultado conservado | [`3_suma.py`](https://github.com/IvanCS-Chenfu/Agentes-de-IA/blob/main/uso-de-ia-y-agentes/Ejercicios/3_Del_Modelo_Al_Agente_Arnes_Herramientas_Y_Cambios/3_2_Arnés/3_suma.py). | [`3_suma_codex.py`](https://github.com/IvanCS-Chenfu/Agentes-de-IA/blob/main/uso-de-ia-y-agentes/Ejercicios/3_Del_Modelo_Al_Agente_Arnes_Herramientas_Y_Cambios/3_2_Arnés/3_suma_codex.py). |
+| Evidencia | Escritura real aprobada y, en una sesión posterior, respuesta final real tras una llamada sin cambios. | Propuesta de código en la respuesta de Codex; esta prueba no evalúa una edición directa de archivos por Codex. |
+
+La comparación examina una sola tarea y no permite concluir que un modelo sea mejor en general. Codex informó 3 621 tokens para su turno; esa métrica incluye su cliente/arnés y no es comparable directamente con `total_duration` de Ollama. El usuario decidió no producir vídeo para este subapartado.
 
 #### ⚠️ Errores frecuentes
 
