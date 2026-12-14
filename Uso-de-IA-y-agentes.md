@@ -1716,6 +1716,46 @@ En esta ejecución Qwen no acertó ninguno de los ocho problemas y sus tres resp
 
 El tiempo agregado creció dentro de ambos sistemas al pasar de ocho a 24 llamadas. No se comparan las cifras absolutas de Qwen y Codex: son entornos, arneses y métricas distintos, y los tokens de Codex incluyen el turno completo. Qwen se ejecutó localmente en CPU (AMD Ryzen 7 5700U); Codex se ejecutó mediante su servicio y arnés. En Ollama, 1448 tokens de prompt se informaron como cacheados en N=3. Esta es una ejecución de ocho problemas sintéticos, no un benchmark ni una conclusión general sobre esos modelos.
 
+#### Resultados detallados: operación y tres repeticiones
+
+En cada línea, **R1** es la primera generación, **R2** y **R3** son las dos siguientes. N=1 usa R1; N=3 aplica la mayoría estricta a las tres. ✓ indica que el resultado coincide con la clave; ✗, que no coincide. «Sin mayoría» significa que las tres salidas numéricas fueron distintas y el selector se abstuvo.
+
+Los programas guardaron las respuestas finales, no una traza verificable de los pasos internos. Por eso podemos mostrar los números de cada repetición y compararlos con el cálculo, pero no afirmar en qué operación concreta se equivocó Qwen cuando el número no coincide. La instrucción pedía solo el entero final.
+
+1. **P01 — cajas de folletos.** Cálculo: `37 × 24 − 18 × 13 = 888 − 234 = 654`.
+   - Qwen: R1 `790` ✗, R2 `798` ✗, R3 `850` ✗ → N=1 `790` ✗; N=3 **sin mayoría**.
+   - Codex: R1 `654` ✓, R2 `657` ✗, R3 `657` ✗ → N=1 `654` ✓; N=3 seleccionó `657` ✗.
+
+2. **P02 — piezas en cinco lotes.** Cálculo: `(864 ÷ 12 + 37) × 5 = (72 + 37) × 5 = 545`.
+   - Qwen: R1 `6049` ✗, R2 `905` ✗, R3 `9025` ✗ → N=1 `6049` ✗; N=3 **sin mayoría**.
+   - Codex: R1 `545` ✓, R2 `545` ✓, R3 `545` ✓ → N=1 y N=3 `545` ✓.
+
+3. **P03 — saldo de créditos.** Cálculo: `148 + 6 × 27 − 95 = 148 + 162 − 95 = 215`.
+   - Qwen: R1 `205` ✗, R2 `307` ✗, R3 `301` ✗ → N=1 `205` ✗; N=3 **sin mayoría**.
+   - Codex: R1 `215` ✓, R2 `215` ✓, R3 `215` ✓ → N=1 y N=3 `215` ✓.
+
+4. **P04 — unidades que quedan en el almacén.** Cálculo: `950 − 8 × (37 + 19) = 950 − 448 = 502`.
+   - Qwen: R1 `748` ✗, R2 `642` ✗, R3 `643` ✗ → N=1 `748` ✗; N=3 **sin mayoría**.
+   - Codex: R1 `502` ✓, R2 `502` ✓, R3 `502` ✓ → N=1 y N=3 `502` ✓.
+
+5. **P05 — piezas después de una donación.** Cálculo: `5 × 24 + 3 × 17 − 41 = 120 + 51 − 41 = 130`.
+   - Qwen: R1 `101` ✗, R2 `295` ✗, R3 `29` ✗ → N=1 `101` ✗; N=3 **sin mayoría**.
+   - Codex: R1 `130` ✓, R2 `130` ✓, R3 `130` ✓ → N=1 y N=3 `130` ✓.
+
+6. **P06 — entradas con descuento y tarifa.** Cálculo: `6 × (48 − 7) + 19 = 6 × 41 + 19 = 265`.
+   - Qwen: R1 `250` ✗, R2 `253` ✗, R3 `255` ✗ → N=1 `250` ✗; N=3 **sin mayoría**.
+   - Codex: R1 `265` ✓, R2 `265` ✓, R3 `265` ✓ → N=1 y N=3 `265` ✓.
+
+7. **P07 — litros en el depósito.** Cálculo: `1200 − 4 × 85 + 3 × 62 = 1200 − 340 + 186 = 1046`.
+   - Qwen: R1 `1034` ✗, R2 `978` ✗, R3 `974` ✗ → N=1 `1034` ✗; N=3 **sin mayoría**.
+   - Codex: R1 `1046` ✓, R2 `1046` ✓, R3 `1046` ✓ → N=1 y N=3 `1046` ✓.
+
+8. **P08 — asistentes al evento.** Cálculo: `14 × 23 − 57 + 4 × 18 = 322 − 57 + 72 = 337`.
+   - Qwen: R1 `505` ✗, R2 `609` ✗, R3 `607` ✗ → N=1 `505` ✗; N=3 **sin mayoría**.
+   - Codex: R1 `337` ✓, R2 `337` ✓, R3 `337` ✓ → N=1 y N=3 `337` ✓.
+
+En esta muestra Qwen falló los ocho cálculos incluso en su primera respuesta. Son problemas aritméticos corrientes, de nivel básico, aunque varios requieren combinar operaciones y traducir el enunciado a una expresión. El resultado es una señal concreta de bajo rendimiento de esta ejecución en estas tareas; ocho problemas no bastan para calificar toda la capacidad del modelo. Codex resolvió las ocho primeras respuestas, pero su votación perjudicó P01. La diferencia observada es clara para este conjunto; no demuestra una clasificación general de los dos sistemas.
+
 #### ⚠️ Errores frecuentes
 
 | Error frecuente | Cómo corregirlo |
