@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="930" viewBox="0 0 1440 930" role="img" aria-labelledby="title desc">
+  <title id="title">Ciclo de ejecución del agente con permiso previo a cada operación</title>
+  <desc id="desc">El arnés prepara contexto y herramientas, Ollama ejecuta Qwen y devuelve una respuesta final o una llamada. La llamada se valida y requiere permiso humano. Si se deniega, no se ejecuta. Si se aprueba, se ejecuta la herramienta limitada, se devuelve el resultado al modelo y el ciclo continúa hasta una condición de parada.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker>
+    <marker id="green" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#16804a"/></marker>
+    <marker id="red" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#bd3434"/></marker>
+    <style>text{font-family:Arial,Helvetica,sans-serif;fill:#172b4d}.title{font-size:30px;font-weight:700}.head{font-size:19px;font-weight:700}.body{font-size:16px}.small{font-size:14px}.box{stroke-width:2;rx:16}.link{fill:none;stroke:#344054;stroke-width:3;marker-end:url(#arrow)}.yes{fill:none;stroke:#16804a;stroke-width:3;marker-end:url(#green)}.no{fill:none;stroke:#bd3434;stroke-width:3;marker-end:url(#red)}</style>
+  </defs>
+  <rect width="1440" height="930" fill="#f7f9fc"/>
+  <text x="60" y="58" class="title">Ciclo de herramienta: permiso antes de cada operación</text>
+  <rect x="60" y="115" width="230" height="105" class="box" fill="#e8f1ff" stroke="#6b8fc9"/><text x="175" y="155" text-anchor="middle" class="head">1 · Objetivo</text><text x="175" y="186" text-anchor="middle" class="body">petición del usuario</text>
+  <rect x="350" y="115" width="300" height="105" class="box" fill="#fff7e6" stroke="#d49b2a"/><text x="500" y="155" text-anchor="middle" class="head">2 · Preparar entrada</text><text x="500" y="186" text-anchor="middle" class="body">historial + instrucciones + schemas</text>
+  <rect x="710" y="115" width="290" height="105" class="box" fill="#e9e7ff" stroke="#7866bd"/><text x="855" y="155" text-anchor="middle" class="head">3 · Inferencia</text><text x="855" y="186" text-anchor="middle" class="body">runtime Ollama ejecuta Qwen</text>
+  <path d="M290 168 H340" class="link"/><path d="M650 168 H700" class="link"/>
+  <path d="M855 220 V275" class="link"/>
+  <polygon points="855,275 1000,345 855,415 710,345" fill="#fff" stroke="#7a869a" stroke-width="2"/><text x="855" y="337" text-anchor="middle" class="head">¿Qué salida</text><text x="855" y="365" text-anchor="middle" class="head">produjo?</text>
+  <rect x="1100" y="292" width="270" height="105" class="box" fill="#e8f7ef" stroke="#53a77b"/><text x="1235" y="333" text-anchor="middle" class="head">Respuesta final</text><text x="1235" y="364" text-anchor="middle" class="body">mostrar y terminar</text>
+  <path d="M1000 345 H1090" class="yes"/><text x="1045" y="330" text-anchor="middle" class="small">texto</text>
+  <rect x="690" y="485" width="330" height="105" class="box" fill="#fff7e6" stroke="#d49b2a"/><text x="855" y="525" text-anchor="middle" class="head">4 · Validar petición</text><text x="855" y="556" text-anchor="middle" class="body">herramienta, argumentos, ruta y límites</text>
+  <path d="M855 415 V475" class="link"/><text x="890" y="449" class="small">tool call</text>
+  <rect x="690" y="645" width="330" height="100" class="box" fill="#fff" stroke="#8c6bb1"/><text x="855" y="685" text-anchor="middle" class="head">5 · Pedir permiso</text><text x="855" y="716" text-anchor="middle" class="body">mostrar operación y propósito</text>
+  <path d="M855 590 V635" class="link"/>
+  <polygon points="855,775 980,830 855,885 730,830" fill="#fff" stroke="#7a869a" stroke-width="2"/><text x="855" y="837" text-anchor="middle" class="head">¿Aprueba?</text>
+  <path d="M855 745 V765" class="link"/>
+  <rect x="1100" y="785" width="270" height="95" class="box" fill="#fdecec" stroke="#d05a5a"/><text x="1235" y="824" text-anchor="middle" class="head">Denegada</text><text x="1235" y="853" text-anchor="middle" class="body">no ejecutar; informar y parar</text>
+  <path d="M980 830 H1090" class="no"/><text x="1034" y="813" text-anchor="middle" class="small">no</text>
+  <rect x="60" y="485" width="470" height="150" class="box" fill="#e8f7ef" stroke="#53a77b"/><text x="295" y="528" text-anchor="middle" class="head">6 · Ejecutar operación autorizada</text><text x="295" y="560" text-anchor="middle" class="body">workspace 3_2_Arnés/ solamente</text><text x="295" y="589" text-anchor="middle" class="body">terminal acotada o búsqueda web de solo lectura</text><text x="295" y="616" text-anchor="middle" class="small">cada uso vuelve a pedir permiso</text>
+  <path d="M730 830 H560 V570 H540" class="yes"/><text x="635" y="812" text-anchor="middle" class="small">sí</text>
+  <rect x="60" y="710" width="470" height="145" class="box" fill="#e8f1ff" stroke="#6b8fc9"/><text x="295" y="750" text-anchor="middle" class="head">7 · Devolver resultado al modelo</text><text x="295" y="782" text-anchor="middle" class="body">añadir resultado al historial</text><text x="295" y="812" text-anchor="middle" class="body">repetir dentro del límite de pasos</text>
+  <path d="M295 635 V700" class="yes"/><path d="M530 780 H640 V168 H700" class="link"/>
+  <text x="655" y="475" class="small" transform="rotate(-90 655 475)">resultado + siguiente turno</text>
+  <text x="60" y="902" class="small">Condiciones de parada: respuesta final · denegación · error controlado · límite de pasos/tiempo.</text>
+</svg>

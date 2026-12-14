@@ -366,7 +366,7 @@ Los sistemas de acción cierran el ciclo entre observar y cambiar un entorno. Su
 
 | Contenido | Relación |
 |---|---|
-| [Estado, planificación, acción y observación](Codex-y-agente-local#31-bucle-del-agente-y-llamadas-a-herramientas) | Explica el ciclo agéntico en sistemas digitales. |
+| [Estado, planificación, acción y observación](Codex-y-agente-local#32-bucle-del-agente-y-llamadas-a-herramientas) | Explica el ciclo agéntico en sistemas digitales. |
 | [JEPA y world models](#62-jepa-y-world-models) | Aporta predicción del entorno que puede apoyar planificación. |
 
 #### 📚 Fuentes

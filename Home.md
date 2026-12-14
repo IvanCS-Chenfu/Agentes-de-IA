@@ -30,7 +30,7 @@ flowchart LR
     click I "Uso-de-IA-y-agentes#16-optimización-avanzada-de-inferencia-y-escalado" "Optimizar la inferencia"
     click C "Uso-de-IA-y-agentes#27-modelos-de-razonamiento-y-cómputo-en-inferencia" "Medir cómputo adicional"
     click A "Codex-y-agente-local#3-del-modelo-al-agente-arnés-herramientas-y-cambios" "Construir el arnés"
-    click G "Codex-y-agente-local#35-rag-avanzado-consultas-índices-y-recuperación-en-varias-etapas" "Mejorar recuperación RAG"
+    click G "Codex-y-agente-local#36-rag-avanzado-consultas-índices-y-recuperación-en-varias-etapas" "Mejorar recuperación RAG"
     click H "Codex-y-agente-local#53-enrutamiento-y-cascadas-entre-modelos" "Enrutar entre modelos"
     click O "Evaluacion-y-automatizacion#74-observabilidad-fiabilidad-y-operación-en-producción" "Operar y observar el sistema"
     click E "Evaluacion-y-automatizacion#7-evaluación-límites-y-seguridad" "Evaluar y proteger"

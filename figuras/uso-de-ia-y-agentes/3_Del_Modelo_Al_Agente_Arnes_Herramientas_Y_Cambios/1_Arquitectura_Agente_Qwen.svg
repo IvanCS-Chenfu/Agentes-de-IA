@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="820" viewBox="0 0 1440 820" role="img" aria-labelledby="title desc">
+  <title id="title">Arquitectura del agente educativo con Qwen y Ollama</title>
+  <desc id="desc">El usuario conversa con un arnés Python. Este llama a Qwen mediante Ollama y solo ejecuta herramientas después de validar la petición y obtener permiso. El terminal y los archivos se limitan a un workspace; la búsqueda web es de solo lectura.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker>
+    <marker id="arrowGreen" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#16804a"/></marker>
+    <style>
+      text{font-family:Arial,Helvetica,sans-serif;fill:#172b4d}.title{font-size:30px;font-weight:700}.head{font-size:21px;font-weight:700}.body{font-size:17px}.small{font-size:14px}.box{stroke-width:2;rx:18}.link{fill:none;stroke:#344054;stroke-width:3;marker-end:url(#arrow)}.safe{fill:none;stroke:#16804a;stroke-width:3;marker-end:url(#arrowGreen)}
+    </style>
+  </defs>
+  <rect width="1440" height="820" fill="#f7f9fc"/>
+  <text x="64" y="62" class="title">Agente local: quién razona, quién ejecuta y dónde</text>
+  <rect x="55" y="105" width="235" height="125" class="box" fill="#e8f1ff" stroke="#6b8fc9"/>
+  <text x="172" y="148" text-anchor="middle" class="head">Usuario</text><text x="172" y="182" text-anchor="middle" class="body">objetivo + permisos</text>
+  <rect x="360" y="100" width="600" height="415" class="box" fill="#fff7e6" stroke="#d49b2a"/>
+  <text x="660" y="139" text-anchor="middle" class="head">Arnés / cliente Python</text>
+  <text x="660" y="169" text-anchor="middle" class="body">prepara contexto · valida llamadas · registra · decide cuándo parar</text>
+  <rect x="405" y="205" width="250" height="110" class="box" fill="#fff" stroke="#8c6bb1"/>
+  <text x="530" y="246" text-anchor="middle" class="head">Puerta de permiso</text><text x="530" y="277" text-anchor="middle" class="body">pregunta antes de cada acción</text>
+  <rect x="700" y="205" width="220" height="110" class="box" fill="#fff" stroke="#7a869a"/>
+  <text x="810" y="246" text-anchor="middle" class="head">Registro y límites</text><text x="810" y="277" text-anchor="middle" class="body">pasos · errores · parada</text>
+  <rect x="390" y="365" width="255" height="105" class="box" fill="#e8f7ef" stroke="#53a77b"/>
+  <text x="517" y="407" text-anchor="middle" class="head">Workspace aislado</text><text x="517" y="437" text-anchor="middle" class="small">3_2_Arnés/ · solo esta carpeta</text>
+  <rect x="690" y="365" width="250" height="105" class="box" fill="#e8f7ef" stroke="#53a77b"/>
+  <text x="815" y="407" text-anchor="middle" class="head">Búsqueda web</text><text x="815" y="437" text-anchor="middle" class="body">solo lectura</text>
+  <rect x="1050" y="130" width="330" height="145" class="box" fill="#e9e7ff" stroke="#7866bd"/>
+  <text x="1215" y="174" text-anchor="middle" class="head">Runtime Ollama</text><text x="1215" y="207" text-anchor="middle" class="body">carga e infiere · API /api/chat</text><text x="1215" y="239" text-anchor="middle" class="small">transporta la llamada estructurada</text>
+  <rect x="1080" y="350" width="270" height="110" class="box" fill="#e8f1ff" stroke="#6b8fc9"/>
+  <text x="1215" y="394" text-anchor="middle" class="head">Modelo Qwen</text><text x="1215" y="426" text-anchor="middle" class="body">produce texto o tool call</text>
+  <path d="M290 165 H350" class="link"/><text x="320" y="151" text-anchor="middle" class="small">petición</text>
+  <path d="M960 203 H1040" class="link"/><text x="1000" y="188" text-anchor="middle" class="small">mensaje</text>
+  <path d="M1050 260 H970" class="link"/><text x="1010" y="248" text-anchor="middle" class="small">respuesta / tool call</text>
+  <path d="M660 315 V345 H520 V355" class="safe"/><path d="M660 345 H815 V355" class="safe"/>
+  <path d="M517 315 V330 H350 V165" class="safe"/><text x="435" y="328" text-anchor="middle" class="small">solicitar aprobación</text>
+  <rect x="70" y="585" width="1300" height="155" rx="18" fill="#fff" stroke="#c5ceda" stroke-width="2"/>
+  <text x="105" y="627" class="head">Límite de confianza</text>
+  <text x="105" y="662" class="body">Qwen propone; Ollama ejecuta inferencia; el arnés valida y pide autorización;</text>
+  <text x="105" y="694" class="body">solo después invoca herramientas dentro de sus límites. Una llamada del modelo nunca ejecuta por sí sola el comando.</text>
+  <text x="105" y="722" class="small">Las restricciones deben reforzarse en el proceso/sistema operativo además de la confirmación humana.</text>
+</svg>

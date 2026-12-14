@@ -55,11 +55,17 @@ El modelo de trabajo se eligió en 1.3: Qwen3.5 9B con Ollama, probado en el equ
 
 - [3. Del modelo al agente: arnés, herramientas y cambios](Codex-y-agente-local#3-del-modelo-al-agente-arnés-herramientas-y-cambios)
 
-  - [3.1. Bucle del agente y llamadas a herramientas](Codex-y-agente-local#31-bucle-del-agente-y-llamadas-a-herramientas)
+  - [3.1. Agentes y arneses: conceptos, capas y ejemplos](Codex-y-agente-local#31-agentes-y-arneses-conceptos-capas-y-ejemplos)
 
-  - [3.2. Acceso al espacio de trabajo y modificación de archivos](Codex-y-agente-local#32-acceso-al-espacio-de-trabajo-y-modificación-de-archivos)
+  - [3.2. Bucle del agente y llamadas a herramientas](Codex-y-agente-local#32-bucle-del-agente-y-llamadas-a-herramientas)
 
-  - [3.3. Terminal, permisos y supervisión](Codex-y-agente-local#33-terminal-permisos-y-supervisión)
+  - [3.3. Acceso al espacio de trabajo y modificación de archivos](Codex-y-agente-local#33-acceso-al-espacio-de-trabajo-y-modificación-de-archivos)
+
+  - [3.4. Terminal, permisos y supervisión](Codex-y-agente-local#34-terminal-permisos-y-supervisión)
+
+  - [3.5. Recuperación y RAG: aportar documentos relevantes](Codex-y-agente-local#35-recuperación-y-rag-aportar-documentos-relevantes)
+
+  - [3.6. RAG avanzado: consultas, índices y recuperación en varias etapas](Codex-y-agente-local#36-rag-avanzado-consultas-índices-y-recuperación-en-varias-etapas)
 
 - [4. Instrucciones de proyecto y skills](Codex-y-agente-local#4-instrucciones-de-proyecto-y-skills)
 
@@ -111,7 +117,7 @@ flowchart LR
     click G "#25-generación-parámetros-y-salidas-estructuradas" "Controlar generación"
     click MM "#26-modelos-multimodales-texto-imagen-audio-y-vídeo" "Explorar modalidades"
     click RC "#27-modelos-de-razonamiento-y-cómputo-en-inferencia" "Medir cómputo de inferencia"
-    click RG "Codex-y-agente-local#34-recuperación-y-rag-aportar-documentos-relevantes" "Recuperar documentos"
+    click RG "Codex-y-agente-local#35-recuperación-y-rag-aportar-documentos-relevantes" "Recuperar documentos"
     X["Codex en VS Code"] -. "comparación en cada etapa" .-> P
     X -.-> A
     X -.-> E
@@ -344,7 +350,7 @@ El modelo genera a partir de una entrada; el runtime ejecuta los pesos; el clien
 
 | Contenido | Relación |
 |---|---|
-| [Bucle del agente y llamadas a herramientas](Codex-y-agente-local#31-bucle-del-agente-y-llamadas-a-herramientas) | Desarrolla el salto desde una salida del modelo a una acción gestionada. |
+| [Bucle del agente y llamadas a herramientas](Codex-y-agente-local#32-bucle-del-agente-y-llamadas-a-herramientas) | Desarrolla el salto desde una salida del modelo a una acción gestionada. |
 | [Tokens y tokenización](#22-tokens-y-tokenización) | Explica la unidad de entrada que procesa el modelo. |
 
 #### 📚 Fuentes
@@ -1334,7 +1340,7 @@ El modelo tiene un límite propio; el arnés decide qué información entra en e
 | Contenido | Relación |
 |---|---|
 | [Memoria de inferencia y ventanas de contexto](#14-memoria-de-inferencia-cuantización-y-carga-desde-disco) | Aporta las mediciones previas de contextos 2048/8192 y conversación creciente. |
-| [Acceso al espacio de trabajo](Codex-y-agente-local#32-acceso-al-espacio-de-trabajo-y-modificación-de-archivos) | Muestra el paso de incluir datos a dar acceso controlado mediante una herramienta. |
+| [Acceso al espacio de trabajo](Codex-y-agente-local#33-acceso-al-espacio-de-trabajo-y-modificación-de-archivos) | Muestra el paso de incluir datos a dar acceso controlado mediante una herramienta. |
 | [Tokens](#22-tokens-y-tokenización) | Permiten medir longitud de entrada y generación según tokenizer. |
 
 #### 📚 Fuentes
@@ -1506,7 +1512,7 @@ Los parámetros influyen en cómo se eligen tokens y cuándo termina la generaci
 |---|---|
 | [Instrucciones y prompts](#21-instrucciones-prompts-y-salidas-comprobables) | El prompt define objetivo y forma esperada, pero no sustituye validación. |
 | [Tokens](#22-tokens-y-tokenización) | La generación avanza y suele medirse en tokens del tokenizer del modelo. |
-| [Bucle del agente](Codex-y-agente-local#31-bucle-del-agente-y-llamadas-a-herramientas) | El arnés puede interpretar una llamada estructurada, validarla y ejecutar una herramienta. |
+| [Bucle del agente](Codex-y-agente-local#32-bucle-del-agente-y-llamadas-a-herramientas) | El arnés puede interpretar una llamada estructurada, validarla y ejecutar una herramienta. |
 | [Evaluación reproducible](Evaluacion-y-automatizacion#71-comparación-reproducible-de-capacidades) | Una tarea con resultado esperado permite comprobar estructura y contenido sin puntuar solo por impresión. |
 
 #### 📚 Fuentes

@@ -167,7 +167,7 @@ Los datos externos y los metadatos de herramientas pueden contener instrucciones
 | Contenido | Relación |
 |---|---|
 | [MCP: capacidades y confianza](Codex-y-agente-local#52-mcp-clientes-servidores-y-capacidades) | Explica integraciones externas y su frontera de permisos. |
-| [Terminal y supervisión](Codex-y-agente-local#33-terminal-permisos-y-supervisión) | Trata procesos y efectos sobre el ordenador. |
+| [Terminal y supervisión](Codex-y-agente-local#34-terminal-permisos-y-supervisión) | Trata procesos y efectos sobre el ordenador. |
 | [Skills](Codex-y-agente-local#42-skills-procedimientos-reutilizables) | Requiere inspección de instrucciones y scripts descargados. |
 
 #### 📚 Fuentes
@@ -215,7 +215,7 @@ Cronjobs y pipelines inician ejecuciones; la CLI permite configurarlas; headless
 
 | Contenido | Relación |
 |---|---|
-| [Terminal, permisos y supervisión](Codex-y-agente-local#33-terminal-permisos-y-supervisión) | Explica los procesos y efectos que una ejecución automática puede invocar. |
+| [Terminal, permisos y supervisión](Codex-y-agente-local#34-terminal-permisos-y-supervisión) | Explica los procesos y efectos que una ejecución automática puede invocar. |
 | [MCP y capacidades](Codex-y-agente-local#52-mcp-clientes-servidores-y-capacidades) | Aplica controles a conexiones externas que un job podría utilizar. |
 | [Evaluación reproducible](#71-comparación-reproducible-de-capacidades) | Define qué pruebas y evidencia debe conservar la pipeline. |
 
@@ -285,7 +285,7 @@ Operar un sistema LLM requiere trazas, métricas y logs seguros que conecten cad
 |---|---|
 | [Servir el modelo](Uso-de-IA-y-agentes#15-servir-un-modelo-apis-streaming-y-rendimiento) | Define indicadores básicos de una API de inferencia. |
 | [Optimización avanzada](Uso-de-IA-y-agentes#16-optimización-avanzada-de-inferencia-y-escalado) | Relaciona scheduler, caché y paralelo con capacidad y latencia. |
-| [RAG avanzado](Codex-y-agente-local#35-rag-avanzado-consultas-índices-y-recuperación-en-varias-etapas) | Añade trazas de consulta, ranking y fidelidad de fuentes. |
+| [RAG avanzado](Codex-y-agente-local#36-rag-avanzado-consultas-índices-y-recuperación-en-varias-etapas) | Añade trazas de consulta, ranking y fidelidad de fuentes. |
 | [Routing de modelos](Codex-y-agente-local#53-enrutamiento-y-cascadas-entre-modelos) | Se deben medir decisiones, escalados y costos de toda la ruta. |
 | [Privacidad y contenido hostil](#72-privacidad-contenido-hostil-y-límites-de-acción) | La telemetría y los logs forman parte de la superficie de datos. |
 

@@ -8,15 +8,17 @@
 
 - [3. Del modelo al agente: arnés, herramientas y cambios](#3-del-modelo-al-agente-arnés-herramientas-y-cambios)
 
-  - [3.1. Bucle del agente y llamadas a herramientas](#31-bucle-del-agente-y-llamadas-a-herramientas)
+  - [3.1. Agentes y arneses: conceptos, capas y ejemplos](#31-agentes-y-arneses-conceptos-capas-y-ejemplos)
 
-  - [3.2. Acceso al espacio de trabajo y modificación de archivos](#32-acceso-al-espacio-de-trabajo-y-modificación-de-archivos)
+  - [3.2. Bucle del agente y llamadas a herramientas](#32-bucle-del-agente-y-llamadas-a-herramientas)
 
-  - [3.3. Terminal, permisos y supervisión](#33-terminal-permisos-y-supervisión)
+  - [3.3. Acceso al espacio de trabajo y modificación de archivos](#33-acceso-al-espacio-de-trabajo-y-modificación-de-archivos)
 
-  - [3.4. Recuperación y RAG: aportar documentos relevantes](#34-recuperación-y-rag-aportar-documentos-relevantes)
+  - [3.4. Terminal, permisos y supervisión](#34-terminal-permisos-y-supervisión)
 
-  - [3.5. RAG avanzado: consultas, índices y recuperación en varias etapas](#35-rag-avanzado-consultas-índices-y-recuperación-en-varias-etapas)
+  - [3.5. Recuperación y RAG: aportar documentos relevantes](#35-recuperación-y-rag-aportar-documentos-relevantes)
+
+  - [3.6. RAG avanzado: consultas, índices y recuperación en varias etapas](#36-rag-avanzado-consultas-índices-y-recuperación-en-varias-etapas)
 
 - [4. Instrucciones de proyecto y skills](#4-instrucciones-de-proyecto-y-skills)
 
@@ -40,31 +42,134 @@
 
 ## 3. Del modelo al agente: arnés, herramientas y cambios
 
-¿Qué debe pasar para que una respuesta se convierta en una acción visible o use documentos que no caben en el prompt? Un arnés prepara contexto, puede recuperar evidencia y anuncia herramientas permitidas; también controla el ciclo entre llamada, ejecución y resultado. En este apartado implementaremos esas capas gradualmente, empezando por operaciones observables y acotadas.
+¿Qué convierte un modelo en parte de un agente capaz de actuar? Este apartado separa modelo, runtime, cliente, arnés, herramientas y entorno; después sigue el ciclo de ejecución, los permisos de archivos y terminal y la recuperación de información. La práctica construirá por etapas un agente local con Qwen y Ollama, con herramientas limitadas y autorización explícita por operación.
 
 ### 🧠 Mapa del apartado
 
 ```mermaid
 flowchart LR
-    M["Modelo produce respuesta o llamada"] --> V["Arnés valida solicitud"]
-    V --> T["Herramienta permitida"]
-    T --> O["Resultado observado"]
-    O --> M
-    T --> F["Efecto en archivo o sistema"]
+    C["Capas del agente"] --> M["Modelo, runtime y arnés"]
+    M --> L["Bucle y llamadas a herramientas"]
+    L --> V["Validar, pedir permiso y ejecutar"]
+    V --> A["Archivos y terminal confinados"]
+    A --> L
     D["Colección de documentos"] --> R["Recuperación y RAG"]
     R --> Q["Mejoras de recuperación"]
-    Q --> V
-    click M "#31-bucle-del-agente-y-llamadas-a-herramientas" "Bucle de agente"
-    click V "#33-terminal-permisos-y-supervisión" "Validar y limitar"
-    click T "#32-acceso-al-espacio-de-trabajo-y-modificación-de-archivos" "Herramientas de archivos"
-    click O "#31-bucle-del-agente-y-llamadas-a-herramientas" "Devolver resultado"
-    click F "#32-acceso-al-espacio-de-trabajo-y-modificación-de-archivos" "Comprobar el cambio"
-    click D "#34-recuperación-y-rag-aportar-documentos-relevantes" "Preparar documentos"
-    click R "#34-recuperación-y-rag-aportar-documentos-relevantes" "Recuperar evidencia"
-    click Q "#35-rag-avanzado-consultas-índices-y-recuperación-en-varias-etapas" "Mejorar retrieval"
+    Q --> L
+    click C "#31-agentes-y-arneses-conceptos-capas-y-ejemplos" "Capas del sistema"
+    click M "#31-agentes-y-arneses-conceptos-capas-y-ejemplos" "Modelo, runtime y arnés"
+    click L "#32-bucle-del-agente-y-llamadas-a-herramientas" "Bucle del agente"
+    click V "#34-terminal-permisos-y-supervisión" "Validar y autorizar"
+    click A "#33-acceso-al-espacio-de-trabajo-y-modificación-de-archivos" "Workspace y terminal"
+    click D "#35-recuperación-y-rag-aportar-documentos-relevantes" "Preparar documentos"
+    click R "#35-recuperación-y-rag-aportar-documentos-relevantes" "Recuperar evidencia"
+    click Q "#36-rag-avanzado-consultas-índices-y-recuperación-en-varias-etapas" "Mejorar retrieval"
 ```
 
-### 3.1. Bucle del agente y llamadas a herramientas
+### 3.1. Agentes y arneses: conceptos, capas y ejemplos
+
+Este subapartado responde a una pregunta básica: **¿qué hace que un modelo forme parte de un agente?** Un modelo puede generar texto, describir una imagen o producir una llamada estructurada, pero la acción observable depende también del software que lo ejecuta, conecta herramientas y controla el entorno. Usaremos Qwen servido por Ollama para separar esas responsabilidades, y ChatGPT/Codex como ejemplos de productos completos.
+
+#### Las piezas del sistema
+
+| Pieza | Qué aporta | Qué no implica por sí sola |
+|---|---|---|
+| **Modelo** | Calcula una salida a partir de una entrada: texto, tokens, imagen u otros datos que admita. | No obtiene automáticamente acceso al disco, Internet o procesos locales. |
+| **Runtime** | Carga y ejecuta el modelo; ofrece una interfaz de inferencia y convierte mensajes y resultados al formato que espera el modelo. | Que acepte una llamada de herramienta no significa que ejecute esa herramienta. |
+| **Cliente** | Envía peticiones al runtime o servicio y presenta la respuesta; puede ser una app, un programa Python o una interfaz web. | No necesariamente coordina un ciclo de acciones. |
+| **Herramienta** | Función concreta que el sistema puede invocar, como una búsqueda, lectura de archivo o cálculo. | Su descripción en el prompt no es una barrera de seguridad. |
+| **Entorno** | Recursos donde se ejecutan las operaciones: archivos, procesos, red, contenedor, máquina local o servicio remoto. | No tiene por qué ser el mismo equipo que aloja el modelo. |
+| **Arnés** (*harness*) | Código y configuración que organizan la sesión: contexto, instrucciones, herramientas, permisos, validación, límites y flujo de control. | No modifica los pesos del modelo por el mero hecho de añadir contexto o herramientas. |
+| **Agente** | Sistema que usa un modelo dentro de un ciclo controlado para perseguir un objetivo, observar resultados y continuar o detenerse. | No es una categoría de modelo ni una garantía de autonomía, precisión o seguridad. |
+
+No hay una única definición universal para cada término; en esta wiki los usamos con este sentido operativo. En una llamada directa a Qwen, el cliente pide una respuesta a Ollama. En un agente, el arnés puede presentar herramientas al modelo, recibir una petición estructurada, comprobarla, pedir permiso, ejecutar la función y devolver su resultado para otro turno.
+
+#### Qué cambia con el runtime
+
+El runtime afecta al comportamiento práctico del sistema aunque no sea quien decide las políticas del agente:
+
+- **Carga y ejecución:** el backend carga los pesos y ejecuta la inferencia. Hardware, memoria disponible, cuantización y backend condicionan si el modelo cabe, cuánto tarda y qué rendimiento alcanza.
+- **Interfaz y formato:** el cliente debe enviar mensajes en un formato que el runtime admita; las plantillas de chat, roles, streaming y campos disponibles influyen en cómo se representa la conversación.
+- **Contexto y modalidades:** el runtime configura o limita el contexto utilizable y debe soportar las entradas/salidas que se quieran usar. Que una familia de modelos admita imágenes no garantiza que cualquier versión, runtime o cliente las procese.
+- **Tool calling:** Ollama puede transportar definiciones de herramientas y devolver llamadas estructuradas. Aun así, la aplicación decide qué función se invoca, valida argumentos y devuelve el resultado al modelo. El runtime ejecuta el modelo; el arnés ejecuta o delega la herramienta.
+
+Por eso, al describir un agente hay que anotar modelo, runtime y configuración. Dos sistemas con los mismos pesos pueden diferir en formatos admitidos, contexto efectivo, herramientas, latencia y conducta del arnés. Una diferencia de resultado no demuestra por sí sola que cambiaron los pesos.
+
+#### El arnés puede crear o adaptar un agente
+
+Un programa sencillo alrededor de un modelo conversacional puede crear el primer ciclo agéntico: recibe una llamada de herramienta y gestiona su ejecución y el turno de seguimiento. Un arnés también puede **adaptar un sistema ya agéntico** para una tarea mediante instrucciones específicas, selección de contexto, herramientas especializadas, recuperación, validadores, límites de pasos/tiempo, gestión de errores y criterios de parada. Esa adaptación cambia el sistema desplegado y su proceso de trabajo, no los pesos, salvo que se realice además entrenamiento o ajuste.
+
+Añadir capas no garantiza una mejora: una herramienta mal elegida puede añadir errores, el contexto irrelevante distraer y los validadores pueden rechazar salidas útiles. Se compara el sistema base y el adaptado con las mismas tareas, criterios y condiciones; se miden acierto, coste, latencia y fallos. El ejemplo práctico incremental se desarrollará en [3.2](#32-bucle-del-agente-y-llamadas-a-herramientas) y se integrará en los subapartados siguientes.
+
+#### ChatGPT y Codex como ejemplos de capas
+
+En la experiencia de ChatGPT, la persona interactúa con una aplicación que ya selecciona un modelo y puede ofrecer funciones como adjuntar archivos o imágenes, analizar contenido y generar imágenes. Las funciones dependen de la modalidad, modelo, plan, región y configuración de la cuenta. Adjuntar una imagen o un documento da al sistema acceso a ese archivo aportado en la conversación; no equivale a acceso general al ordenador de la persona.
+
+Codex está orientado al trabajo de programación y puede operar con un workspace y herramientas de desarrollo bajo una política de permisos. Es útil pensar en la experiencia de Codex como un agente dentro de un entorno/harness de producto, no como “el modelo”. La documentación de la Agents API separa explícitamente harness, entorno y servidor de aplicación; eso describe esa API y no autoriza a inferir detalles internos no documentados de cada producto.
+
+| Experiencia | Qué observa el usuario | Lectura por capas y límite |
+|---|---|---|
+| **Llamada directa a Qwen/Ollama** | Un cliente envía mensajes y recibe una salida. | Modelo + runtime + cliente. Sin herramientas ejecutadas por la aplicación, la respuesta queda en texto/datos. |
+| **ChatGPT Chat/Work** | Conversación y, según disponibilidad, adjuntos, herramientas u otras funciones del producto. | Interfaz que combina modelo y capacidades de producto; las funciones disponibles varían. Un adjunto aportado no significa permiso para explorar el disco local. |
+| **Codex** | Tarea sobre código/workspace, con resultados y acciones revisables. | Experiencia agéntica de programación con herramientas y entorno; no debe confundirse con un nombre de modelo. |
+| **Agente educativo que construiremos** | Qwen propone una acción; el programa pide permiso antes de cada lectura, escritura, comando o búsqueda web. | Modelo Qwen + runtime Ollama + arnés Python + herramientas limitadas + workspace/conexión web. Las restricciones se imponen en el programa y el entorno. |
+
+Los nombres y funciones de los modelos en ChatGPT/Codex cambian con el tiempo y dependen de plan y configuración. Las fuentes oficiales de la tabla al final describen las experiencias actuales y deben consultarse de nuevo al actualizar esta explicación.
+
+#### Capacidad multimodal y acceso a herramientas no son lo mismo
+
+Un modelo/runtime multimodal puede procesar una imagen enviada como entrada; un servicio puede generar una imagen o transcribir audio. En cambio, **leer cualquier archivo del ordenador**, recorrer directorios, ejecutar un programa o consultar una página web requiere una vía de acceso proporcionada por el producto o el arnés. La modalidad responde a “qué tipo de contenido puede procesar”; la herramienta y el entorno responden a “qué operación puede realizar el sistema y sobre qué recurso”.
+
+La búsqueda web consulta fuentes en Internet durante una tarea. **RAG** prepara o consulta un corpus de documentos mediante una canalización de recuperación y aporta fragmentos al modelo. Pueden combinarse, pero no son sinónimos: el alcance de fuentes, la actualización, los permisos y las métricas de evaluación son distintos.
+
+#### Diagramas del agente que construiremos
+
+La arquitectura ubica el límite entre inferencia y acciones: el runtime atiende a Qwen, mientras el arnés controla las herramientas, la confirmación humana y el entorno confinado.
+
+![Arquitectura de Qwen con Ollama, arnés Python, autorización y herramientas confinadas](figuras/uso-de-ia-y-agentes/3_Del_Modelo_Al_Agente_Arnes_Herramientas_Y_Cambios/1_Arquitectura_Agente_Qwen.svg)
+
+El ciclo muestra que una petición del modelo no ejecuta nada hasta que el arnés valida y obtiene permiso; una denegación detiene esa operación.
+
+![Ciclo de ejecución del agente con permiso previo a cada operación](figuras/uso-de-ia-y-agentes/3_Del_Modelo_Al_Agente_Arnes_Herramientas_Y_Cambios/1_Ciclo_Agente_Permisos.svg)
+
+**Alcance de la práctica:** más adelante construiremos el agente local en `Ejercicios/3_Del_Modelo_Al_Agente_Arnes_Herramientas_Y_Cambios/3_2_Arnés/`. Solo podrá operar sobre ese workspace y tendrá búsqueda web de solo lectura. Cada lectura, escritura, comando y búsqueda requerirá permiso previo; el programa mostrará qué operación solicita antes de ejecutarla. Este apartado presenta las capas y los límites; el código funcional comienza en 3.2.
+
+#### ⚠️ Errores frecuentes
+
+| Error frecuente | Cómo corregirlo |
+|---|---|
+| Decir que el modelo por sí solo ha leído o modificado un archivo local. | Identificar el cliente, la herramienta que accedió al archivo y el entorno donde se ejecutó. |
+| Llamar “agente” al modelo o “modelo” al producto completo. | Describir por separado pesos, runtime, arnés, herramientas y entorno. |
+| Suponer que el runtime ejecuta automáticamente cada tool call. | Comprobar qué código recibe la llamada y qué componente invoca la función. |
+| Creer que añadir un arnés siempre mejora la precisión. | Comparar el sistema base y el adaptado con tareas y métricas controladas. |
+| Confundir subir un adjunto con dar acceso al disco completo. | Limitar la afirmación al archivo compartido y a las funciones de la experiencia utilizada. |
+| Tratar RAG como sinónimo de búsqueda web. | Precisar si se consulta un corpus indexado, Internet o ambos. |
+
+#### 💡 Resumen
+
+El modelo produce salidas; el runtime las calcula y ofrece una interfaz; el cliente comunica y presenta; el arnés prepara el trabajo, controla el ciclo y decide cómo se usan las herramientas; el entorno es donde ocurren las operaciones. Un agente es el sistema completo organizado alrededor de un objetivo. Un arnés puede crear el ciclo o adaptar un agente existente sin cambiar sus pesos; toda mejora debe comprobarse. ChatGPT y Codex ilustran experiencias de producto con capacidades que varían, y no deben reducirse a “solo el modelo”.
+
+#### 🔗 Contenido relacionado
+
+| Contenido | Relación |
+|---|---|
+| [Qué hace un modelo y qué aporta un runtime](Uso-de-IA-y-agentes#12-qué-hace-un-modelo-y-qué-aporta-un-runtime) | Introduce modelo/runtime antes de añadir herramientas y control de agente. |
+| [Bucle del agente y llamadas a herramientas](#32-bucle-del-agente-y-llamadas-a-herramientas) | Implementa el ciclo que separa petición, autorización, ejecución y resultado. |
+| [Herramientas y APIs diseñadas para una tarea](#51-herramientas-y-apis-diseñadas-para-una-tarea) | Profundiza en contratos de herramientas y su integración. |
+| [RAG: aportar documentos relevantes](#35-recuperación-y-rag-aportar-documentos-relevantes) | Separa recuperación de un corpus de una búsqueda web en vivo. |
+
+#### 📚 Fuentes
+
+| Fuente | Concepto respaldado |
+|---|---|
+| [OpenAI Help: ChatGPT Work y Codex](https://help.openai.com/en/articles/20001275-chatgpt-work-and-codex) | Distingue Chat, Work y Codex y explica que modelos/opciones dependen de plan y espacio de trabajo. |
+| [OpenAI Help: elegir modelo en ChatGPT](https://help.openai.com/en/articles/20001354-choosing-a-model-in-chatgpt) | Describe selección de modelo y diferencias observables entre Chat, Work y Codex. |
+| [OpenAI Help: adjuntar archivos, audio y vídeo](https://help.openai.com/en/articles/8555545-uploading-files-audio-and-videos-to-chatgpt) | Explica el uso de adjuntos y que disponibilidad depende de modelo, plan y cliente. |
+| [OpenAI Help: imágenes en ChatGPT](https://help.openai.com/en/articles/11084440-images-in-chatgpt) | Documenta generación y edición de imágenes como función del producto. |
+| [OpenAI API: arquitectura de agentes](https://developers.openai.com/api/docs/guides/agents-api/architecture) | Separa harness, environment y application server en la arquitectura documentada de Agents API. |
+| [Ollama: tool calling](https://docs.ollama.com/capabilities/tool-calling) | Muestra cómo el runtime devuelve llamadas estructuradas y la aplicación ejecuta la función y devuelve el resultado. |
+
+### 3.2. Bucle del agente y llamadas a herramientas
 
 El modelo puede producir una respuesta dirigida a la persona o una salida estructurada que solicita una operación. La solicitud no equivale a ejecutar la operación: el programa anfitrión debe reconocerla, validar argumentos, elegir si la permite y llamar a una implementación. Luego envía el resultado al modelo para que continúe o responda.
 
@@ -79,11 +184,11 @@ El modelo puede producir una respuesta dirigida a la persona o una salida estruc
 
 La llamada estructurada sigue siendo una salida del modelo. El control de bucle, validación, ejecución, límites y retorno corresponde al programa. Una implementación debe cubrir salidas mal formadas, argumentos inválidos, errores de herramienta, intentos repetidos y solicitudes que exceden el alcance.
 
-Ollama documenta una API de chat que puede recibir definiciones de herramientas y devolver llamadas; su ejemplo añade el resultado de la función a los mensajes y vuelve a pedir una respuesta. Esto ilustra una separación útil: el runtime puede transportar la interacción de tool calling, pero el código de la aplicación es el que decide ejecutar la función. En nuestra primera versión local se construirá ese ciclo con una herramienta de lectura, sin habilitar escritura ni terminal.
+Ollama documenta una API de chat que puede recibir definiciones de herramientas y devolver llamadas; su ejemplo añade el resultado de la función a los mensajes y vuelve a pedir una respuesta. Esto ilustra una separación útil: el runtime puede transportar la interacción de tool calling, pero el código de la aplicación es el que decide ejecutar la función. La práctica construirá el ciclo por etapas y acabará con herramientas de archivos/terminal confinadas y búsqueda web de solo lectura; cada operación requerirá permiso previo.
 
 En Codex se observará la secuencia disponible en el IDE: contexto incorporado, petición, actividad que muestra el producto y resultado revisable. No necesitamos suponer sus detalles internos para comparar la interfaz observable con el arnés que construiremos.
 
-> TODO — Código principal: crear un bucle local que registre cada petición, llamada, validación, ejecución y respuesta, con una herramienta de solo lectura y tope de pasos. Compararlo con una tarea equivalente en Codex y señalar diferencias observables.
+> TODO — Código principal: crear un bucle local que registre cada petición, llamada, validación, permiso, ejecución y respuesta, inicialmente con una herramienta de lectura dentro de `3_2_Arnés/` y un tope de pasos. **También esta lectura pedirá permiso antes de ejecutarse.** Más adelante se añadirán escritura, terminal y búsqueda web, siempre con confirmación por operación.
 >
 > TODO — Recurso visual principal: representar las etapas del bucle e indicar qué componente produce la solicitud y cuál realiza la operación.
 
@@ -114,13 +219,13 @@ Un agente nace cuando una aplicación organiza un ciclo y conecta salidas del mo
 | [Ollama: tool calling](https://docs.ollama.com/capabilities/tool-calling) | El ejemplo recibe una llamada, ejecuta la función en la aplicación, agrega el resultado y vuelve a consultar al modelo. |
 | [OpenAI: Building agents](https://developers.openai.com/api/docs/guides/agents) | Componentes y patrones de agentes con herramientas y control de flujo. |
 
-### 3.2. Acceso al espacio de trabajo y modificación de archivos
+### 3.3. Acceso al espacio de trabajo y modificación de archivos
 
 Un agente puede modificar un archivo solo si alguna herramienta tiene acceso de escritura y el arnés la ejecuta. Para comprender el efecto hay que seguir una cadena observable: archivo seleccionado, ruta permitida, lectura, propuesta, diff, aprobación o escritura y comprobación posterior. La salida «he actualizado el archivo» no prueba que exista un cambio.
 
 #### De leer a escribir
 
-Empezaremos con una herramienta que lea exclusivamente una carpeta de ejercicios con datos sintéticos. Después añadiremos una función de propuesta de cambio que genere un diff sin escribir. Solo tras revisar ese comportamiento se considerará una escritura restringida a un archivo de copia. Para cada intento se verifican ruta, tamaño/tipo permitido, resultado de sistema y contenido final.
+La evolución de la práctica empezará con lectura de datos sintéticos y después añadirá una propuesta de cambio y escritura restringida a un archivo de copia. **Cada lectura y escritura solicitará permiso antes de acceder al archivo**, y todas las rutas se resolverán bajo `3_2_Arnés/`. Para cada intento se verifican ruta, tamaño/tipo permitido, resultado de sistema y contenido final.
 
 La protección debe aplicarse fuera del modelo: normalizar rutas y comprobar que quedan dentro del workspace, limitar tipos de operación, evitar que enlaces simbólicos salgan de la raíz permitida cuando corresponda, y rechazar destinos no esperados. Una interfaz de aprobación sirve para mantener a la persona en el ciclo, pero no sustituye restricciones técnicas. Mantener el diff y una copia de prueba permite explicar exactamente qué cambió y revertirlo.
 
@@ -128,7 +233,7 @@ En Codex usaremos un repositorio de práctica sin datos reales. La extensión pr
 
 > TODO — Código principal: implementar primero lectura bajo una ruta de prueba y luego una edición de copia con validación de ruta, diff y registro. Ejecutar los mismos casos en Codex y el agente local para ver qué cambio llegó al disco.
 >
-> TODO — Recurso visual principal: mostrar la frontera workspace/ordenador y la secuencia lectura → propuesta → aprobación → escritura → verificación.
+> La frontera workspace/ordenador y la secuencia lectura → propuesta → aprobación → escritura → verificación se apoyarán en el diagrama de arquitectura del [3.1](#31-agentes-y-arneses-conceptos-capas-y-ejemplos); la implementación deberá demostrar que cada lectura y escritura vuelve a solicitar autorización.
 >
 > TODO — Vídeo principal: el usuario graba la revisión de un diff, la aprobación y la comprobación del archivo final en los dos entornos.
 
@@ -150,7 +255,7 @@ Acceso al ordenador es una capacidad externa suministrada por herramientas. La s
 | Contenido | Relación |
 |---|---|
 | [Ventana de contexto frente a contexto gestionado](Uso-de-IA-y-agentes#23-ventana-de-contexto-frente-a-contexto-gestionado) | Contrasta datos incluidos en el prompt con datos que una herramienta lee. |
-| [Terminal, permisos y supervisión](#33-terminal-permisos-y-supervisión) | Amplía las restricciones de otras acciones del sistema. |
+| [Terminal, permisos y supervisión](#34-terminal-permisos-y-supervisión) | Amplía las restricciones de otras acciones del sistema. |
 
 #### 📚 Fuentes
 
@@ -159,11 +264,11 @@ Acceso al ordenador es una capacidad externa suministrada por herramientas. La s
 | [Codex IDE extension](https://developers.openai.com/codex/ide) | El IDE muestra cambios para inspección junto al código y permite continuar la revisión. |
 | [MCP Security Best Practices](https://modelcontextprotocol.io/specification/2025-11-25/basic/security_best_practices) | Consentimiento, control de datos y precauciones para herramientas con acceso a datos o ejecución. |
 
-### 3.3. Terminal, permisos y supervisión
+### 3.4. Terminal, permisos y supervisión
 
 Una herramienta de terminal puede invocar procesos y combinar operaciones; por eso una instrucción de lenguaje natural no es una frontera de seguridad suficiente. El arnés define qué comandos están disponibles, con qué argumentos, directorio, variables, red y permisos. El sistema operativo y el sandbox limitan además los recursos que el proceso puede tocar.
 
-Para cada prueba se debe saber qué proceso se ejecuta, con qué identidad, qué directorio usa, si puede escribir, acceder a la red o leer secretos, y qué registro queda. La primera práctica se limita a comandos de inspección inofensivos dentro de un contenedor o workspace desechable. Se añade una operación de escritura solo cuando se conoce el efecto y existe recuperación.
+Para cada prueba se debe saber qué proceso se ejecuta, con qué identidad, qué directorio usa, si puede escribir, acceder a la red o leer secretos, y qué registro queda. En nuestro agente, cada comando de terminal pedirá permiso explícito antes de lanzarse, incluso si parece de solo lectura; el proceso quedará confinado a `3_2_Arnés/`. La primera práctica se limita a comandos de inspección inofensivos dentro de un contenedor o workspace desechable. Se añade una operación de escritura solo cuando se conoce el efecto y existe recuperación.
 
 Las aprobaciones se tratan como decisiones visibles: mostrar comando y propósito antes de permitir una acción sensible; diferenciar lectura, edición, ejecución, red y borrado. Una acción aprobada no se considera correcta por defecto: se verifica la salida y el estado. Codex se observa con la política disponible en la sesión real; no se generaliza desde un único nivel de aprobación.
 
@@ -201,7 +306,7 @@ La terminal da acceso a procesos; la CLI ofrece una interfaz de invocación y el
 | [Codex as a platform](https://developers.openai.com/blog/codex-as-a-platform) | Diferencia `codex exec` como integración para trabajos no interactivos y CLI como superficie de ejecución. |
 | [MCP Security Best Practices](https://modelcontextprotocol.io/specification/2025-11-25/basic/security_best_practices) | Riesgos por exposición de datos y ejecución arbitraria, y la necesidad de control del usuario. |
 
-### 3.4. Recuperación y RAG: aportar documentos relevantes
+### 3.5. Recuperación y RAG: aportar documentos relevantes
 
 Un modelo directo solo puede responder con lo aprendido en sus parámetros o con la información que se incluye en su entrada. **RAG** (*retrieval-augmented generation*, generación aumentada por recuperación) añade una búsqueda externa: antes de llamar al modelo, el sistema encuentra fragmentos de una colección y los coloca como contexto para que la respuesta pueda apoyarse en evidencia reciente o específica. Cambiar los documentos indexados puede actualizar la fuente disponible sin volver a entrenar los pesos.
 
@@ -257,7 +362,7 @@ RAG prepara evidencia externa para cada petición: indexa documentos, recupera f
 |---|---|
 | [Ventana de contexto y gestión](Uso-de-IA-y-agentes#23-ventana-de-contexto-frente-a-contexto-gestionado) | Los fragmentos recuperados ocupan parte del presupuesto de entrada. |
 | [Caché KV y compactación](Uso-de-IA-y-agentes#24-compactación-caché-de-prompts-y-caché-kv) | Explica cachés de ejecución, distintas del índice documental de RAG. |
-| [Acceso al workspace](#32-acceso-al-espacio-de-trabajo-y-modificación-de-archivos) | Contrasta búsqueda en una colección con abrir archivos del proyecto. |
+| [Acceso al workspace](#33-acceso-al-espacio-de-trabajo-y-modificación-de-archivos) | Contrasta búsqueda en una colección con abrir archivos del proyecto. |
 | [Evaluación](Evaluacion-y-automatizacion#71-comparación-reproducible-de-capacidades) | Permite medir recuperación y generación por separado. |
 
 #### 📚 Fuentes
@@ -268,7 +373,7 @@ RAG prepara evidencia externa para cada petición: indexa documentos, recupera f
 | [Hugging Face: RAG](https://huggingface.co/docs/transformers/model_doc/rag) | Describe recuperación de pasajes y condicionamiento de la generación con esos pasajes. |
 | [Hugging Face: documentos en plantillas de chat](https://huggingface.co/docs/transformers/main/chat_template_tools_and_documents) | Muestra cómo pasar documentos recuperados al formato de entrada del modelo. |
 
-### 3.5. RAG avanzado: consultas, índices y recuperación en varias etapas
+### 3.6. RAG avanzado: consultas, índices y recuperación en varias etapas
 
 Una búsqueda vectorial que convierte la pregunta en un embedding y devuelve los vecinos más cercanos es una buena primera versión, pero puede fallar con nombres, códigos exactos, sinónimos, preguntas compuestas o colecciones grandes. En sistemas reales se combinan métodos de recuperación y se mide qué evidencia se pierde en cada etapa.
 
@@ -322,7 +427,7 @@ RAG avanzado mejora cada etapa con índices aproximados, búsqueda híbrida, ref
 
 | Contenido | Relación |
 |---|---|
-| [RAG básico](#34-recuperación-y-rag-aportar-documentos-relevantes) | Define el flujo de indexar, recuperar y generar. |
+| [RAG básico](#35-recuperación-y-rag-aportar-documentos-relevantes) | Define el flujo de indexar, recuperar y generar. |
 | [Multimodalidad](Uso-de-IA-y-agentes#26-modelos-multimodales-texto-imagen-audio-y-vídeo) | Aporta modalidades e implicaciones de processor/extracción. |
 | [Routing de modelos](#53-enrutamiento-y-cascadas-entre-modelos) | Permite seleccionar retriever, reranker o generador según necesidad. |
 | [Evaluación reproducible](Evaluacion-y-automatizacion#71-comparación-reproducible-de-capacidades) | Define métricas y consultas de referencia. |
@@ -505,7 +610,7 @@ Una herramienta conecta una solicitud con una función que el programa ejecuta. 
 
 | Contenido | Relación |
 |---|---|
-| [Bucle del agente](#31-bucle-del-agente-y-llamadas-a-herramientas) | Integra herramienta y respuesta dentro de una interacción. |
+| [Bucle del agente](#32-bucle-del-agente-y-llamadas-a-herramientas) | Integra herramienta y respuesta dentro de una interacción. |
 | [MCP](#52-mcp-clientes-servidores-y-capacidades) | Estandariza parte de la conexión entre aplicaciones y servicios. |
 
 #### 📚 Fuentes
@@ -717,7 +822,7 @@ El flujo multiagente local se construye con código de coordinación y un modelo
 
 | Contenido | Relación |
 |---|---|
-| [Bucle del agente](#31-bucle-del-agente-y-llamadas-a-herramientas) | Reutiliza el ciclo de llamada y ejecución para cada agente. |
+| [Bucle del agente](#32-bucle-del-agente-y-llamadas-a-herramientas) | Reutiliza el ciclo de llamada y ejecución para cada agente. |
 | [Evaluación reproducible](Evaluacion-y-automatizacion#71-comparación-reproducible-de-capacidades) | Define las métricas y tareas para decidir si delegar compensa. |
 
 #### 📚 Fuentes
