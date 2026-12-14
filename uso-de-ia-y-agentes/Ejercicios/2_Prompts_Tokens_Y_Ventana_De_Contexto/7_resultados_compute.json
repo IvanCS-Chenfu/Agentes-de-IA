@@ -1,0 +1,1314 @@
+{
+  "created_at_utc": "2026-12-14T10:12:50.137046+00:00",
+  "task": "Compara una respuesta individual con la selección por mayoría de tres muestras independientes.",
+  "dataset": "7_problemas_raciocinio.json",
+  "prompt_template": "Resuelve el siguiente problema usando solo la información indicada. Devuelve únicamente el resultado final como un número entero, sin unidades, explicación ni formato Markdown.\n\nProblema: {question}\n\nRespuesta:",
+  "selection_rule": "La respuesta N=1 es la del primer candidato. Para N=3 se selecciona un resultado solo si el mismo entero aparece al menos dos veces; si no hay mayoría estricta, la condición queda sin respuesta seleccionada. La clave correcta se usa únicamente después, para puntuar, y nunca para elegir candidatos.",
+  "n_samples": 3,
+  "metadata": {
+    "task_count": 8,
+    "ollama_version": "0.40.21",
+    "ollama_model": "qwen3.5:9b",
+    "ollama_capabilities": [
+      "completion",
+      "vision",
+      "tools",
+      "thinking"
+    ],
+    "ollama_parameters": {
+      "temperature": 0.7,
+      "top_p": 0.9,
+      "top_k": 40,
+      "seed_start": 42,
+      "seed_policy": "42, 43 y 44 por problema; el candidato 42 es también la condición N=1.",
+      "num_ctx": 4096,
+      "num_predict": 24,
+      "think": false
+    },
+    "ollama_warmup_excluded": {
+      "wall_seconds": 16.532525,
+      "load_seconds": 15.180278,
+      "response": "1"
+    },
+    "ollama_cache_note": "Se registran los tokens de prompt leídos de caché porque las tres llamadas de cada problema pueden compartir prefijo; no se interpreta el tiempo como si la caché estuviera desactivada.",
+    "codex_cli_version": "codex-cli 0.177.4",
+    "codex_model": "gpt-6-luna",
+    "codex_reasoning_effort": "none",
+    "codex_controls_limit": "Esta ruta Codex CLI no permite emparejar temperature ni seed con los controles de Ollama; se comparan N=1 y N=3 dentro de Codex y se presentan sus métricas aparte.",
+    "codex_usage_note": "Los tokens informados por Codex pertenecen al turno completo e incluyen su arnés e instrucciones; no son equivalentes a los campos de tokens de Ollama.",
+    "latency_note": "Las comparaciones N=1/N=3 se interpretan dentro de cada sistema. No se comparan latencias absolutas entre Qwen local y Codex remoto.",
+    "scoring_note": "La clave numérica se usa solo después de seleccionar la respuesta; el generador y el selector no reciben la respuesta esperada.",
+    "financial_cost": "No se calcula un coste monetario; el uso de Codex puede consumir la cuota o facturación aplicable."
+  },
+  "systems": {
+    "ollama": {
+      "model": "qwen3.5:9b",
+      "method": "POST /api/chat",
+      "tasks": [
+        {
+          "task_id": "P01",
+          "question": "Una imprenta envía 37 cajas con 24 folletos cada una y recibe una devolución de 18 cajas con 13 folletos cada una. ¿Cuántos folletos conserva tras la devolución?",
+          "prompt": "Resuelve el siguiente problema usando solo la información indicada. Devuelve únicamente el resultado final como un número entero, sin unidades, explicación ni formato Markdown.\n\nProblema: Una imprenta envía 37 cajas con 24 folletos cada una y recibe una devolución de 18 cajas con 13 folletos cada una. ¿Cuántos folletos conserva tras la devolución?\n\nRespuesta:",
+          "prompt_sha256": "cd9686d659bd4e90e0ff0ae92262b32d5644a887315414dc3988a976b6d003ea",
+          "expected_answer_for_scoring_only": 654,
+          "verification": "37 × 24 − 18 × 13 = 654",
+          "candidates": [
+            {
+              "sample_index": 1,
+              "status": "ok",
+              "model": "qwen3.5:9b",
+              "response": "790",
+              "wall_seconds": 4.243006,
+              "server_total_seconds": 4.239387,
+              "load_seconds": 0.012654,
+              "prompt_eval_seconds": 3.509167,
+              "prompt_eval_tokens": 102,
+              "prompt_eval_cached_tokens": 0,
+              "generation_seconds": 0.678775,
+              "generated_tokens": 4,
+              "seed": 42,
+              "temperature": 0.7,
+              "parsed_answer": 790,
+              "matches_expected": false
+            },
+            {
+              "sample_index": 2,
+              "status": "ok",
+              "model": "qwen3.5:9b",
+              "response": "798",
+              "wall_seconds": 1.054304,
+              "server_total_seconds": 1.052797,
+              "load_seconds": 0.002176,
+              "prompt_eval_seconds": 0.349466,
+              "prompt_eval_tokens": 102,
+              "prompt_eval_cached_tokens": 98,
+              "generation_seconds": 0.693153,
+              "generated_tokens": 4,
+              "seed": 43,
+              "temperature": 0.7,
+              "parsed_answer": 798,
+              "matches_expected": false
+            },
+            {
+              "sample_index": 3,
+              "status": "ok",
+              "model": "qwen3.5:9b",
+              "response": "850",
+              "wall_seconds": 1.111314,
+              "server_total_seconds": 1.105938,
+              "load_seconds": 0.003896,
+              "prompt_eval_seconds": 0.406308,
+              "prompt_eval_tokens": 102,
+              "prompt_eval_cached_tokens": 98,
+              "generation_seconds": 0.687494,
+              "generated_tokens": 4,
+              "seed": 44,
+              "temperature": 0.7,
+              "parsed_answer": 850,
+              "matches_expected": false
+            }
+          ],
+          "single_generation": {
+            "candidate_index": 1,
+            "answer": 790,
+            "correct": false,
+            "wall_seconds": 4.243006
+          },
+          "majority_vote": {
+            "answer": null,
+            "correct": false,
+            "vote_counts": {
+              "790": 1,
+              "798": 1,
+              "850": 1
+            },
+            "wall_seconds": 6.408624,
+            "selection_status": "no_majority"
+          }
+        },
+        {
+          "task_id": "P02",
+          "question": "Se preparan 5 lotes. Cada lote contiene la cantidad que resulta de repartir 864 piezas por igual entre 12 grupos y añadir 37 piezas. ¿Cuántas piezas se preparan en total?",
+          "prompt": "Resuelve el siguiente problema usando solo la información indicada. Devuelve únicamente el resultado final como un número entero, sin unidades, explicación ni formato Markdown.\n\nProblema: Se preparan 5 lotes. Cada lote contiene la cantidad que resulta de repartir 864 piezas por igual entre 12 grupos y añadir 37 piezas. ¿Cuántas piezas se preparan en total?\n\nRespuesta:",
+          "prompt_sha256": "81aea2522e1550e85c3075e9350ea2ef593347d065f6f207adc33c6f38837abc",
+          "expected_answer_for_scoring_only": 545,
+          "verification": "(864 ÷ 12 + 37) × 5 = 545",
+          "candidates": [
+            {
+              "sample_index": 1,
+              "status": "ok",
+              "model": "qwen3.5:9b",
+              "response": "6049",
+              "wall_seconds": 4.576321,
+              "server_total_seconds": 4.575105,
+              "load_seconds": 0.002178,
+              "prompt_eval_seconds": 3.632549,
+              "prompt_eval_tokens": 101,
+              "prompt_eval_cached_tokens": 0,
+              "generation_seconds": 0.897785,
+              "generated_tokens": 5,
+              "seed": 42,
+              "temperature": 0.7,
+              "parsed_answer": 6049,
+              "matches_expected": false
+            },
+            {
+              "sample_index": 2,
+              "status": "ok",
+              "model": "qwen3.5:9b",
+              "response": "905",
+              "wall_seconds": 1.006076,
+              "server_total_seconds": 1.00494,
+              "load_seconds": 0.000863,
+              "prompt_eval_seconds": 0.324027,
+              "prompt_eval_tokens": 101,
+              "prompt_eval_cached_tokens": 97,
+              "generation_seconds": 0.67632,
+              "generated_tokens": 4,
+              "seed": 43,
+              "temperature": 0.7,
+              "parsed_answer": 905,
+              "matches_expected": false
+            },
+            {
+              "sample_index": 3,
+              "status": "ok",
+              "model": "qwen3.5:9b",
+              "response": "9025",
+              "wall_seconds": 1.244158,
+              "server_total_seconds": 1.243001,
+              "load_seconds": 0.001145,
+              "prompt_eval_seconds": 0.356354,
+              "prompt_eval_tokens": 101,
+              "prompt_eval_cached_tokens": 97,
+              "generation_seconds": 0.880998,
+              "generated_tokens": 5,
+              "seed": 44,
+              "temperature": 0.7,
+              "parsed_answer": 9025,
+              "matches_expected": false
+            }
+          ],
+          "single_generation": {
+            "candidate_index": 1,
+            "answer": 6049,
+            "correct": false,
+            "wall_seconds": 4.576321
+          },
+          "majority_vote": {
+            "answer": null,
+            "correct": false,
+            "vote_counts": {
+              "905": 1,
+              "6049": 1,
+              "9025": 1
+            },
+            "wall_seconds": 6.826555,
+            "selection_status": "no_majority"
+          }
+        },
+        {
+          "task_id": "P03",
+          "question": "Una cuenta empieza con 148 créditos. Se añaden 6 premios de 27 créditos y después se gastan 95 créditos. ¿Cuál es el saldo final?",
+          "prompt": "Resuelve el siguiente problema usando solo la información indicada. Devuelve únicamente el resultado final como un número entero, sin unidades, explicación ni formato Markdown.\n\nProblema: Una cuenta empieza con 148 créditos. Se añaden 6 premios de 27 créditos y después se gastan 95 créditos. ¿Cuál es el saldo final?\n\nRespuesta:",
+          "prompt_sha256": "4e92e9c83e847aa7710f801379a3464755d2452b76d9d2c3aff8e76ee58acb0c",
+          "expected_answer_for_scoring_only": 215,
+          "verification": "148 + 6 × 27 − 95 = 215",
+          "candidates": [
+            {
+              "sample_index": 1,
+              "status": "ok",
+              "model": "qwen3.5:9b",
+              "response": "205",
+              "wall_seconds": 4.168717,
+              "server_total_seconds": 4.16769,
+              "load_seconds": 0.001873,
+              "prompt_eval_seconds": 3.382996,
+              "prompt_eval_tokens": 90,
+              "prompt_eval_cached_tokens": 0,
+              "generation_seconds": 0.716439,
+              "generated_tokens": 4,
+              "seed": 42,
+              "temperature": 0.7,
+              "parsed_answer": 205,
+              "matches_expected": false
+            },
+            {
+              "sample_index": 2,
+              "status": "ok",
+              "model": "qwen3.5:9b",
+              "response": "307",
+              "wall_seconds": 1.107582,
+              "server_total_seconds": 1.106248,
+              "load_seconds": 0.000704,
+              "prompt_eval_seconds": 0.370807,
+              "prompt_eval_tokens": 90,
+              "prompt_eval_cached_tokens": 86,
+              "generation_seconds": 0.731323,
+              "generated_tokens": 4,
+              "seed": 43,
+              "temperature": 0.7,
+              "parsed_answer": 307,
+              "matches_expected": false
+            },
+            {
+              "sample_index": 3,
+              "status": "ok",
+              "model": "qwen3.5:9b",
+              "response": "301",
+              "wall_seconds": 1.059915,
+              "server_total_seconds": 1.057182,
+              "load_seconds": 0.00332,
+              "prompt_eval_seconds": 0.365244,
+              "prompt_eval_tokens": 90,
+              "prompt_eval_cached_tokens": 86,
+              "generation_seconds": 0.684051,
+              "generated_tokens": 4,
+              "seed": 44,
+              "temperature": 0.7,
+              "parsed_answer": 301,
+              "matches_expected": false
+            }
+          ],
+          "single_generation": {
+            "candidate_index": 1,
+            "answer": 205,
+            "correct": false,
+            "wall_seconds": 4.168717
+          },
+          "majority_vote": {
+            "answer": null,
+            "correct": false,
+            "vote_counts": {
+              "205": 1,
+              "301": 1,
+              "307": 1
+            },
+            "wall_seconds": 6.336214,
+            "selection_status": "no_majority"
+          }
+        },
+        {
+          "task_id": "P04",
+          "question": "Un almacén tiene 950 unidades. Retira 8 cajas con 37 unidades cada una y 19 unidades adicionales en cada caja. ¿Cuántas unidades quedan?",
+          "prompt": "Resuelve el siguiente problema usando solo la información indicada. Devuelve únicamente el resultado final como un número entero, sin unidades, explicación ni formato Markdown.\n\nProblema: Un almacén tiene 950 unidades. Retira 8 cajas con 37 unidades cada una y 19 unidades adicionales en cada caja. ¿Cuántas unidades quedan?\n\nRespuesta:",
+          "prompt_sha256": "601f45fb4fbd30bc2b31758b7f0b7a39bc57126c7add327a28c75681a2665446",
+          "expected_answer_for_scoring_only": 502,
+          "verification": "950 − 8 × (37 + 19) = 502",
+          "candidates": [
+            {
+              "sample_index": 1,
+              "status": "ok",
+              "model": "qwen3.5:9b",
+              "response": "748",
+              "wall_seconds": 4.589621,
+              "server_total_seconds": 4.588276,
+              "load_seconds": 0.001265,
+              "prompt_eval_seconds": 3.630748,
+              "prompt_eval_tokens": 91,
+              "prompt_eval_cached_tokens": 0,
+              "generation_seconds": 0.900844,
+              "generated_tokens": 4,
+              "seed": 42,
+              "temperature": 0.7,
+              "parsed_answer": 748,
+              "matches_expected": false
+            },
+            {
+              "sample_index": 2,
+              "status": "ok",
+              "model": "qwen3.5:9b",
+              "response": "642",
+              "wall_seconds": 1.191049,
+              "server_total_seconds": 1.189812,
+              "load_seconds": 0.001305,
+              "prompt_eval_seconds": 0.443221,
+              "prompt_eval_tokens": 91,
+              "prompt_eval_cached_tokens": 87,
+              "generation_seconds": 0.741164,
+              "generated_tokens": 4,
+              "seed": 43,
+              "temperature": 0.7,
+              "parsed_answer": 642,
+              "matches_expected": false
+            },
+            {
+              "sample_index": 3,
+              "status": "ok",
+              "model": "qwen3.5:9b",
+              "response": "643",
+              "wall_seconds": 1.050746,
+              "server_total_seconds": 1.049383,
+              "load_seconds": 0.001735,
+              "prompt_eval_seconds": 0.349623,
+              "prompt_eval_tokens": 91,
+              "prompt_eval_cached_tokens": 87,
+              "generation_seconds": 0.692814,
+              "generated_tokens": 4,
+              "seed": 44,
+              "temperature": 0.7,
+              "parsed_answer": 643,
+              "matches_expected": false
+            }
+          ],
+          "single_generation": {
+            "candidate_index": 1,
+            "answer": 748,
+            "correct": false,
+            "wall_seconds": 4.589621
+          },
+          "majority_vote": {
+            "answer": null,
+            "correct": false,
+            "vote_counts": {
+              "642": 1,
+              "643": 1,
+              "748": 1
+            },
+            "wall_seconds": 6.831416,
+            "selection_status": "no_majority"
+          }
+        },
+        {
+          "task_id": "P05",
+          "question": "Se reciben 5 cajas con 24 piezas cada una y 3 cajas con 17 piezas cada una. Luego se donan 41 piezas. ¿Cuántas quedan?",
+          "prompt": "Resuelve el siguiente problema usando solo la información indicada. Devuelve únicamente el resultado final como un número entero, sin unidades, explicación ni formato Markdown.\n\nProblema: Se reciben 5 cajas con 24 piezas cada una y 3 cajas con 17 piezas cada una. Luego se donan 41 piezas. ¿Cuántas quedan?\n\nRespuesta:",
+          "prompt_sha256": "4042906bf6e5bb9e7b9310a4fc98fed2246630b902c9441acc8e9b4d5569abf4",
+          "expected_answer_for_scoring_only": 130,
+          "verification": "5 × 24 + 3 × 17 − 41 = 130",
+          "candidates": [
+            {
+              "sample_index": 1,
+              "status": "ok",
+              "model": "qwen3.5:9b",
+              "response": "101",
+              "wall_seconds": 4.314863,
+              "server_total_seconds": 4.313518,
+              "load_seconds": 0.00121,
+              "prompt_eval_seconds": 3.587717,
+              "prompt_eval_tokens": 91,
+              "prompt_eval_cached_tokens": 0,
+              "generation_seconds": 0.688776,
+              "generated_tokens": 4,
+              "seed": 42,
+              "temperature": 0.7,
+              "parsed_answer": 101,
+              "matches_expected": false
+            },
+            {
+              "sample_index": 2,
+              "status": "ok",
+              "model": "qwen3.5:9b",
+              "response": "295",
+              "wall_seconds": 1.022075,
+              "server_total_seconds": 1.020752,
+              "load_seconds": 0.001231,
+              "prompt_eval_seconds": 0.375125,
+              "prompt_eval_tokens": 91,
+              "prompt_eval_cached_tokens": 87,
+              "generation_seconds": 0.639804,
+              "generated_tokens": 4,
+              "seed": 43,
+              "temperature": 0.7,
+              "parsed_answer": 295,
+              "matches_expected": false
+            },
+            {
+              "sample_index": 3,
+              "status": "ok",
+              "model": "qwen3.5:9b",
+              "response": "29",
+              "wall_seconds": 0.800874,
+              "server_total_seconds": 0.799109,
+              "load_seconds": 0.002209,
+              "prompt_eval_seconds": 0.326349,
+              "prompt_eval_tokens": 91,
+              "prompt_eval_cached_tokens": 87,
+              "generation_seconds": 0.46242,
+              "generated_tokens": 3,
+              "seed": 44,
+              "temperature": 0.7,
+              "parsed_answer": 29,
+              "matches_expected": false
+            }
+          ],
+          "single_generation": {
+            "candidate_index": 1,
+            "answer": 101,
+            "correct": false,
+            "wall_seconds": 4.314863
+          },
+          "majority_vote": {
+            "answer": null,
+            "correct": false,
+            "vote_counts": {
+              "29": 1,
+              "101": 1,
+              "295": 1
+            },
+            "wall_seconds": 6.137812,
+            "selection_status": "no_majority"
+          }
+        },
+        {
+          "task_id": "P06",
+          "question": "Cada entrada cuesta 48 euros y tiene un descuento de 7 euros. Se compran 6 entradas y se añade una tarifa única de 19 euros. ¿Cuál es el total pagado?",
+          "prompt": "Resuelve el siguiente problema usando solo la información indicada. Devuelve únicamente el resultado final como un número entero, sin unidades, explicación ni formato Markdown.\n\nProblema: Cada entrada cuesta 48 euros y tiene un descuento de 7 euros. Se compran 6 entradas y se añade una tarifa única de 19 euros. ¿Cuál es el total pagado?\n\nRespuesta:",
+          "prompt_sha256": "7d813d36c7bacd3d68b053915a09b368d28eb151d15239d712673e3ac85dfecc",
+          "expected_answer_for_scoring_only": 265,
+          "verification": "6 × (48 − 7) + 19 = 265",
+          "candidates": [
+            {
+              "sample_index": 1,
+              "status": "ok",
+              "model": "qwen3.5:9b",
+              "response": "250",
+              "wall_seconds": 5.360801,
+              "server_total_seconds": 5.359288,
+              "load_seconds": 0.001056,
+              "prompt_eval_seconds": 4.467631,
+              "prompt_eval_tokens": 94,
+              "prompt_eval_cached_tokens": 0,
+              "generation_seconds": 0.826526,
+              "generated_tokens": 4,
+              "seed": 42,
+              "temperature": 0.7,
+              "parsed_answer": 250,
+              "matches_expected": false
+            },
+            {
+              "sample_index": 2,
+              "status": "ok",
+              "model": "qwen3.5:9b",
+              "response": "253",
+              "wall_seconds": 1.056541,
+              "server_total_seconds": 1.053996,
+              "load_seconds": 0.00469,
+              "prompt_eval_seconds": 0.370123,
+              "prompt_eval_tokens": 94,
+              "prompt_eval_cached_tokens": 90,
+              "generation_seconds": 0.671531,
+              "generated_tokens": 4,
+              "seed": 43,
+              "temperature": 0.7,
+              "parsed_answer": 253,
+              "matches_expected": false
+            },
+            {
+              "sample_index": 3,
+              "status": "ok",
+              "model": "qwen3.5:9b",
+              "response": "255",
+              "wall_seconds": 1.030212,
+              "server_total_seconds": 1.027133,
+              "load_seconds": 0.001255,
+              "prompt_eval_seconds": 0.354184,
+              "prompt_eval_tokens": 94,
+              "prompt_eval_cached_tokens": 90,
+              "generation_seconds": 0.657463,
+              "generated_tokens": 4,
+              "seed": 44,
+              "temperature": 0.7,
+              "parsed_answer": 255,
+              "matches_expected": false
+            }
+          ],
+          "single_generation": {
+            "candidate_index": 1,
+            "answer": 250,
+            "correct": false,
+            "wall_seconds": 5.360801
+          },
+          "majority_vote": {
+            "answer": null,
+            "correct": false,
+            "vote_counts": {
+              "250": 1,
+              "253": 1,
+              "255": 1
+            },
+            "wall_seconds": 7.447554,
+            "selection_status": "no_majority"
+          }
+        },
+        {
+          "task_id": "P07",
+          "question": "Un depósito contiene 1200 litros. Se extraen 4 veces 85 litros y luego se añaden 3 veces 62 litros. ¿Cuántos litros contiene al final?",
+          "prompt": "Resuelve el siguiente problema usando solo la información indicada. Devuelve únicamente el resultado final como un número entero, sin unidades, explicación ni formato Markdown.\n\nProblema: Un depósito contiene 1200 litros. Se extraen 4 veces 85 litros y luego se añaden 3 veces 62 litros. ¿Cuántos litros contiene al final?\n\nRespuesta:",
+          "prompt_sha256": "3d0b8d320ad4c51de2592465e25e51d790c4a7198200b840cff2317c36d3112a",
+          "expected_answer_for_scoring_only": 1046,
+          "verification": "1200 − 4 × 85 + 3 × 62 = 1046",
+          "candidates": [
+            {
+              "sample_index": 1,
+              "status": "ok",
+              "model": "qwen3.5:9b",
+              "response": "1034",
+              "wall_seconds": 5.323139,
+              "server_total_seconds": 5.320165,
+              "load_seconds": 0.001614,
+              "prompt_eval_seconds": 4.332883,
+              "prompt_eval_tokens": 94,
+              "prompt_eval_cached_tokens": 0,
+              "generation_seconds": 0.876119,
+              "generated_tokens": 5,
+              "seed": 42,
+              "temperature": 0.7,
+              "parsed_answer": 1034,
+              "matches_expected": false
+            },
+            {
+              "sample_index": 2,
+              "status": "ok",
+              "model": "qwen3.5:9b",
+              "response": "978",
+              "wall_seconds": 1.007811,
+              "server_total_seconds": 1.006155,
+              "load_seconds": 0.00077,
+              "prompt_eval_seconds": 0.352111,
+              "prompt_eval_tokens": 94,
+              "prompt_eval_cached_tokens": 90,
+              "generation_seconds": 0.65005,
+              "generated_tokens": 4,
+              "seed": 43,
+              "temperature": 0.7,
+              "parsed_answer": 978,
+              "matches_expected": false
+            },
+            {
+              "sample_index": 3,
+              "status": "ok",
+              "model": "qwen3.5:9b",
+              "response": "974",
+              "wall_seconds": 1.037118,
+              "server_total_seconds": 1.035951,
+              "load_seconds": 0.000905,
+              "prompt_eval_seconds": 0.352502,
+              "prompt_eval_tokens": 94,
+              "prompt_eval_cached_tokens": 90,
+              "generation_seconds": 0.678746,
+              "generated_tokens": 4,
+              "seed": 44,
+              "temperature": 0.7,
+              "parsed_answer": 974,
+              "matches_expected": false
+            }
+          ],
+          "single_generation": {
+            "candidate_index": 1,
+            "answer": 1034,
+            "correct": false,
+            "wall_seconds": 5.323139
+          },
+          "majority_vote": {
+            "answer": null,
+            "correct": false,
+            "vote_counts": {
+              "974": 1,
+              "978": 1,
+              "1034": 1
+            },
+            "wall_seconds": 7.368068,
+            "selection_status": "no_majority"
+          }
+        },
+        {
+          "task_id": "P08",
+          "question": "En un evento hay 14 grupos de 23 personas. Faltan 57 personas y después llegan 4 grupos adicionales de 18 personas. ¿Cuántas personas asisten?",
+          "prompt": "Resuelve el siguiente problema usando solo la información indicada. Devuelve únicamente el resultado final como un número entero, sin unidades, explicación ni formato Markdown.\n\nProblema: En un evento hay 14 grupos de 23 personas. Faltan 57 personas y después llegan 4 grupos adicionales de 18 personas. ¿Cuántas personas asisten?\n\nRespuesta:",
+          "prompt_sha256": "2ec5b0277eb3a45d183dde78afe8bf06abc2457db5bd02cd01ab0d9b77951e8a",
+          "expected_answer_for_scoring_only": 337,
+          "verification": "14 × 23 − 57 + 4 × 18 = 337",
+          "candidates": [
+            {
+              "sample_index": 1,
+              "status": "ok",
+              "model": "qwen3.5:9b",
+              "response": "505",
+              "wall_seconds": 5.452342,
+              "server_total_seconds": 5.450826,
+              "load_seconds": 0.001948,
+              "prompt_eval_seconds": 4.636331,
+              "prompt_eval_tokens": 93,
+              "prompt_eval_cached_tokens": 0,
+              "generation_seconds": 0.758095,
+              "generated_tokens": 4,
+              "seed": 42,
+              "temperature": 0.7,
+              "parsed_answer": 505,
+              "matches_expected": false
+            },
+            {
+              "sample_index": 2,
+              "status": "ok",
+              "model": "qwen3.5:9b",
+              "response": "609",
+              "wall_seconds": 1.031042,
+              "server_total_seconds": 1.028597,
+              "load_seconds": 0.004309,
+              "prompt_eval_seconds": 0.34074,
+              "prompt_eval_tokens": 93,
+              "prompt_eval_cached_tokens": 89,
+              "generation_seconds": 0.677991,
+              "generated_tokens": 4,
+              "seed": 43,
+              "temperature": 0.7,
+              "parsed_answer": 609,
+              "matches_expected": false
+            },
+            {
+              "sample_index": 3,
+              "status": "ok",
+              "model": "qwen3.5:9b",
+              "response": "607",
+              "wall_seconds": 1.008276,
+              "server_total_seconds": 1.003639,
+              "load_seconds": 0.001783,
+              "prompt_eval_seconds": 0.356815,
+              "prompt_eval_tokens": 93,
+              "prompt_eval_cached_tokens": 89,
+              "generation_seconds": 0.641612,
+              "generated_tokens": 4,
+              "seed": 44,
+              "temperature": 0.7,
+              "parsed_answer": 607,
+              "matches_expected": false
+            }
+          ],
+          "single_generation": {
+            "candidate_index": 1,
+            "answer": 505,
+            "correct": false,
+            "wall_seconds": 5.452342
+          },
+          "majority_vote": {
+            "answer": null,
+            "correct": false,
+            "vote_counts": {
+              "505": 1,
+              "607": 1,
+              "609": 1
+            },
+            "wall_seconds": 7.49166,
+            "selection_status": "no_majority"
+          }
+        }
+      ],
+      "summary": {
+        "task_count": 8,
+        "single_generation": {
+          "correct": 0,
+          "accuracy": 0.0,
+          "calls": 8,
+          "sum_wall_seconds": 38.02881,
+          "median_wall_seconds_per_task": 4.582971,
+          "metrics": {
+            "successful_calls": 8,
+            "wall_seconds": 38.02881,
+            "prompt_tokens": 756,
+            "prompt_cached_tokens": 0,
+            "generated_tokens": 34,
+            "codex_input_tokens": 0,
+            "codex_cached_input_tokens": 0,
+            "codex_output_tokens": 0
+          }
+        },
+        "three_samples_majority": {
+          "correct": 0,
+          "accuracy": 0.0,
+          "no_majority": 8,
+          "calls": 24,
+          "sum_wall_seconds_sequential": 54.847903,
+          "median_wall_seconds_per_task_sequential": 6.828985,
+          "metrics": {
+            "successful_calls": 24,
+            "wall_seconds": 54.847903,
+            "prompt_tokens": 2268,
+            "prompt_cached_tokens": 1448,
+            "generated_tokens": 98,
+            "codex_input_tokens": 0,
+            "codex_cached_input_tokens": 0,
+            "codex_output_tokens": 0
+          }
+        },
+        "candidate_accuracy": {
+          "correct": 0,
+          "total_successful_candidates": 24
+        },
+        "pass_at_three_diagnostic": {
+          "tasks_with_at_least_one_correct_candidate": 0,
+          "rate": 0.0,
+          "note": "Diagnóstico con la clave después de generar; no selecciona la respuesta y no equivale a la exactitud de la mayoría."
+        }
+      }
+    },
+    "codex": {
+      "model": "gpt-6-luna",
+      "method": "codex exec --json -",
+      "tasks": [
+        {
+          "task_id": "P01",
+          "question": "Una imprenta envía 37 cajas con 24 folletos cada una y recibe una devolución de 18 cajas con 13 folletos cada una. ¿Cuántos folletos conserva tras la devolución?",
+          "prompt": "Resuelve el siguiente problema usando solo la información indicada. Devuelve únicamente el resultado final como un número entero, sin unidades, explicación ni formato Markdown.\n\nProblema: Una imprenta envía 37 cajas con 24 folletos cada una y recibe una devolución de 18 cajas con 13 folletos cada una. ¿Cuántos folletos conserva tras la devolución?\n\nRespuesta:",
+          "prompt_sha256": "cd9686d659bd4e90e0ff0ae92262b32d5644a887315414dc3988a976b6d003ea",
+          "expected_answer_for_scoring_only": 654,
+          "verification": "37 × 24 − 18 × 13 = 654",
+          "candidates": [
+            {
+              "sample_index": 1,
+              "status": "ok",
+              "model": "gpt-6-luna",
+              "response": "654",
+              "wall_seconds": 4.016812,
+              "input_tokens_turn_total": 13064,
+              "cached_input_tokens": 0,
+              "output_tokens": 5,
+              "reasoning_output_tokens": 0,
+              "parsed_answer": 654,
+              "matches_expected": true
+            },
+            {
+              "sample_index": 2,
+              "status": "ok",
+              "model": "gpt-6-luna",
+              "response": "657",
+              "wall_seconds": 4.059672,
+              "input_tokens_turn_total": 13064,
+              "cached_input_tokens": 9472,
+              "output_tokens": 5,
+              "reasoning_output_tokens": 0,
+              "parsed_answer": 657,
+              "matches_expected": false
+            },
+            {
+              "sample_index": 3,
+              "status": "ok",
+              "model": "gpt-6-luna",
+              "response": "657",
+              "wall_seconds": 5.832131,
+              "input_tokens_turn_total": 13062,
+              "cached_input_tokens": 9472,
+              "output_tokens": 5,
+              "reasoning_output_tokens": 0,
+              "parsed_answer": 657,
+              "matches_expected": false
+            }
+          ],
+          "single_generation": {
+            "candidate_index": 1,
+            "answer": 654,
+            "correct": true,
+            "wall_seconds": 4.016812
+          },
+          "majority_vote": {
+            "answer": 657,
+            "correct": false,
+            "vote_counts": {
+              "654": 1,
+              "657": 2
+            },
+            "wall_seconds": 13.908615,
+            "selection_status": "strict_majority"
+          }
+        },
+        {
+          "task_id": "P02",
+          "question": "Se preparan 5 lotes. Cada lote contiene la cantidad que resulta de repartir 864 piezas por igual entre 12 grupos y añadir 37 piezas. ¿Cuántas piezas se preparan en total?",
+          "prompt": "Resuelve el siguiente problema usando solo la información indicada. Devuelve únicamente el resultado final como un número entero, sin unidades, explicación ni formato Markdown.\n\nProblema: Se preparan 5 lotes. Cada lote contiene la cantidad que resulta de repartir 864 piezas por igual entre 12 grupos y añadir 37 piezas. ¿Cuántas piezas se preparan en total?\n\nRespuesta:",
+          "prompt_sha256": "81aea2522e1550e85c3075e9350ea2ef593347d065f6f207adc33c6f38837abc",
+          "expected_answer_for_scoring_only": 545,
+          "verification": "(864 ÷ 12 + 37) × 5 = 545",
+          "candidates": [
+            {
+              "sample_index": 1,
+              "status": "ok",
+              "model": "gpt-6-luna",
+              "response": "545",
+              "wall_seconds": 3.946086,
+              "input_tokens_turn_total": 13060,
+              "cached_input_tokens": 9472,
+              "output_tokens": 5,
+              "reasoning_output_tokens": 0,
+              "parsed_answer": 545,
+              "matches_expected": true
+            },
+            {
+              "sample_index": 2,
+              "status": "ok",
+              "model": "gpt-6-luna",
+              "response": "545",
+              "wall_seconds": 3.594441,
+              "input_tokens_turn_total": 13058,
+              "cached_input_tokens": 0,
+              "output_tokens": 5,
+              "reasoning_output_tokens": 0,
+              "parsed_answer": 545,
+              "matches_expected": true
+            },
+            {
+              "sample_index": 3,
+              "status": "ok",
+              "model": "gpt-6-luna",
+              "response": "545",
+              "wall_seconds": 3.538975,
+              "input_tokens_turn_total": 13056,
+              "cached_input_tokens": 9472,
+              "output_tokens": 5,
+              "reasoning_output_tokens": 0,
+              "parsed_answer": 545,
+              "matches_expected": true
+            }
+          ],
+          "single_generation": {
+            "candidate_index": 1,
+            "answer": 545,
+            "correct": true,
+            "wall_seconds": 3.946086
+          },
+          "majority_vote": {
+            "answer": 545,
+            "correct": true,
+            "vote_counts": {
+              "545": 3
+            },
+            "wall_seconds": 11.079502,
+            "selection_status": "strict_majority"
+          }
+        },
+        {
+          "task_id": "P03",
+          "question": "Una cuenta empieza con 148 créditos. Se añaden 6 premios de 27 créditos y después se gastan 95 créditos. ¿Cuál es el saldo final?",
+          "prompt": "Resuelve el siguiente problema usando solo la información indicada. Devuelve únicamente el resultado final como un número entero, sin unidades, explicación ni formato Markdown.\n\nProblema: Una cuenta empieza con 148 créditos. Se añaden 6 premios de 27 créditos y después se gastan 95 créditos. ¿Cuál es el saldo final?\n\nRespuesta:",
+          "prompt_sha256": "4e92e9c83e847aa7710f801379a3464755d2452b76d9d2c3aff8e76ee58acb0c",
+          "expected_answer_for_scoring_only": 215,
+          "verification": "148 + 6 × 27 − 95 = 215",
+          "candidates": [
+            {
+              "sample_index": 1,
+              "status": "ok",
+              "model": "gpt-6-luna",
+              "response": "215",
+              "wall_seconds": 3.254415,
+              "input_tokens_turn_total": 13049,
+              "cached_input_tokens": 9472,
+              "output_tokens": 5,
+              "reasoning_output_tokens": 0,
+              "parsed_answer": 215,
+              "matches_expected": true
+            },
+            {
+              "sample_index": 2,
+              "status": "ok",
+              "model": "gpt-6-luna",
+              "response": "215",
+              "wall_seconds": 3.464461,
+              "input_tokens_turn_total": 13047,
+              "cached_input_tokens": 9472,
+              "output_tokens": 5,
+              "reasoning_output_tokens": 0,
+              "parsed_answer": 215,
+              "matches_expected": true
+            },
+            {
+              "sample_index": 3,
+              "status": "ok",
+              "model": "gpt-6-luna",
+              "response": "215",
+              "wall_seconds": 3.687184,
+              "input_tokens_turn_total": 13051,
+              "cached_input_tokens": 9472,
+              "output_tokens": 5,
+              "reasoning_output_tokens": 0,
+              "parsed_answer": 215,
+              "matches_expected": true
+            }
+          ],
+          "single_generation": {
+            "candidate_index": 1,
+            "answer": 215,
+            "correct": true,
+            "wall_seconds": 3.254415
+          },
+          "majority_vote": {
+            "answer": 215,
+            "correct": true,
+            "vote_counts": {
+              "215": 3
+            },
+            "wall_seconds": 10.40606,
+            "selection_status": "strict_majority"
+          }
+        },
+        {
+          "task_id": "P04",
+          "question": "Un almacén tiene 950 unidades. Retira 8 cajas con 37 unidades cada una y 19 unidades adicionales en cada caja. ¿Cuántas unidades quedan?",
+          "prompt": "Resuelve el siguiente problema usando solo la información indicada. Devuelve únicamente el resultado final como un número entero, sin unidades, explicación ni formato Markdown.\n\nProblema: Un almacén tiene 950 unidades. Retira 8 cajas con 37 unidades cada una y 19 unidades adicionales en cada caja. ¿Cuántas unidades quedan?\n\nRespuesta:",
+          "prompt_sha256": "601f45fb4fbd30bc2b31758b7f0b7a39bc57126c7add327a28c75681a2665446",
+          "expected_answer_for_scoring_only": 502,
+          "verification": "950 − 8 × (37 + 19) = 502",
+          "candidates": [
+            {
+              "sample_index": 1,
+              "status": "ok",
+              "model": "gpt-6-luna",
+              "response": "502",
+              "wall_seconds": 5.068885,
+              "input_tokens_turn_total": 13052,
+              "cached_input_tokens": 0,
+              "output_tokens": 5,
+              "reasoning_output_tokens": 0,
+              "parsed_answer": 502,
+              "matches_expected": true
+            },
+            {
+              "sample_index": 2,
+              "status": "ok",
+              "model": "gpt-6-luna",
+              "response": "502",
+              "wall_seconds": 4.190392,
+              "input_tokens_turn_total": 13052,
+              "cached_input_tokens": 9472,
+              "output_tokens": 5,
+              "reasoning_output_tokens": 0,
+              "parsed_answer": 502,
+              "matches_expected": true
+            },
+            {
+              "sample_index": 3,
+              "status": "ok",
+              "model": "gpt-6-luna",
+              "response": "502",
+              "wall_seconds": 3.692597,
+              "input_tokens_turn_total": 13052,
+              "cached_input_tokens": 12032,
+              "output_tokens": 5,
+              "reasoning_output_tokens": 0,
+              "parsed_answer": 502,
+              "matches_expected": true
+            }
+          ],
+          "single_generation": {
+            "candidate_index": 1,
+            "answer": 502,
+            "correct": true,
+            "wall_seconds": 5.068885
+          },
+          "majority_vote": {
+            "answer": 502,
+            "correct": true,
+            "vote_counts": {
+              "502": 3
+            },
+            "wall_seconds": 12.951874,
+            "selection_status": "strict_majority"
+          }
+        },
+        {
+          "task_id": "P05",
+          "question": "Se reciben 5 cajas con 24 piezas cada una y 3 cajas con 17 piezas cada una. Luego se donan 41 piezas. ¿Cuántas quedan?",
+          "prompt": "Resuelve el siguiente problema usando solo la información indicada. Devuelve únicamente el resultado final como un número entero, sin unidades, explicación ni formato Markdown.\n\nProblema: Se reciben 5 cajas con 24 piezas cada una y 3 cajas con 17 piezas cada una. Luego se donan 41 piezas. ¿Cuántas quedan?\n\nRespuesta:",
+          "prompt_sha256": "4042906bf6e5bb9e7b9310a4fc98fed2246630b902c9441acc8e9b4d5569abf4",
+          "expected_answer_for_scoring_only": 130,
+          "verification": "5 × 24 + 3 × 17 − 41 = 130",
+          "candidates": [
+            {
+              "sample_index": 1,
+              "status": "ok",
+              "model": "gpt-6-luna",
+              "response": "130",
+              "wall_seconds": 4.903626,
+              "input_tokens_turn_total": 13051,
+              "cached_input_tokens": 9472,
+              "output_tokens": 5,
+              "reasoning_output_tokens": 0,
+              "parsed_answer": 130,
+              "matches_expected": true
+            },
+            {
+              "sample_index": 2,
+              "status": "ok",
+              "model": "gpt-6-luna",
+              "response": "130",
+              "wall_seconds": 3.915937,
+              "input_tokens_turn_total": 13053,
+              "cached_input_tokens": 12032,
+              "output_tokens": 5,
+              "reasoning_output_tokens": 0,
+              "parsed_answer": 130,
+              "matches_expected": true
+            },
+            {
+              "sample_index": 3,
+              "status": "ok",
+              "model": "gpt-6-luna",
+              "response": "130",
+              "wall_seconds": 3.868107,
+              "input_tokens_turn_total": 13055,
+              "cached_input_tokens": 12032,
+              "output_tokens": 5,
+              "reasoning_output_tokens": 0,
+              "parsed_answer": 130,
+              "matches_expected": true
+            }
+          ],
+          "single_generation": {
+            "candidate_index": 1,
+            "answer": 130,
+            "correct": true,
+            "wall_seconds": 4.903626
+          },
+          "majority_vote": {
+            "answer": 130,
+            "correct": true,
+            "vote_counts": {
+              "130": 3
+            },
+            "wall_seconds": 12.68767,
+            "selection_status": "strict_majority"
+          }
+        },
+        {
+          "task_id": "P06",
+          "question": "Cada entrada cuesta 48 euros y tiene un descuento de 7 euros. Se compran 6 entradas y se añade una tarifa única de 19 euros. ¿Cuál es el total pagado?",
+          "prompt": "Resuelve el siguiente problema usando solo la información indicada. Devuelve únicamente el resultado final como un número entero, sin unidades, explicación ni formato Markdown.\n\nProblema: Cada entrada cuesta 48 euros y tiene un descuento de 7 euros. Se compran 6 entradas y se añade una tarifa única de 19 euros. ¿Cuál es el total pagado?\n\nRespuesta:",
+          "prompt_sha256": "7d813d36c7bacd3d68b053915a09b368d28eb151d15239d712673e3ac85dfecc",
+          "expected_answer_for_scoring_only": 265,
+          "verification": "6 × (48 − 7) + 19 = 265",
+          "candidates": [
+            {
+              "sample_index": 1,
+              "status": "ok",
+              "model": "gpt-6-luna",
+              "response": "265",
+              "wall_seconds": 4.020358,
+              "input_tokens_turn_total": 13059,
+              "cached_input_tokens": 9472,
+              "output_tokens": 5,
+              "reasoning_output_tokens": 0,
+              "parsed_answer": 265,
+              "matches_expected": true
+            },
+            {
+              "sample_index": 2,
+              "status": "ok",
+              "model": "gpt-6-luna",
+              "response": "265",
+              "wall_seconds": 4.36144,
+              "input_tokens_turn_total": 13057,
+              "cached_input_tokens": 12032,
+              "output_tokens": 5,
+              "reasoning_output_tokens": 0,
+              "parsed_answer": 265,
+              "matches_expected": true
+            },
+            {
+              "sample_index": 3,
+              "status": "ok",
+              "model": "gpt-6-luna",
+              "response": "265",
+              "wall_seconds": 4.720564,
+              "input_tokens_turn_total": 13055,
+              "cached_input_tokens": 9472,
+              "output_tokens": 5,
+              "reasoning_output_tokens": 0,
+              "parsed_answer": 265,
+              "matches_expected": true
+            }
+          ],
+          "single_generation": {
+            "candidate_index": 1,
+            "answer": 265,
+            "correct": true,
+            "wall_seconds": 4.020358
+          },
+          "majority_vote": {
+            "answer": 265,
+            "correct": true,
+            "vote_counts": {
+              "265": 3
+            },
+            "wall_seconds": 13.102362,
+            "selection_status": "strict_majority"
+          }
+        },
+        {
+          "task_id": "P07",
+          "question": "Un depósito contiene 1200 litros. Se extraen 4 veces 85 litros y luego se añaden 3 veces 62 litros. ¿Cuántos litros contiene al final?",
+          "prompt": "Resuelve el siguiente problema usando solo la información indicada. Devuelve únicamente el resultado final como un número entero, sin unidades, explicación ni formato Markdown.\n\nProblema: Un depósito contiene 1200 litros. Se extraen 4 veces 85 litros y luego se añaden 3 veces 62 litros. ¿Cuántos litros contiene al final?\n\nRespuesta:",
+          "prompt_sha256": "3d0b8d320ad4c51de2592465e25e51d790c4a7198200b840cff2317c36d3112a",
+          "expected_answer_for_scoring_only": 1046,
+          "verification": "1200 − 4 × 85 + 3 × 62 = 1046",
+          "candidates": [
+            {
+              "sample_index": 1,
+              "status": "ok",
+              "model": "gpt-6-luna",
+              "response": "1046",
+              "wall_seconds": 3.95043,
+              "input_tokens_turn_total": 13055,
+              "cached_input_tokens": 9472,
+              "output_tokens": 6,
+              "reasoning_output_tokens": 0,
+              "parsed_answer": 1046,
+              "matches_expected": true
+            },
+            {
+              "sample_index": 2,
+              "status": "ok",
+              "model": "gpt-6-luna",
+              "response": "1046",
+              "wall_seconds": 4.022901,
+              "input_tokens_turn_total": 13057,
+              "cached_input_tokens": 12032,
+              "output_tokens": 6,
+              "reasoning_output_tokens": 0,
+              "parsed_answer": 1046,
+              "matches_expected": true
+            },
+            {
+              "sample_index": 3,
+              "status": "ok",
+              "model": "gpt-6-luna",
+              "response": "1046",
+              "wall_seconds": 5.704566,
+              "input_tokens_turn_total": 13055,
+              "cached_input_tokens": 9472,
+              "output_tokens": 6,
+              "reasoning_output_tokens": 0,
+              "parsed_answer": 1046,
+              "matches_expected": true
+            }
+          ],
+          "single_generation": {
+            "candidate_index": 1,
+            "answer": 1046,
+            "correct": true,
+            "wall_seconds": 3.95043
+          },
+          "majority_vote": {
+            "answer": 1046,
+            "correct": true,
+            "vote_counts": {
+              "1046": 3
+            },
+            "wall_seconds": 13.677897,
+            "selection_status": "strict_majority"
+          }
+        },
+        {
+          "task_id": "P08",
+          "question": "En un evento hay 14 grupos de 23 personas. Faltan 57 personas y después llegan 4 grupos adicionales de 18 personas. ¿Cuántas personas asisten?",
+          "prompt": "Resuelve el siguiente problema usando solo la información indicada. Devuelve únicamente el resultado final como un número entero, sin unidades, explicación ni formato Markdown.\n\nProblema: En un evento hay 14 grupos de 23 personas. Faltan 57 personas y después llegan 4 grupos adicionales de 18 personas. ¿Cuántas personas asisten?\n\nRespuesta:",
+          "prompt_sha256": "2ec5b0277eb3a45d183dde78afe8bf06abc2457db5bd02cd01ab0d9b77951e8a",
+          "expected_answer_for_scoring_only": 337,
+          "verification": "14 × 23 − 57 + 4 × 18 = 337",
+          "candidates": [
+            {
+              "sample_index": 1,
+              "status": "ok",
+              "model": "gpt-6-luna",
+              "response": "337",
+              "wall_seconds": 3.564908,
+              "input_tokens_turn_total": 13051,
+              "cached_input_tokens": 9472,
+              "output_tokens": 5,
+              "reasoning_output_tokens": 0,
+              "parsed_answer": 337,
+              "matches_expected": true
+            },
+            {
+              "sample_index": 2,
+              "status": "ok",
+              "model": "gpt-6-luna",
+              "response": "337",
+              "wall_seconds": 5.162033,
+              "input_tokens_turn_total": 13055,
+              "cached_input_tokens": 9472,
+              "output_tokens": 5,
+              "reasoning_output_tokens": 0,
+              "parsed_answer": 337,
+              "matches_expected": true
+            },
+            {
+              "sample_index": 3,
+              "status": "ok",
+              "model": "gpt-6-luna",
+              "response": "337",
+              "wall_seconds": 4.3311,
+              "input_tokens_turn_total": 13057,
+              "cached_input_tokens": 9472,
+              "output_tokens": 5,
+              "reasoning_output_tokens": 0,
+              "parsed_answer": 337,
+              "matches_expected": true
+            }
+          ],
+          "single_generation": {
+            "candidate_index": 1,
+            "answer": 337,
+            "correct": true,
+            "wall_seconds": 3.564908
+          },
+          "majority_vote": {
+            "answer": 337,
+            "correct": true,
+            "vote_counts": {
+              "337": 3
+            },
+            "wall_seconds": 13.058041,
+            "selection_status": "strict_majority"
+          }
+        }
+      ],
+      "summary": {
+        "task_count": 8,
+        "single_generation": {
+          "correct": 8,
+          "accuracy": 1.0,
+          "calls": 8,
+          "sum_wall_seconds": 32.72552,
+          "median_wall_seconds_per_task": 3.983621,
+          "metrics": {
+            "successful_calls": 8,
+            "wall_seconds": 32.72552,
+            "prompt_tokens": 0,
+            "prompt_cached_tokens": 0,
+            "generated_tokens": 0,
+            "codex_input_tokens": 104441,
+            "codex_cached_input_tokens": 56832,
+            "codex_output_tokens": 41
+          }
+        },
+        "three_samples_majority": {
+          "correct": 7,
+          "accuracy": 0.875,
+          "no_majority": 0,
+          "calls": 24,
+          "sum_wall_seconds_sequential": 100.872021,
+          "median_wall_seconds_per_task_sequential": 13.004957,
+          "metrics": {
+            "successful_calls": 24,
+            "wall_seconds": 100.872021,
+            "prompt_tokens": 0,
+            "prompt_cached_tokens": 0,
+            "generated_tokens": 0,
+            "codex_input_tokens": 313327,
+            "codex_cached_input_tokens": 211712,
+            "codex_output_tokens": 123
+          }
+        },
+        "candidate_accuracy": {
+          "correct": 22,
+          "total_successful_candidates": 24
+        },
+        "pass_at_three_diagnostic": {
+          "tasks_with_at_least_one_correct_candidate": 8,
+          "rate": 1.0,
+          "note": "Diagnóstico con la clave después de generar; no selecciona la respuesta y no equivale a la exactitud de la mayoría."
+        }
+      }
+    }
+  },
+  "status": "complete",
+  "interpretation_limit": "Una pasada sobre ocho problemas sintéticos; ilustra el compromiso entre exactitud, llamadas, tokens y latencia, no mide capacidad general ni garantiza que más muestras ayuden."
+}

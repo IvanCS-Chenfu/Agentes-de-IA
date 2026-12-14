@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="650" viewBox="0 0 1200 650" role="img" aria-labelledby="title desc">
+  <title id="title">Comparación de una muestra frente a tres muestras con votación</title>
+  <desc id="desc">La misma pregunta genera tres respuestas candidatas. La primera sirve como condición de una sola generación; las tres se combinan con una mayoría estricta. Después, una clave independiente puntúa ambas respuestas. Se registran exactitud, llamadas, tokens y tiempo.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#526579"/></marker>
+    <style>
+      text{font-family:Inter,Segoe UI,Arial,sans-serif;fill:#182b3a}.title{font-size:27px;font-weight:700}.head{font-size:20px;font-weight:700}.body{font-size:16px}.small{font-size:14px;fill:#43586b}.box{stroke-width:2;rx:15}.arrow{stroke:#526579;stroke-width:2.5;fill:none;marker-end:url(#arrow)}
+    </style>
+  </defs>
+  <rect width="1200" height="650" fill="#f5f8fb"/>
+  <text x="600" y="46" text-anchor="middle" class="title">Más muestras: ¿mejor respuesta a qué coste?</text>
+
+  <rect x="35" y="241" width="220" height="122" class="box" fill="#fff4d6" stroke="#d5a62e"/>
+  <text x="145" y="282" text-anchor="middle" class="head">Problema fijo</text>
+  <text x="145" y="317" text-anchor="middle" class="body">mismo prompt</text>
+  <text x="145" y="342" text-anchor="middle" class="small">clave oculta al modelo</text>
+
+  <rect x="332" y="80" width="240" height="115" class="box" fill="#eaf5ff" stroke="#4582b4"/>
+  <text x="452" y="121" text-anchor="middle" class="head">Candidata 1</text>
+  <text x="452" y="154" text-anchor="middle" class="small">Qwen: semilla 42 · Codex: llamada 1</text>
+
+  <rect x="332" y="246" width="240" height="115" class="box" fill="#eaf5ff" stroke="#4582b4"/>
+  <text x="452" y="287" text-anchor="middle" class="head">Candidata 2</text>
+  <text x="452" y="320" text-anchor="middle" class="small">Qwen: semilla 43 · Codex: llamada 2</text>
+
+  <rect x="332" y="412" width="240" height="115" class="box" fill="#eaf5ff" stroke="#4582b4"/>
+  <text x="452" y="453" text-anchor="middle" class="head">Candidata 3</text>
+  <text x="452" y="486" text-anchor="middle" class="small">Qwen: semilla 44 · Codex: llamada 3</text>
+
+  <rect x="660" y="75" width="220" height="130" class="box" fill="#e8f6ec" stroke="#48975c"/>
+  <text x="770" y="117" text-anchor="middle" class="head">Condición N=1</text>
+  <text x="770" y="151" text-anchor="middle" class="body">usa la candidata 1</text>
+  <text x="770" y="180" text-anchor="middle" class="small">una llamada medida</text>
+
+  <rect x="660" y="256" width="220" height="130" class="box" fill="#f1eaff" stroke="#8061aa"/>
+  <text x="770" y="298" text-anchor="middle" class="head">Condición N=3</text>
+  <text x="770" y="332" text-anchor="middle" class="body">mayoría estricta</text>
+  <text x="770" y="361" text-anchor="middle" class="small">al menos 2 votos iguales</text>
+
+  <rect x="960" y="176" width="210" height="184" class="box" fill="#fff0e8" stroke="#c9794b"/>
+  <text x="1065" y="218" text-anchor="middle" class="head">Evaluación</text>
+  <text x="1065" y="253" text-anchor="middle" class="body">clave independiente</text>
+  <text x="1065" y="286" text-anchor="middle" class="small">exactitud de N=1 y N=3</text>
+  <text x="1065" y="319" text-anchor="middle" class="small">sin elegir por la clave</text>
+
+  <path d="M255 276 C286 276 298 136 327 136" class="arrow"/>
+  <path d="M255 302 C286 302 298 302 327 302" class="arrow"/>
+  <path d="M255 328 C286 328 298 469 327 469" class="arrow"/>
+  <path d="M572 130 C610 130 620 130 655 130" class="arrow"/>
+  <path d="M572 143 C615 143 614 280 655 292" class="arrow"/>
+  <path d="M572 302 L655 321" class="arrow"/>
+  <path d="M572 460 C615 460 614 366 655 356" class="arrow"/>
+  <path d="M880 141 C918 141 918 227 955 237" class="arrow"/>
+  <path d="M880 321 L955 300" class="arrow"/>
+
+  <rect x="90" y="557" width="1020" height="60" rx="13" fill="#e7edf2" stroke="#aebdca" stroke-width="1.5"/>
+  <text x="600" y="583" text-anchor="middle" class="body">Medir en cada sistema: aciertos · llamadas · tokens · latencia · caché de entrada</text>
+  <text x="600" y="605" text-anchor="middle" class="small">Una votación puede no alcanzar mayoría; más muestras aumentan el coste y no garantizan acertar.</text>
+</svg>

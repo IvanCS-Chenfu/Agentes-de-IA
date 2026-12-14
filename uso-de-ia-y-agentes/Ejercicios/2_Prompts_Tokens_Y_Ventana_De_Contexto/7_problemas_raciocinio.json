@@ -1,0 +1,56 @@
+{
+  "title": "Problemas aritméticos sintéticos para comparar una muestra y votación por mayoría",
+  "prompt_template": "Resuelve el siguiente problema usando solo la información indicada. Devuelve únicamente el resultado final como un número entero, sin unidades, explicación ni formato Markdown.\n\nProblema: {question}\n\nRespuesta:",
+  "selection_rule": "La respuesta N=1 es la del primer candidato. Para N=3 se selecciona un resultado solo si el mismo entero aparece al menos dos veces; si no hay mayoría estricta, la condición queda sin respuesta seleccionada. La clave correcta se usa únicamente después, para puntuar, y nunca para elegir candidatos.",
+  "tasks": [
+    {
+      "id": "P01",
+      "question": "Una imprenta envía 37 cajas con 24 folletos cada una y recibe una devolución de 18 cajas con 13 folletos cada una. ¿Cuántos folletos conserva tras la devolución?",
+      "expected_answer": 654,
+      "verification": "37 × 24 − 18 × 13 = 654"
+    },
+    {
+      "id": "P02",
+      "question": "Se preparan 5 lotes. Cada lote contiene la cantidad que resulta de repartir 864 piezas por igual entre 12 grupos y añadir 37 piezas. ¿Cuántas piezas se preparan en total?",
+      "expected_answer": 545,
+      "verification": "(864 ÷ 12 + 37) × 5 = 545"
+    },
+    {
+      "id": "P03",
+      "question": "Una cuenta empieza con 148 créditos. Se añaden 6 premios de 27 créditos y después se gastan 95 créditos. ¿Cuál es el saldo final?",
+      "expected_answer": 215,
+      "verification": "148 + 6 × 27 − 95 = 215"
+    },
+    {
+      "id": "P04",
+      "question": "Un almacén tiene 950 unidades. Retira 8 cajas con 37 unidades cada una y 19 unidades adicionales en cada caja. ¿Cuántas unidades quedan?",
+      "expected_answer": 502,
+      "verification": "950 − 8 × (37 + 19) = 502"
+    },
+    {
+      "id": "P05",
+      "question": "Se reciben 5 cajas con 24 piezas cada una y 3 cajas con 17 piezas cada una. Luego se donan 41 piezas. ¿Cuántas quedan?",
+      "expected_answer": 130,
+      "verification": "5 × 24 + 3 × 17 − 41 = 130"
+    },
+    {
+      "id": "P06",
+      "question": "Cada entrada cuesta 48 euros y tiene un descuento de 7 euros. Se compran 6 entradas y se añade una tarifa única de 19 euros. ¿Cuál es el total pagado?",
+      "expected_answer": 265,
+      "verification": "6 × (48 − 7) + 19 = 265"
+    },
+    {
+      "id": "P07",
+      "question": "Un depósito contiene 1200 litros. Se extraen 4 veces 85 litros y luego se añaden 3 veces 62 litros. ¿Cuántos litros contiene al final?",
+      "expected_answer": 1046,
+      "verification": "1200 − 4 × 85 + 3 × 62 = 1046"
+    },
+    {
+      "id": "P08",
+      "question": "En un evento hay 14 grupos de 23 personas. Faltan 57 personas y después llegan 4 grupos adicionales de 18 personas. ¿Cuántas personas asisten?",
+      "expected_answer": 337,
+      "verification": "14 × 23 − 57 + 4 × 18 = 337"
+    }
+  ],
+  "note": "Conjunto pequeño y didáctico; sus resultados no constituyen una evaluación general de razonamiento. Las respuestas esperadas sirven solo para puntuar las condiciones ya seleccionadas."
+}

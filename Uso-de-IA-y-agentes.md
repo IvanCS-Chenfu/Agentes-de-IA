@@ -1655,9 +1655,66 @@ Algunos modelos y servicios ofrecen un control de **esfuerzo de razonamiento** o
 
 Estas estrategias se comparan con una tarea cuya respuesta pueda comprobarse, manteniendo el presupuesto de tiempo y llamadas. Evaluar solo una respuesta que “parece razonada” no permite saber si los pasos son correctos. En Codex se observarán los controles y resultados visibles; no se afirmará qué proceso interno utilizó.
 
-> TODO — Código principal: crear una prueba pequeña de una generación frente a varias candidatas con selector determinista o verificador de respuestas; registrar calidad, llamadas, tokens disponibles y latencia para distintos presupuestos.
->
-> TODO — Recurso visual principal: comparar el costo de una generación simple, varias candidatas y una búsqueda con verificador; indicar dónde se mide resultado y dónde solo se asigna presupuesto.
+#### 🧪 Prueba práctica: una respuesta frente a tres muestras
+
+La prueba usa ocho problemas aritméticos sintéticos con respuestas exactas. Para cada problema se envía el mismo prompt de usuario a Qwen3.5 9B mediante Ollama y a GPT-6 Luna mediante Codex CLI. Ese prompt contiene la pregunta y la instrucción de devolver un entero; la clave se conserva aparte y solo se consulta después, al puntuar. Codex añade su propio arnés e instrucciones, que quedan como parte de su sistema.
+
+Ejemplo de prompt y problema:
+
+```text
+Resuelve el siguiente problema usando solo la información indicada. Devuelve únicamente el resultado final como un número entero, sin unidades, explicación ni formato Markdown.
+
+Problema: Una imprenta envía 37 cajas con 24 folletos cada una y recibe una devolución de 18 cajas con 13 folletos cada una. ¿Cuántos folletos conserva tras la devolución?
+
+Respuesta:
+```
+
+El mismo candidato inicial sirve para las dos condiciones. **N=1** puntúa la primera salida. **N=3** genera otras dos salidas y selecciona un entero solo si al menos dos de las tres coinciden; si no hay mayoría estricta, no selecciona respuesta. La clave correcta no participa en la votación.
+
+![Diagrama del experimento: mismo problema, tres muestras, la primera como condición N=1 y las tres como votación de N=3; ambas se puntúan después con una clave independiente](figuras/uso-de-ia-y-agentes/2_Prompts_Tokens_Y_Ventana_De_Contexto/7_Escalado_Compute_Inferencia.svg)
+
+La regla de mayoría está implementada de forma determinista:
+
+```python
+from collections import Counter
+
+votes = [item["parsed_answer"] for item in candidates if item.get("parsed_answer") is not None]
+counts = Counter(votes)
+if not counts:
+    return None
+answer, count = counts.most_common(1)[0]
+if count <= len(candidates) / 2:
+    return None  # no hubo mayoría estricta
+return answer
+```
+
+#### Configuración y recursos
+
+| Sistema | Configuración de las muestras | Límite de comparación |
+|---|---|---|
+| Qwen3.5 9B con Ollama | Temperatura 0,7; `top_p=0.9`; `top_k=40`; contexto 4096; máximo 24 tokens; semillas 42, 43 y 44 por problema. La respuesta con semilla 42 es N=1 y también forma parte de N=3. | Se registran duración de carga, prefill, generación, tokens y tokens de prompt leídos de caché. El modelo se calienta antes y esa petición se excluye. |
+| GPT-6 Luna mediante Codex CLI | Tres ejecuciones independientes con el mismo prompt, modelo fijado y esfuerzo visible `none`; sandbox de solo lectura y sesión efímera. | En este flujo no se fijan temperatura ni semilla equivalentes a Ollama. Las tres llamadas sirven para comparar N=1 y N=3 dentro de Codex, no para igualar el muestreo entre modelos. |
+
+El script [7_comparar_compute.py](https://github.com/IvanCS-Chenfu/Agentes-de-IA/blob/main/uso-de-ia-y-agentes/Ejercicios/2_Prompts_Tokens_Y_Ventana_De_Contexto/7_comparar_compute.py) guarda cada salida literal, su entero parseado, las tres candidatas, el voto, aciertos, llamadas, tokens y tiempos. El conjunto [7_problemas_raciocinio.json](https://github.com/IvanCS-Chenfu/Agentes-de-IA/blob/main/uso-de-ia-y-agentes/Ejercicios/2_Prompts_Tokens_Y_Ventana_De_Contexto/7_problemas_raciocinio.json) conserva las ocho preguntas y la clave usada solo para puntuar. Los resultados completos están en [7_resultados_compute.json](https://github.com/IvanCS-Chenfu/Agentes-de-IA/blob/main/uso-de-ia-y-agentes/Ejercicios/2_Prompts_Tokens_Y_Ventana_De_Contexto/7_resultados_compute.json), y la guía de ejecución está en el [README de los ejercicios](https://github.com/IvanCS-Chenfu/Agentes-de-IA/blob/main/uso-de-ia-y-agentes/Ejercicios/2_Prompts_Tokens_Y_Ventana_De_Contexto/README.md).
+
+> [!NOTE]
+> Las llamadas repetidas a Ollama pueden reutilizar un prefijo de prompt; por eso el JSON registra `prompt_eval_cached_count`. La caché permanece activa y forma parte del comportamiento observado. Codex puede informar tokens de entrada en caché, pero su uso corresponde al turno completo e incluye el arnés; no se equipara con el conteo de Ollama.
+
+#### Resultados de esta ejecución
+
+| Sistema | Exactitud N=1 → N=3 | Candidatas correctas en N=3 | Tareas con mayoría N=3 |
+|---|---:|---:|---:|
+| Qwen3.5 9B con Ollama | 0/8 → 0/8 | 0/24 | 0/8 |
+| GPT-6 Luna mediante Codex CLI | 8/8 → 7/8 | 22/24 | 8/8 |
+
+| Sistema | Llamadas N=1 → N=3 | Tiempo total N=1 → N=3 (s) | Tokens de entrada N=1 → N=3 | Tokens de salida N=1 → N=3 |
+|---|---:|---:|---:|---:|
+| Qwen3.5 9B con Ollama | 8 → 24 | 38,03 → 54,85 | 756 → 2268 (1448 en caché en N=3) | 34 → 98 |
+| GPT-6 Luna mediante Codex CLI | 8 → 24 | 32,73 → 100,87 | 104 441 → 313 327 (56 832/211 712 en caché) | 41 → 123 |
+
+En esta ejecución Qwen no acertó ninguno de los ocho problemas y sus tres respuestas nunca coincidieron por mayoría; el muestreo adicional aumentó llamadas, tokens y tiempo sin encontrar una candidata correcta. Codex acertó los ocho con la primera salida. Con tres, 22 de 24 candidatas fueron correctas, pero en P01 dos respuestas erróneas (657) vencieron por mayoría a la primera respuesta correcta (654), y la exactitud seleccionada bajó a 7/8. El caso muestra por qué más muestras pueden aumentar la probabilidad de contener una respuesta correcta sin garantizar que el selector la elija.
+
+El tiempo agregado creció dentro de ambos sistemas al pasar de ocho a 24 llamadas. No se comparan las cifras absolutas de Qwen y Codex: son entornos, arneses y métricas distintos, y los tokens de Codex incluyen el turno completo. Qwen se ejecutó localmente en CPU (AMD Ryzen 7 5700U); Codex se ejecutó mediante su servicio y arnés. En Ollama, 1448 tokens de prompt se informaron como cacheados en N=3. Esta es una ejecución de ocho problemas sintéticos, no un benchmark ni una conclusión general sobre esos modelos.
 
 #### ⚠️ Errores frecuentes
 
@@ -1686,8 +1743,10 @@ Un sistema puede invertir más recursos en inferencia mediante generación, bús
 | Fuente | Concepto respaldado |
 |---|---|
 | [OpenAI: modelos de razonamiento](https://developers.openai.com/api/docs/guides/reasoning) | Controles y límites de los modelos de razonamiento de la API; las opciones dependen del modelo. |
+| [Wang et al., Self-Consistency Improves Chain of Thought Reasoning (2022)](https://arxiv.org/abs/2203.11171) | Propone muestrear rutas de razonamiento y seleccionar la respuesta final más consistente; las mejoras dependen de la tarea y del método. |
 | [Snell et al., Scaling LLM Test-Time Compute (2024)](https://arxiv.org/abs/2408.03314) | Estudia presupuestos de inferencia y búsqueda/verificación en problemas con respuestas evaluables. |
 | [Yao et al., Tree of Thoughts (2023)](https://arxiv.org/abs/2305.10601) | Presenta búsqueda sobre estados intermedios como patrón de resolución, con evaluador y exploración. |
+| [Ollama: API de chat](https://docs.ollama.com/api/chat) | Formato de petición, opciones de generación y métricas de prompt, caché y salida recogidas en la ejecución local. |
 
 ### 💡 Ideas clave del apartado
 

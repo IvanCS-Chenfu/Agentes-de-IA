@@ -1,6 +1,6 @@
 # Apartado 2 — Prompts, tokens y ventana de contexto
 
-Recursos prácticos de los subapartados 2.1–2.5. El ejercicio de **2.1** compara dos formulaciones de una misma tarea ficticia en dos entornos: Qwen3.5 9B mediante la API local de Ollama y GPT-6 Luna mediante Codex CLI. Cada texto de prompt se reutiliza literalmente en ambos.
+Recursos prácticos de los subapartados 2.1–2.7. El ejercicio de **2.1** compara dos formulaciones de una misma tarea ficticia en dos entornos: Qwen3.5 9B mediante la API local de Ollama y GPT-6 Luna mediante Codex CLI. Cada texto de prompt se reutiliza literalmente en ambos.
 
 ## 2.1 — Comparación de prompts
 
@@ -216,3 +216,29 @@ Para cambiar el contexto de Qwen, el límite de salida o el destino del JSON:
 ```bash
 python3 uso-de-ia-y-agentes/Ejercicios/2_Prompts_Tokens_Y_Ventana_De_Contexto/6_comparar_vision.py --context 8192 --max-tokens 160 --output /tmp/vision.json
 ```
+
+## 2.7 — Una generación frente a tres muestras
+
+### Requisitos y ejecución
+
+- Python 3.10 o posterior (solo biblioteca estándar).
+- Ollama activo y `qwen3.5:9b` disponible.
+- Para la comparación con Codex: Codex CLI instalado, autenticado y con acceso a `gpt-6-luna`. Las llamadas consumen la cuota o facturación aplicable.
+
+Desde la raíz de `repo/`, ejecuta:
+
+```bash
+python3 uso-de-ia-y-agentes/Ejercicios/2_Prompts_Tokens_Y_Ventana_De_Contexto/7_comparar_compute.py
+```
+
+El script calienta Qwen y excluye esa llamada. Para ejecutar solo Ollama, añade `--without-codex`. El resultado queda en `7_resultados_compute.json`; se puede cambiar su ruta con `--output`. `--resume` permite completar el sistema que falta en un JSON donde el otro ya tiene sus ocho tareas y tres candidatas por tarea.
+
+### Qué compara
+
+El conjunto fijo tiene ocho problemas numéricos con respuesta exacta. Para cada problema se generan tres respuestas. La **condición N=1** usa la primera; la **condición N=3** selecciona un entero solo si al menos dos de las tres respuestas coinciden. Si no hay mayoría estricta, se registra que no hubo respuesta seleccionada. La respuesta esperada puntúa las condiciones después de la selección; no se envía al modelo ni se usa para escoger la mayoría.
+
+Qwen usa temperatura 0,7, top-p 0,9, top-k 40 y semillas 42, 43 y 44; N=1 reutiliza el primer candidato de N=3 para emparejar la comparación. Codex recibe tres llamadas independientes con el mismo prompt y esfuerzo `none`, pero esta ruta CLI no expone semilla ni temperatura equivalentes. Por eso las condiciones se comparan dentro de cada sistema; las métricas y latencias de Ollama y Codex se presentan por separado.
+
+El JSON conserva las tres salidas literales por problema, el número que pudo parsearse, el resultado seleccionado, el acierto, las llamadas, tokens y tiempos. También registra los tokens de prompt que Ollama informa como leídos de caché: las llamadas repetidas pueden reutilizar prefijos, y esa caché no se desactiva en esta medición.
+
+La tarea es una demostración pequeña, no un benchmark. Más muestras elevan el número de llamadas y el coste; la votación puede no alcanzar mayoría o puede elegir una respuesta equivocada. Los tokens de Codex incluyen el turno completo y su arnés, así que no equivalen a los conteos de Ollama ni permiten comparar costes o velocidades entre sistemas.
