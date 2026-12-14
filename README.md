@@ -38,3 +38,5 @@ El apartado 2.5 incluye `5_comparar_generacion_json.py`: contrasta JSON pedido e
 El apartado 2.6 incluye `6_comparar_vision.py`: envía la misma imagen sintética y pregunta a Qwen mediante la API de Ollama y a GPT-6 Luna mediante Codex CLI. Conserva respuestas, hashes, tiempos y evaluación manual en JSON; la guía explica la ruta de entrada de cada cliente y los límites de comparación.
 
 El apartado 2.7 incluye `7_comparar_compute.py`, un conjunto fijo de ocho problemas y sus resultados. Compara una respuesta con la mayoría estricta de tres candidatas, por separado en Ollama y Codex CLI; registra aciertos, llamadas, tokens y latencia sin usar la clave para seleccionar respuestas.
+
+El subapartado 3.2 añade `2_agente_qwen.py`: un bucle Qwen/Ollama que valida tool calls y pide aprobación antes de leer archivos confinados a su carpeta. La guía y `2_resultados_agente_qwen.json` documentan el self-check simulado y una ejecución real autorizada.

@@ -1,0 +1,39 @@
+{
+  "tipo": "ejecucion_ilustrativa_agente_local",
+  "modelo": "qwen3.5:9b",
+  "cuantizacion": "Q4_K_M",
+  "runtime": "Ollama 0.40.21",
+  "hardware": "CPU",
+  "num_ctx": 4096,
+  "temperature": 0,
+  "think": false,
+  "num_predict": 256,
+  "prompt": "Lee dato_sintetico.txt y dime el código de referencia.",
+  "tool": "leer_archivo",
+  "ruta": "dato_sintetico.txt",
+  "permiso": "aprobado por el usuario para esta lectura de prueba",
+  "bytes_leidos": 199,
+  "respuesta_final": "El código de referencia es LIMA-482.",
+  "turnos": [
+    {
+      "turno": 1,
+      "wall_seconds": 45.812,
+      "ollama_total_duration_seconds": 45.703,
+      "resultado": "solicita leer_archivo(dato_sintetico.txt)"
+    },
+    {
+      "turno": 2,
+      "wall_seconds": 8.862,
+      "ollama_total_duration_seconds": 8.846,
+      "resultado": "responde LIMA-482"
+    }
+  ],
+  "herramienta_total_seconds": 58.246,
+  "herramienta_tiempo_incluye": "espera de aprobacion del usuario y ejecucion de lectura; no mide solo acceso a disco",
+  "limitaciones": [
+    "Una ejecucion; no es benchmark.",
+    "La primera inferencia puede incluir carga/calentamiento; la segunda reutiliza el modelo cargado y parte del contexto.",
+    "La respuesta no registra por separado load_duration, prompt_eval_duration y eval_duration.",
+    "Los casos de --self-check son simulados; no son generaciones reales adicionales."
+  ]
+}

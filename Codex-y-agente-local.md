@@ -188,9 +188,31 @@ Ollama documenta una API de chat que puede recibir definiciones de herramientas 
 
 En Codex se observará la secuencia disponible en el IDE: contexto incorporado, petición, actividad que muestra el producto y resultado revisable. No necesitamos suponer sus detalles internos para comparar la interfaz observable con el arnés que construiremos.
 
-> TODO — Código principal: crear un bucle local que registre cada petición, llamada, validación, permiso, ejecución y respuesta, inicialmente con una herramienta de lectura dentro de `3_2_Arnés/` y un tope de pasos. **También esta lectura pedirá permiso antes de ejecutarse.** Más adelante se añadirán escritura, terminal y búsqueda web, siempre con confirmación por operación.
->
-> TODO — Recurso visual principal: representar las etapas del bucle e indicar qué componente produce la solicitud y cuál realiza la operación.
+#### Implementación y recorrido observado
+
+El programa [`2_agente_qwen.py`](https://github.com/IvanCS-Chenfu/Agentes-de-IA/blob/main/uso-de-ia-y-agentes/Ejercicios/3_Del_Modelo_Al_Agente_Arnes_Herramientas_Y_Cambios/3_2_Arnés/2_agente_qwen.py) usa `POST /api/chat` de Ollama. Envía el historial y un esquema para `leer_archivo`; el modelo puede responder con texto o con una llamada estructurada. Ollama devuelve esa llamada en `message.tool_calls`; el arnés valida nombre y argumentos, presenta la ruta y solicita permiso. Solo tras recibir la aprobación abre el archivo y añade el resultado como mensaje `tool` antes de pedir la respuesta final. Este flujo coincide con el patrón que documenta [Ollama: tool calling](https://docs.ollama.com/capabilities/tool-calling) y con el formato de la [API de chat](https://docs.ollama.com/api/chat).
+
+El workspace se fija al directorio del programa: `3_2_Arnés/`. La herramienta rechaza rutas absolutas y `..`, resuelve el destino después de pedir permiso, comprueba que siga dentro de la raíz y admite solo archivos de texto de hasta 16 000 bytes. Cada llamada requiere aprobación nueva. El programa no expone escritura, terminal ni web; esas capacidades se incorporarán en sus subapartados.
+
+La guía [`README.md`](https://github.com/IvanCS-Chenfu/Agentes-de-IA/blob/main/uso-de-ia-y-agentes/Ejercicios/3_Del_Modelo_Al_Agente_Arnes_Herramientas_Y_Cambios/3_2_Arnés/README.md) explica cómo iniciar las comprobaciones simuladas y ejecutar la prueba real. [`dato_sintetico.txt`](https://github.com/IvanCS-Chenfu/Agentes-de-IA/blob/main/uso-de-ia-y-agentes/Ejercicios/3_Del_Modelo_Al_Agente_Arnes_Herramientas_Y_Cambios/3_2_Arnés/dato_sintetico.txt) contiene el dato inventado. [`2_resultados_agente_qwen.json`](https://github.com/IvanCS-Chenfu/Agentes-de-IA/blob/main/uso-de-ia-y-agentes/Ejercicios/3_Del_Modelo_Al_Agente_Arnes_Herramientas_Y_Cambios/3_2_Arnés/2_resultados_agente_qwen.json) conserva la configuración y las observaciones.
+
+**Ejecución real:** Qwen3.5 9B `Q4_K_M`, Ollama 0.40.21 en CPU, contexto 4096, temperatura 0 y `think=false`. Ante «Lee `dato_sintetico.txt` y dime el código de referencia», la primera respuesta tardó 45,812 s de pared (`total_duration` de Ollama: 45,703 s) y pidió la herramienta para `dato_sintetico.txt`. El programa esperó aprobación; tras autorizarla, leyó 199 bytes. La siguiente respuesta tardó 8,862 s (`total_duration`: 8,846 s) y devolvió **LIMA-482**.
+
+El programa registró 58,246 s para la operación completa de herramienta, pero ese total **incluye la espera de aprobación** y no mide el acceso al disco por separado. La primera llamada fue la primera inferencia después de iniciar Ollama y puede incluir carga/calentamiento; la respuesta final reutilizó el modelo cargado y parte del contexto. Una ejecución ilustrativa no permite comparar rendimiento general.
+
+| Comprobación | Resultado |
+|---|---|
+| Ciclo real: llamada, permiso, lectura y respuesta | Qwen propuso `leer_archivo`; no hubo acceso hasta que se autorizó; respondió correctamente `LIMA-482`. |
+| Aprobación previa en el ciclo simulado | El lector falso se invocó después de la función de permiso. |
+| Denegación simulada | La operación terminó denegada y el lector falso no se llamó. |
+| Ruta `../fuera.txt` | Rechazada antes del permiso y sin lector. |
+| Argumentos extra (`path` más otro campo) | Rechazados por el esquema antes de pedir permiso. |
+| Respuesta mal formada | El bucle se detuvo sin ejecutar ninguna herramienta. |
+| Límite de pasos | La llamada pendiente del último turno no se ejecutó. |
+
+Las últimas seis comprobaciones usan un cliente y lector falsos mediante `--self-check`; prueban las barreras del programa, no la conducta de Qwen. El ciclo real sí se ejecutó una vez con el modelo instalado.
+
+El [diagrama de ciclo y permisos del 3.1](#31-agentes-y-arneses-conceptos-capas-y-ejemplos) muestra el recorrido general; esta implementación aporta las llamadas, la aprobación y la respuesta que se observaron en una ejecución local.
 
 #### ⚠️ Errores frecuentes
 

@@ -1,0 +1,6 @@
+Ficha de práctica (datos inventados)
+
+Código de referencia: LIMA-482
+Dato adicional: el objeto se llama "brújula azul".
+
+Este archivo no contiene datos personales ni instrucciones para el agente.
