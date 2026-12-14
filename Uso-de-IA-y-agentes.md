@@ -1606,8 +1606,6 @@ Los conteos tampoco son equivalentes. Ollama informa `prompt_eval_count` para la
 
 Esta prueba cubre visión con una imagen fija. **No se ha medido entrada/salida de audio ni comprensión de vídeo**: no se deben inferir esas capacidades a partir de este resultado. Para estudiar vídeo se necesitaría fijar y documentar cómo se extraen fotogramas y marcas temporales; para audio, el formato, la duración y si se procesa directamente o mediante transcripción.
 
-> **Vídeo demostrativo pendiente:** falta una grabación breve del usuario que muestre cómo ejecutar el ejemplo y leer sus resultados, aclarando que esta prueba cubre imagen fija y no audio/vídeo. El vídeo no se considera realizado ni necesario para interpretar las métricas publicadas.
-
 #### ⚠️ Errores frecuentes
 
 | Error frecuente | Cómo corregirlo |
