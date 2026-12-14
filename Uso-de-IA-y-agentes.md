@@ -1542,27 +1542,67 @@ La imagen siguiente es un bodegón sintético creado para esta prueba. Su conten
 
 **Pregunta enviada literalmente a ambos sistemas:** «Observa la imagen adjunta. Enumera los tres objetos de izquierda a derecha e indica el color principal de cada uno. Indica también cuál aparece en el centro. Limítate a lo que se ve en la imagen y responde en una frase concisa.»
 
-La comparación práctica tiene dos ramas. **Ollama/Qwen** recibe un `POST /api/chat`; el cliente pone el texto en `messages[0].content` y los bytes de la imagen codificados en Base64 en `messages[0].images[0]`. **Codex CLI** recibe el mismo texto por la entrada estándar como prompt inicial y adjunta la imagen con `codex exec --image <ruta>`. Codex corre con directorio temporal, sesión efímera y sandbox de solo lectura; sigue siendo un sistema con su propio arnés e instrucciones.
+#### Cómo se enviaron la imagen y la pregunta
+
+En ambos casos se envió el mismo prompt mostrado arriba y el mismo archivo PNG. El programa guarda los hashes SHA-256: `1df02aaf146bd36a960fb07fa7e1a7e9839f2a45b22686bb414e15b998dcffa3` para el texto y `3242c3213fa7c8c5bf652c17541e465a08968084b7c1ab766638755a95598167` para la imagen. También comprobó que la copia temporal adjunta a Codex tenía el hash de la imagen original.
+
+**Qwen3.5 9B con Ollama:** el cliente codifica el archivo en Base64 y lo incluye junto al texto en el mensaje `user` de `POST /api/chat`. La REST API de Ollama espera la imagen codificada en Base64 en `images` ([documentación de visión](https://docs.ollama.com/capabilities/vision)). El fragmento esencial usado por el programa es:
+
+```python
+image_b64 = base64.b64encode(image_bytes).decode("ascii")
+payload = {
+    "model": model,
+    "messages": [{
+        "role": "user",
+        "content": prompt,
+        "images": [image_b64],
+    }],
+    "stream": False,
+    "think": False,
+    "options": {
+        "temperature": 0,
+        "seed": 42,
+        "num_ctx": 4096,
+        "num_predict": 160,
+    },
+}
+response = post_json(f"{base_url.rstrip('/')}/api/chat", payload, timeout)
+```
+
+**GPT-6 Luna mediante Codex CLI:** el programa copia los mismos bytes a un directorio temporal y llama a `codex exec`. `--image` adjunta ese archivo al prompt inicial; el texto exacto del prompt se entrega por la entrada estándar (`stdin`, indicada con `-`). Codex CLI permite aportar contexto visual inicial con `--image` ([documentación de Codex CLI](https://developers.openai.com/codex/cli)). La invocación usada equivale a:
+
+```bash
+codex exec \
+  --image <imagen_temporal.png> \
+  --model gpt-6-luna \
+  --sandbox read-only \
+  --ephemeral \
+  --skip-git-repo-check \
+  --ignore-user-config \
+  -c model_reasoning_effort=none \
+  --json -
+```
+
+El programa ejecuta ese comando desde la carpeta temporal y pasa `input=prompt` a `subprocess.run`; por eso el prompt entra por `stdin`. La carpeta solo contiene la imagen, y la ejecución usa sandbox de solo lectura y sesión efímera. Los [fragmentos exactos del cliente Ollama](https://github.com/IvanCS-Chenfu/Agentes-de-IA/blob/main/uso-de-ia-y-agentes/Ejercicios/2_Prompts_Tokens_Y_Ventana_De_Contexto/6_comparar_vision.py#L96-L136) y de [la llamada a Codex](https://github.com/IvanCS-Chenfu/Agentes-de-IA/blob/main/uso-de-ia-y-agentes/Ejercicios/2_Prompts_Tokens_Y_Ventana_De_Contexto/6_comparar_vision.py#L165-L212) están en el repositorio.
 
 ![Diagrama: el mismo archivo de imagen y pregunta se envían a Ollama/Qwen mediante la API y a Codex CLI mediante --image; las respuestas se puntúan con la misma rúbrica](figuras/uso-de-ia-y-agentes/2_Prompts_Tokens_Y_Ventana_De_Contexto/6_Rutas_Entrada_Imagen.svg)
 
-El ejercicio en [el repositorio de recursos](https://github.com/IvanCS-Chenfu/Agentes-de-IA/tree/main/uso-de-ia-y-agentes/Ejercicios/2_Prompts_Tokens_Y_Ventana_De_Contexto) incluye el programa reproducible, la pregunta, una rúbrica manual y el resultado JSON. El programa comprueba las capacidades declaradas por Ollama, calienta Qwen antes de medir y guarda por separado su respuesta y la de Codex. También conserva hashes para comprobar que la pregunta y la imagen se mantuvieron iguales.
+El ejercicio en [el repositorio de recursos](https://github.com/IvanCS-Chenfu/Agentes-de-IA/tree/main/uso-de-ia-y-agentes/Ejercicios/2_Prompts_Tokens_Y_Ventana_De_Contexto) incluye el programa reproducible, la pregunta, una rúbrica manual y el [JSON con los resultados y metadatos completos](https://github.com/IvanCS-Chenfu/Agentes-de-IA/blob/main/uso-de-ia-y-agentes/Ejercicios/2_Prompts_Tokens_Y_Ventana_De_Contexto/6_resultados_vision.json). El programa comprueba las capacidades declaradas por Ollama, calienta Qwen antes de medir y guarda por separado su respuesta y la de Codex. También conserva hashes para comprobar que la pregunta y la imagen se mantuvieron iguales.
 
-La rúbrica concede un punto por cada criterio: orden espacial, asociación correcta de colores y objeto central. Al revisar las dos respuestas guardadas, ambas cumplen los tres criterios (3/3): cada una nombra los objetos de izquierda a derecha, acierta los colores y sitúa el cactus en el centro. La imagen muestra un libro —no permite afirmar que sea un cuaderno— y ambos sistemas lo identificaron como libro. La valoración aplica una clave explícita a las respuestas; no se usa un segundo modelo como juez. Una respuesta correcta en este ejemplo solo demuestra que el sistema respondió correctamente a esta imagen y pregunta; no mide una capacidad general de visión.
+La rúbrica concede un punto por cada criterio: orden espacial, asociación correcta de colores y objeto central. Se aplicó a las respuestas literales guardadas; no se usó un segundo modelo como juez. Ambas obtuvieron 3/3. La imagen muestra un libro —no permite afirmar que sea un cuaderno— y ambos sistemas lo llamaron libro. Una respuesta correcta aquí solo caracteriza esta imagen y pregunta; no mide una capacidad general de visión.
 
-| Sistema | Respuesta observada | Rúbrica | Tiempo reportado |
-|---|---|---:|---:|
-| Qwen3.5 9B con Ollama | Taza amarilla, cactus verde en maceta terracota y libro azul; sitúa el cactus en el centro. | 3/3 | 141,31 s de pared: 129,31 s de prefill/procesamiento de entrada y 11,42 s de generación, según Ollama. Carga del modelo informada: 0,15 s tras el calentamiento. |
-| GPT-6 Luna mediante Codex CLI | Taza amarilla, cactus verde y libro azul; sitúa el cactus en el centro. | 3/3 | 5,88 s de pared en esta llamada. |
+| Sistema | Respuesta literal | Puntuación | Medidas registradas en esta ejecución |
+|---|---|---:|---|
+| Qwen3.5 9B con Ollama | «De izquierda a derecha: taza amarilla, cactus verde en maceta terracota (centro), libro azul; el objeto central es el cactus.» | 3/3 | 141,306 s de pared; carga 0,150 s; prefill/procesamiento de entrada 129,313 s; generación 11,416 s; 1603 tokens de entrada y 34 generados, según Ollama. |
+| GPT-6 Luna mediante Codex CLI | «De izquierda a derecha: una taza amarilla, un cactus verde y un libro azul; en el centro aparece el cactus.» | 3/3 | 5,882 s de pared para el proceso `codex exec`; 14 927 tokens de entrada en el turno (9472 en caché), 29 de salida y 0 de razonamiento, según el evento de uso de Codex. |
 
-En esta ejecución Qwen trabajó en CPU; el registro de Ollama muestra que la codificación de la imagen se dividió en tres bloques y consumió la mayor parte del tiempo de entrada. Codex procesó la misma imagen con su ruta remota y su propio arnés. La cifra de Codex mide el turno completo del cliente, mientras que los campos de Ollama desglosan el procesamiento y la generación local. Por tanto, la diferencia observada explica esta ejecución concreta, pero no permite afirmar que un modelo sea más rápido en general.
+#### Cómo interpretar la diferencia de tiempo y tokens
 
-| Ruta | Cómo se incorpora la imagen | Qué representa el resultado |
-|---|---|---|
-| Qwen3.5 9B + Ollama | API local `/api/chat`, imagen como Base64 en `images` y texto en `content`. | Respuesta de Qwen servida localmente por Ollama, con duraciones y conteos informados por esa API. |
-| GPT-6 Luna + Codex CLI | `codex exec --image`, prompt inicial por `stdin`; ejecución efímera en un directorio temporal. | Respuesta del sistema Codex. Las métricas de uso abarcan el turno de Codex y su arnés. |
+**No hemos demostrado que Codex tarde menos por su arnés.** El arnés incluye instrucciones y preparación de la petición, es decir, trabajo adicional que puede aumentar el contexto y el tiempo. En este experimento, el tiempo de Codex tampoco está desglosado para separar el coste del arnés, la comunicación con el servicio, el preprocesamiento visual y la inferencia remota. No conocemos aquí el hardware ni la ruta interna del servicio remoto.
 
-Los tiempos no son un benchmark comparable: una ruta corre localmente y la otra usa un servicio remoto con un arnés distinto. Tampoco se pueden equiparar sus conteos de entrada. La comparación sirve para observar el proceso de adjuntar una imagen y revisar ambas respuestas frente a un criterio común, no para concluir que un modelo es universalmente mejor.
+Sí conocemos una diferencia grande del entorno: Qwen se ejecutó localmente en CPU. Ollama registró tres bloques de procesamiento visual y casi todo el tiempo medido de Qwen ocurrió antes de generar la respuesta (129,313 s frente a 11,416 s). Codex se ejecutó como cliente de un servicio remoto; su cronómetro abarca desde el inicio del proceso CLI hasta que este termina, y no separa las fases internas. Los 5,882 s observados no prueban una ventaja general de Codex ni identifican por sí solos su causa.
+
+Los conteos tampoco son equivalentes. Ollama informa `prompt_eval_count` para la petición que procesa ese runtime; Codex informa el uso del turno completo, incluido su arnés, instrucciones y tokens de entrada en caché. Por ello, 1603 y 14 927 no representan el mismo alcance. Del mismo modo, el cronómetro de pared de cada cliente envuelve etapas distintas. Para medir qué modelo es más rápido habría que controlar hardware, servicios, versiones, calentamiento, carga, preparación de imagen y límites de medición; esta prueba es didáctica y de una sola pasada, no un benchmark.
 
 Esta prueba cubre visión con una imagen fija. **No se ha medido entrada/salida de audio ni comprensión de vídeo**: no se deben inferir esas capacidades a partir de este resultado. Para estudiar vídeo se necesitaría fijar y documentar cómo se extraen fotogramas y marcas temporales; para audio, el formato, la duración y si se procesa directamente o mediante transcripción.
 
