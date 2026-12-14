@@ -123,5 +123,24 @@
     "respuesta_tras_denegacion": "Qwen afirmó que no hubo cambios y describió incorrectamente la guarda, diciendo que corrigió main__ por __name__.",
     "duracion_herramienta_seconds": 41.717,
     "resultado": "El arnés no escribió; el archivo se mantuvo intacto. Ejemplo real de detección y rechazo de un cambio colateral defectuoso. El archivo no se ejecutó."
+  },
+  "comprobacion_ayuda_ya_existente": {
+    "cliente": "arnés Python → Ollama 0.40.21 → Qwen3.5 9B Q4_K_M",
+    "prompt": "Añadir descripción general y textos help a los argumentos a y b, manteniendo el resto sin cambios.",
+    "turnos_modelo": [
+      {
+        "wall_seconds": 72.185,
+        "ollama_total_duration_seconds": 72.103,
+        "accion": "Qwen solicitó leer 3_suma.py"
+      },
+      {
+        "wall_seconds": 65.044,
+        "ollama_total_duration_seconds": 65.042,
+        "accion": "Qwen comprobó tras la lectura que la descripción general y los textos help ya existían; respondió sin proponer una herramienta de escritura"
+      }
+    ],
+    "duracion_herramienta_seconds": 87.212,
+    "permiso_lectura": "aprobado por el usuario",
+    "resultado": "No hubo diff ni escritura. La función solicitada ya estaba presente en el archivo."
   }
 }

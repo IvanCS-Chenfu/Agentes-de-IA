@@ -337,6 +337,7 @@ La petición se envió a Qwen3.5 9B `Q4_K_M` mediante Ollama 0.40.21 en CPU, con
 | Ruta `../fuera.py` | Rechazada en la comprobación simulada, antes de pedir permisos o escribir. |
 | Ciclo real completo posterior | En una segunda sesión, Qwen solicitó leer `3_suma.py` (87,141 s; Ollama 87,086 s), luego propuso el mismo contenido con `escribir_archivo` (117,494 s; 117,433 s). Tras otra lectura aprobada, el diff resultó idéntico: `unchanged=true`, `written=false`. Qwen recibió el resultado y respondió (46,789 s; 46,780 s). |
 | Esperas de autorización | Las dos operaciones de herramienta duraron 33,076 s y 29,150 s; incluyen la espera humana y no son tiempos de disco. |
+| Ayuda ya presente | Al pedir a Qwen que añadiera descripción y `help` a `argparse`, leyó el archivo con permiso y constató que ya existían; no propuso diff ni escribió. Respuestas: 72,185 s antes de la lectura y 65,044 s después; la herramienta de lectura duró 87,212 s, incluida la espera. |
 | Edición defectuosa denegada | En otra sesión, Qwen solicitó añadir anotaciones de tipo, pero el diff también cambiaba `if __name__ == "__main__":` por `if __name__ == "main__":`. La lectura y la revisión del diff se autorizaron; la escritura se denegó y el archivo quedó intacto. Tras la denegación, Qwen respondió incorrectamente que había corregido la guarda. |
 | Ciclo simulado | `--self-check` también recorre el ciclo completo con clientes y escritor falsos; es una simulación separada de la sesión real descrita arriba. |
 
