@@ -8,7 +8,40 @@ Observar cómo Qwen propone una llamada estructurada, cómo el arnés Python la 
 
 - Python 3.10 o posterior (solo se usan módulos de la biblioteca estándar).
 - Ollama 0.40.21 o posterior en ejecución.
-- `qwen3.5:9b` disponible en Ollama. En este proyecto, el almacén compartido es `../modelos/almacen/`; el valor de `OLLAMA_MODELS` debe estar definido al iniciar el servidor.
+- `qwen3.5:9b` disponible en Ollama. En el repositorio, el almacén local compartido está en `modelos/almacen/` desde la raíz; esa carpeta no contiene los pesos en Git y debe existir en el equipo que ejecuta la prueba.
+
+## Iniciar Ollama y ejecutar el cliente
+
+El programa Python no carga los pesos por sí mismo: envía peticiones a Ollama en `127.0.0.1:11434`. Hay que iniciar el servidor con `OLLAMA_MODELS` apuntando al almacén local del repositorio. Desde la raíz de un clon del repositorio `Agentes-de-IA`, abre una primera terminal y ejecuta:
+
+```bash
+export OLLAMA_MODELS="$(pwd)/modelos/almacen"
+ollama serve
+```
+
+Deja esa terminal abierta. En la prueba de este workspace, el comando equivalente fue:
+
+```bash
+env OLLAMA_MODELS=/home/chenfu/Wiki/repositorios/Agentes-de-IA/repo/modelos/almacen ollama serve
+```
+
+La ruta absoluta puede ser distinta en otro equipo. Lo importante es que termine en `modelos/almacen`, que contiene el almacén local usado por el proyecto. Si ya hay otro servidor Ollama escuchando en el puerto `11434`, detén ese proceso y reinícialo con la variable apuntando al almacén correcto; cambiarla en la terminal de Python no reconfigura un servidor que ya está en marcha.
+
+Abre una segunda terminal. Desde la raíz del clon, cambia a esta carpeta y comprueba que Ollama ofrece el modelo:
+
+```bash
+cd uso-de-ia-y-agentes/Ejercicios/3_Del_Modelo_Al_Agente_Arnes_Herramientas_Y_Cambios/3_2_Arnés
+ollama list
+```
+
+Después ejecuta una comprobación simulada o la conversación real:
+
+```bash
+python3 2_agente_qwen.py --self-check
+python3 2_agente_qwen.py --message 'Lee dato_sintetico.txt y dime el código de referencia.'
+```
+
+En la prueba real, el primer `POST /api/chat` hizo que Ollama cargara `qwen3.5:9b` para inferencia si no estaba ya residente. No se usó `ollama run`: el cliente Python habla con la API local, recibe la solicitud estructurada de herramienta, pregunta permiso y vuelve a llamar a la API con el resultado de lectura.
 
 ## Comprobaciones simuladas
 

@@ -196,6 +196,34 @@ El workspace se fija al directorio del programa: `3_2_Arnés/`. La herramienta r
 
 La guía [`README.md`](https://github.com/IvanCS-Chenfu/Agentes-de-IA/blob/main/uso-de-ia-y-agentes/Ejercicios/3_Del_Modelo_Al_Agente_Arnes_Herramientas_Y_Cambios/3_2_Arnés/README.md) explica cómo iniciar las comprobaciones simuladas y ejecutar la prueba real. [`dato_sintetico.txt`](https://github.com/IvanCS-Chenfu/Agentes-de-IA/blob/main/uso-de-ia-y-agentes/Ejercicios/3_Del_Modelo_Al_Agente_Arnes_Herramientas_Y_Cambios/3_2_Arnés/dato_sintetico.txt) contiene el dato inventado. [`2_resultados_agente_qwen.json`](https://github.com/IvanCS-Chenfu/Agentes-de-IA/blob/main/uso-de-ia-y-agentes/Ejercicios/3_Del_Modelo_Al_Agente_Arnes_Herramientas_Y_Cambios/3_2_Arnés/2_resultados_agente_qwen.json) conserva la configuración y las observaciones.
 
+#### Preparar Ollama y ejecutar el cliente
+
+Los pesos del modelo ya estaban en el almacén local compartido `repo/modelos/almacen/`; el programa no los descarga. Desde la raíz de un clon de `Agentes-de-IA`, inicia Ollama en una primera terminal con la variable apuntando a ese almacén:
+
+```bash
+export OLLAMA_MODELS="$(pwd)/modelos/almacen"
+ollama serve
+```
+
+Mantén esa terminal abierta. En el workspace en que se ejecutó esta prueba, el comando fue:
+
+```bash
+env OLLAMA_MODELS=/home/chenfu/Wiki/repositorios/Agentes-de-IA/repo/modelos/almacen ollama serve
+```
+
+La ruta absoluta cambia según dónde esté el repositorio. Si ya hay un servidor Ollama en `127.0.0.1:11434`, hay que detenerlo y reiniciarlo con `OLLAMA_MODELS` apuntando al almacén deseado; definir la variable solo en la terminal de Python no cambia el proceso servidor.
+
+En una segunda terminal, desde la raíz del clon, entra en la carpeta del ejercicio, comprueba el modelo y ejecuta el cliente:
+
+```bash
+cd uso-de-ia-y-agentes/Ejercicios/3_Del_Modelo_Al_Agente_Arnes_Herramientas_Y_Cambios/3_2_Arnés
+ollama list
+python3 2_agente_qwen.py --self-check
+python3 2_agente_qwen.py --message 'Lee dato_sintetico.txt y dime el código de referencia.'
+```
+
+`--self-check` usa respuestas y lectores falsos: no llama a Ollama ni abre archivos reales. La última orden sí inicia la conversación. El cliente envía `POST /api/chat` a `127.0.0.1:11434`; Ollama carga `qwen3.5:9b` al recibir la petición si el modelo aún no está residente. No se ejecutó `ollama run`: el programa Python es el cliente de la API local.
+
 **Ejecución real:** Qwen3.5 9B `Q4_K_M`, Ollama 0.40.21 en CPU, contexto 4096, temperatura 0 y `think=false`. Ante «Lee `dato_sintetico.txt` y dime el código de referencia», la primera respuesta tardó 45,812 s de pared (`total_duration` de Ollama: 45,703 s) y pidió la herramienta para `dato_sintetico.txt`. El programa esperó aprobación; tras autorizarla, leyó 199 bytes. La siguiente respuesta tardó 8,862 s (`total_duration`: 8,846 s) y devolvió **LIMA-482**.
 
 El programa registró 58,246 s para la operación completa de herramienta, pero ese total **incluye la espera de aprobación** y no mide el acceso al disco por separado. La primera llamada fue la primera inferencia después de iniciar Ollama y puede incluir carga/calentamiento; la respuesta final reutilizó el modelo cargado y parte del contexto. Una ejecución ilustrativa no permite comparar rendimiento general.
