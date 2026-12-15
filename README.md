@@ -46,3 +46,5 @@ El subapartado 3.3 documenta la escritura revisable de Qwen, un diff defectuoso 
 El subapartado 4.1 incluye `1_comparar_instrucciones.py`: compara una regla de proyecto en Qwen/Ollama y Codex CLI, con y sin archivo de instrucciones y ante una petición en conflicto. La carpeta del ejercicio conserva la guía y respuestas/métricas sintéticas; la carpeta de figuras incluye un diagrama que separa instrucciones, contexto, herramientas y permisos.
 
 El apartado 4.2 incluye la skill de demostración `2-ficha-reunion/SKILL.md` y una nota sintética para ilustrar un procedimiento reutilizable y verificable. Su prueba comparativa con Codex y Qwen queda para el 4.5, una vez implementada la carga de skills en el arnés local.
+
+El apartado 4.3 amplía el arnés Qwen para cargar `COMPORTAMIENTO.md` y registra una prueba de tres condiciones (sin regla, con regla y conflicto con la petición) en `3_comparar_comportamiento.py` y `3_resultados_comportamiento.json`.

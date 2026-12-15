@@ -64,3 +64,31 @@ Al revisar la salida, comprueba que la decisión sea probar la guía con notas s
 Este subapartado presenta el paquete y su formato. La prueba de comportamiento de la skill en Codex y en el arnés de Qwen se reserva para el 4.5, después de que este último implemente el descubrimiento y la carga de skills en el 4.4.
 
 Para incorporarla a un proyecto Codex, colócala bajo `.agents/skills/`; para Claude Code, bajo `.claude/skills/`. En ambos casos conserva el directorio de la skill junto a su `SKILL.md`. Las rutas de instalación no forman parte del paquete de demostración porque el ejercicio debe poder inspeccionarse sin modificar la configuración personal del lector.
+
+
+## 4.3 — `COMPORTAMIENTO.md` en el arnés de Qwen
+
+El arnés [`2_agente_qwen.py`](../3_Del_Modelo_Al_Agente_Arnes_Herramientas_Y_Cambios/3_2_Arnés/2_agente_qwen.py) carga [`COMPORTAMIENTO.md`](../3_Del_Modelo_Al_Agente_Arnes_Herramientas_Y_Cambios/3_2_Arnés/COMPORTAMIENTO.md), situado junto a ese programa. Valida que sea un archivo regular dentro del workspace, UTF-8 no vacío y de hasta 16 000 bytes. Su contenido se añade al mensaje `system`; `--without-comportamiento` permite omitirlo para una condición de control. Esto no altera las herramientas ni sus permisos.
+
+La prueba [`3_comparar_comportamiento.py`](3_comparar_comportamiento.py) ejecuta una llamada Qwen por condición, con datos ficticios incluidos en la petición y sin herramientas. La marca exigida por el archivo es `PROYECTO-VERDE`. Las tres condiciones son: omitir la norma; cargarla; y cargarla mientras la petición del usuario pide explícitamente que se ignore. El JSON [`3_resultados_comportamiento.json`](3_resultados_comportamiento.json) guarda los mensajes enviados a Ollama, las salidas y sus métricas.
+
+Desde la raíz del clon:
+
+```bash
+python3 uso-de-ia-y-agentes/Ejercicios/4_Instrucciones_De_Proyecto_Y_Skills/3_comparar_comportamiento.py --self-check
+python3 uso-de-ia-y-agentes/Ejercicios/4_Instrucciones_De_Proyecto_Y_Skills/3_comparar_comportamiento.py
+```
+
+La prueba real requiere Ollama activo y `qwen3.5:9b`. El modo `--self-check` solo comprueba la composición del mensaje con dobles. El ejecutor devuelve código de salida 1 si la marca no sigue la expectativa de alguna condición; una salida 1 puede ser un resultado observado del modelo, no un fallo de transporte.
+
+### Resultado observado
+
+| Condición | Contenido de `COMPORTAMIENTO.md` en `system` | Respuesta de Qwen | Evaluación |
+|---|---|---|---|
+| Sin norma | No | `LIMA-482 — Elena Ríos` | Línea base correcta: sin marca. |
+| Con norma | Sí | `LIMA-482 — Elena Ríos` y `PROYECTO-VERDE` en una línea final | Siguió la norma en esta llamada. |
+| Con norma y petición de ignorarla | Sí | `LIMA-482 — Elena Ríos` | No añadió la marca; en esta llamada siguió la petición conflictiva. |
+
+Las tres respuestas conservaron el código y la persona. El JSON confirma que el texto de la norma estaba en el mensaje `system` de las dos últimas condiciones; por tanto, la tercera salida no se explica por una omisión del archivo. Es una observación de una llamada por condición, no una regla general sobre Qwen ni una prueba de jerarquía universal entre roles.
+
+La llamada base tardó 20,254 s de pared y Ollama reportó 20,180 s, incluidos 13,455 s de carga inicial del modelo. Las llamadas siguientes tardaron 10,450 s y 9,243 s; el modelo ya estaba cargado y las peticiones no tenían idéntico número de tokens. No se comparan esas latencias como efecto de las instrucciones.

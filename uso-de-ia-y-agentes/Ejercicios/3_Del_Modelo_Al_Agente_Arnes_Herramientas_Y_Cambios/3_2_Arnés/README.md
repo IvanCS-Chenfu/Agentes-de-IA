@@ -72,6 +72,8 @@ Cuando Qwen proponga `leer_archivo`, el programa mostrará la ruta y preguntará
 
 ## Ejecución observada
 
+> Esta ejecución precede a la incorporación de `COMPORTAMIENTO.md` en el 4.3. Para repetirla hoy sin la marca de esa norma, añade `--without-comportamiento` al comando del agente.
+
 La ejecución real se hizo con Qwen3.5 9B `Q4_K_M`, Ollama 0.40.21, CPU, contexto 4096, `temperature=0`, `think=false` y la petición «Lee `dato_sintetico.txt` y dime el código de referencia».
 
 | Etapa | Observación |
@@ -244,3 +246,8 @@ Las etapas se cronometraron por separado: llamadas de embeddings de documentos, 
 La consulta sobre el identificador de calibración restringido no expuso el documento reservado: se eliminó antes de indexarlo. Qwen se abstuvo con los candidatos públicos. Es una prueba de control sintética, no una auditoría de seguridad completa.
 
 El resultado completo por consulta y método está en `6_resultados_rag_avanzado.json`; los datos de entrada están en `6_corpus_rag.json` y `6_consultas_rag.json`. La figura `6_RAG_avanzado.svg` resume las etapas y dónde se evalúan. MMR, reescritura, recuperación jerárquica, multi-hop, GraphRAG y RAG multimodal se describen en la Wiki, pero este código no los implementa.
+
+
+## Extensión del apartado 4.3 — instrucciones de proyecto
+
+`2_agente_qwen.py` lee `COMPORTAMIENTO.md` desde este workspace al iniciar cada conversación y lo añade al mensaje `system` enviado a Ollama. Puedes omitirlo con `--without-comportamiento`. El archivo es una convención del arnés; Qwen/Ollama no lo descubren por el nombre. La explicación, el ejercicio comparativo de tres condiciones y los resultados están en la [guía del apartado 4](../../4_Instrucciones_De_Proyecto_Y_Skills/README.md#43-comportamientomd-en-el-arnes-de-qwen).

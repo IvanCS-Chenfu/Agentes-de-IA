@@ -32,6 +32,7 @@ WORKSPACE = Path(__file__).resolve().parent
 OLLAMA_CHAT_URL = "http://127.0.0.1:11434/api/chat"
 DEFAULT_MODEL = "qwen3.5:9b"
 MAX_FILE_BYTES = 16_000
+COMPORTAMIENTO_PATH = WORKSPACE / "COMPORTAMIENTO.md"
 DEFAULT_MAX_STEPS = 4
 COMMAND_TIMEOUT_SECONDS = 5.0
 MAX_COMMAND_OUTPUT_BYTES = 4_096
@@ -828,6 +829,35 @@ class OllamaClient:
             return json.loads(response.read().decode("utf-8"))
 
 
+def load_comportamiento(path: Path = COMPORTAMIENTO_PATH) -> tuple[str, dict[str, Any]]:
+    """Lee COMPORTAMIENTO.md solo si es un archivo UTF-8 regular dentro del workspace."""
+    root = WORKSPACE.resolve(strict=True)
+    target = path.resolve(strict=True)
+    try:
+        target.relative_to(root)
+    except ValueError as exc:
+        raise ValueError("COMPORTAMIENTO.md debe permanecer dentro del workspace") from exc
+    file_stat = target.stat()
+    if not stat.S_ISREG(file_stat.st_mode):
+        raise ValueError("COMPORTAMIENTO.md debe ser un archivo regular")
+    if file_stat.st_size > MAX_FILE_BYTES:
+        raise ValueError(f"COMPORTAMIENTO.md supera el límite de {MAX_FILE_BYTES} bytes")
+    raw = target.read_bytes()
+    if len(raw) > MAX_FILE_BYTES:
+        raise ValueError(f"COMPORTAMIENTO.md supera el límite de {MAX_FILE_BYTES} bytes")
+    try:
+        text = raw.decode("utf-8")
+    except UnicodeDecodeError as exc:
+        raise ValueError("COMPORTAMIENTO.md no contiene UTF-8 válido") from exc
+    if not text.strip():
+        raise ValueError("COMPORTAMIENTO.md está vacío")
+    return text, {
+        "path": target.relative_to(root).as_posix(),
+        "bytes": len(raw),
+        "sha256": hashlib.sha256(raw).hexdigest(),
+    }
+
+
 def run_agent(
     prompt: str,
     client: Any,
@@ -844,6 +874,7 @@ def run_agent(
     approve_web: Callable[[str], bool] = ask_web_permission,
     approve_command: Callable[[dict[str, Any]], bool] = ask_command_permission,
     command_runner: Callable[[dict[str, Any]], dict[str, Any]] = run_sandboxed_command,
+    project_instructions: str | None = None,
 ) -> str:
     if not 1 <= max_steps <= 10:
         raise ValueError("max_steps debe estar entre 1 y 10")
@@ -855,6 +886,11 @@ def run_agent(
         system_message += RAG_SYSTEM_MESSAGE
     if enable_web:
         system_message += WEB_SYSTEM_MESSAGE
+    if project_instructions is not None:
+        system_message += (
+            "\n\n--- Instrucciones de proyecto cargadas desde COMPORTAMIENTO.md ---\n"
+            + project_instructions
+        )
     messages: list[dict[str, Any]] = [
         {"role": "system", "content": system_message},
         {"role": "user", "content": prompt},
@@ -1269,6 +1305,7 @@ def main() -> int:
     parser.add_argument("--enable-terminal", action="store_true", help="habilita operaciones de terminal permitidas y aisladas con aprobación por ejecución")
     parser.add_argument("--enable-rag", action="store_true", help="habilita búsqueda TF-IDF en 5_corpus_rag.json con permiso de lectura")
     parser.add_argument("--enable-web", action="store_true", help="habilita búsqueda web de solo lectura con permiso por consulta")
+    parser.add_argument("--without-comportamiento", action="store_true", help="omite COMPORTAMIENTO.md; útil para comparar con la condición base")
     parser.add_argument("--self-check", action="store_true", help="ejecuta comprobaciones simuladas sin Ollama ni contenido real del workspace")
     args = parser.parse_args()
 
@@ -1285,6 +1322,21 @@ def main() -> int:
             return 130
     if not prompt:
         parser.error("la petición no puede estar vacía")
+
+    project_instructions = None
+    if args.without_comportamiento:
+        print("COMPORTAMIENTO.md: omitido por --without-comportamiento")
+    else:
+        try:
+            project_instructions, behavior_meta = load_comportamiento()
+        except (OSError, ValueError) as exc:
+            print(f"Error al cargar COMPORTAMIENTO.md: {exc}", file=sys.stderr)
+            return 2
+        print(
+            "COMPORTAMIENTO.md: cargado "
+            f"({behavior_meta['path']}, {behavior_meta['bytes']} bytes, "
+            f"sha256={behavior_meta['sha256']})"
+        )
 
     print(f"Workspace del agente: {WORKSPACE}")
     tools = TOOL_SCHEMA + ([WRITE_TOOL_SCHEMA] if args.enable_write else [])
@@ -1310,6 +1362,7 @@ def main() -> int:
         enable_terminal=args.enable_terminal,
         enable_rag=args.enable_rag,
         enable_web=args.enable_web,
+        project_instructions=project_instructions,
     )
     print("\nRespuesta final del agente:")
     print(result)
