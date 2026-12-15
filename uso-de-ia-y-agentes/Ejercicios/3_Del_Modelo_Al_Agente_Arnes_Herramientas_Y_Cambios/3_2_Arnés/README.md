@@ -142,6 +142,7 @@ La prueba usa la biblioteca `ddgs` como metabúsqueda sin clave de API. Eso evit
 - `5_comparar_rag.py`: prueba controlada de tres condiciones.
 - `5_resultados_rag.json`: fragmentos recuperados, respuestas de Qwen, latencias de pared, métricas que reporta Ollama y límites de la prueba.
 - `5_resultados_agente_rag_web.json`: ejecución integrada de Qwen con cada herramienta y consulta web pública autorizada.
+- `5_comparacion_qwen_codex.json`: los mismos dos prompts en Qwen y Codex, herramientas utilizadas, respuestas, evaluación y límites de comparación.
 - `5_requirements.txt`: dependencia opcional solo para búsqueda web.
 - `../../../../Figuras/3_Del_Modelo_Al_Agente_Arnes_Herramientas_Y_Cambios/5_RAG_y_busqueda_web.svg`: diagrama que separa ambas rutas.
 

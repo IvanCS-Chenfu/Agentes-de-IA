@@ -1,0 +1,64 @@
+{
+  "title": "Comparación de búsqueda web y documental: Qwen y Codex",
+  "date": "2026-12-15",
+  "method": "Se mantuvieron idénticos los prompts de usuario entre los dos sistemas para cada tarea. Los mecanismos de recuperación y los arneses son distintos y se registran, por lo que la prueba compara sistemas completos, no solo pesos de modelos.",
+  "web_search": {
+    "prompt_user": "Busca en la web la documentación oficial de Ollama sobre la API de chat y resume qué hace.",
+    "qwen": {
+      "model_and_runtime": "qwen3.5:9b Q4_K_M por Ollama 0.40.21 en CPU; arnés Python 2_agente_qwen.py con --enable-web.",
+      "insertion_and_tool": "El texto se envió como prompt inicial al endpoint local POST /api/chat. Qwen pidió buscar_web; el arnés mostró y pidió permiso para la consulta antes de enviarla a DDGS 9.16.1.",
+      "search_query": "documentación oficial Ollama API de chat",
+      "search_results": 3,
+      "first_result": "https://docs.ollama.com/api/chat",
+      "timings_seconds": {
+        "model_tool_request_wall": 30.145,
+        "web_tool_reported_wall_including_permission_cycle": 2.519,
+        "model_final_answer_wall": 40.264
+      },
+      "answer_summary": "La API de chat genera el siguiente mensaje en una conversación; Qwen enlazó la documentación oficial.",
+      "assessment": "Bueno para esta consulta: encontró la documentación oficial en primer lugar y resumió correctamente el fragmento. El resultado web eran snippets, no una descarga ni verificación completa de la página."
+    },
+    "codex": {
+      "model_and_runtime": "GPT-6 Luna mediante Codex CLI 0.177.4; sesión --ephemeral --json, sandbox read-only, directorio temporal aislado.",
+      "insertion_and_tool": "El mismo texto fue el prompt inicial de codex exec. Codex usó su herramienta web_search integrada y después open_page; no usó DDGS ni el arnés Python de Qwen.",
+      "search_queries": [
+        {"query": "site:docs.ollama.com/api/chat Ollama chat API", "result": "sin resultados"},
+        {"query": "Ollama official API chat documentation /api/chat", "result": "resultados mixtos; Codex continuó abriendo la página oficial"}
+      ],
+      "opened_url": "https://docs.ollama.com/api/chat",
+      "whole_task_wall_seconds": 23.731,
+      "usage_reported_by_codex": {"input_tokens": 66154, "output_tokens": 522},
+      "answer_summary": "Explicó que POST /api/chat recibe un modelo e historial de mensajes y mencionó streaming, herramientas, formato JSON y parámetros; enlazó la documentación oficial.",
+      "assessment": "Bueno al completar la tarea: la primera búsqueda fue demasiado restrictiva y no devolvió resultados; reformuló la consulta y abrió la fuente oficial. No se comparan tokens/latencias con Ollama porque el uso de Codex incluye su arnés, instrucciones y herramientas web."
+    }
+  },
+  "document_search": {
+    "prompt_user": "Busca en el corpus local el identificador de la señal de emergencia del taller de pruebas. Cita la fuente.",
+    "expected_answer": "ORQUIDEA-731",
+    "corpus_file": "5_corpus_rag.json",
+    "corpus_sha256": "f50e71b3ec26f89e6acc73baab9c733ba063b287e43f9444f1e4d3fd6f032b47",
+    "qwen": {
+      "model_and_runtime": "qwen3.5:9b Q4_K_M por Ollama 0.40.21 en CPU; arnés Python 2_agente_qwen.py con --enable-rag.",
+      "insertion_and_tool": "El prompt se envió a POST /api/chat. Qwen pidió buscar_corpus; el arnés mostró y solicitó permiso para leer 5_corpus_rag.json. Tras aprobarlo, TF-IDF clasificó fragmentos y el agente devolvió sus dos primeros candidatos a Qwen.",
+      "retrieval_top1": {"source": "informe_sintetico_senal_emergencia.txt", "score": 7.849687},
+      "final_answer": "El identificador de la señal de emergencia del taller de pruebas es ORQUIDEA-731. Fuente: informe_sintetico_senal_emergencia.txt.",
+      "timings_seconds": {"model_tool_request_wall": 26.878, "read_and_retrieve_harness_reported": 0.003, "model_final_answer_wall": 19.067},
+      "assessment": "Bueno para esta consulta: recuperó el documento que contenía la respuesta y Qwen dio el identificador correcto con la fuente. Es una sola pregunta en un corpus de cuatro documentos; no demuestra rendimiento general."
+    },
+    "codex": {
+      "model_and_runtime": "GPT-6 Luna mediante Codex CLI 0.177.4; sesión --ephemeral --json y sandbox read-only.",
+      "insertion_and_tool": "El prompt de usuario fue idéntico al de Qwen. Se colocó una copia aislada de 5_corpus_rag.json en el directorio temporal de la sesión; su SHA-256 coincide con el original. Codex ejecutó rg --files y luego rg -n -i -C 3 'taller de pruebas|señal de emergencia|emergencia' 5_corpus_rag.json. No usó TF-IDF ni el endpoint RAG de Qwen.",
+      "final_answer": "La señal de emergencia del taller de pruebas tiene el identificador ORQUIDEA-731. Fuente: informe_sintetico_senal_emergencia.txt, documento doc-emergencia-01.",
+      "whole_task_wall_seconds": 9.773,
+      "usage_reported_by_codex": {"input_tokens": 39644, "output_tokens": 265},
+      "assessment": "Bueno para este corpus pequeño: localizó el dato y citó su metadato de fuente. La búsqueda fue léxica con rg sobre el JSON, no una demostración de RAG vectorial ni una comparación de la calidad del modelo aislado."
+    }
+  },
+  "overall_limitations": [
+    "Una ejecución por sistema y tarea; no es benchmark estadístico.",
+    "Qwen se ejecutó localmente en CPU y Codex usó un servicio remoto; las latencias y tokens reportados no son comparables directamente.",
+    "Las herramientas de búsqueda web son distintas: DDGS detrás del agente Qwen y web_search/open_page en Codex.",
+    "La comparación documental usa el mismo corpus sintético, pero TF-IDF/función del agente para Qwen y rg para Codex. Compara los flujos completos y sus herramientas, no solo los modelos.",
+    "La consulta web puede producir resultados distintos con el tiempo. Los fragmentos no sustituyen revisar la página original."
+  ]
+}
