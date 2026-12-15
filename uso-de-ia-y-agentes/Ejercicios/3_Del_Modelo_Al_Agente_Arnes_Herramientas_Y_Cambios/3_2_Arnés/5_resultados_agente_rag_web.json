@@ -1,0 +1,31 @@
+{
+  "ollama_version": "0.40.21",
+  "model": "qwen3.5:9b Q4_K_M",
+  "hardware": "CPU; entorno documentado en el apartado 1",
+  "agent_rag": {
+    "prompt": "Busca en el corpus local el identificador de la señal de emergencia del taller de pruebas. Cita la fuente.",
+    "turns": [
+      {"stage": "tool_request", "wall_seconds": 26.878, "ollama_total_seconds": 26.859, "tool": "buscar_corpus"},
+      {"stage": "permission", "decision": "approved", "file": "5_corpus_rag.json", "bytes": 1371},
+      {"stage": "read_and_retrieve", "wall_seconds_reported_by_harness": 0.003, "method": "TF-IDF lexical", "source": "informe_sintetico_senal_emergencia.txt"},
+      {"stage": "final_answer", "wall_seconds": 19.067, "ollama_total_seconds": 19.066, "answer_contains_expected_id": true, "answer_contains_source": true}
+    ],
+    "answer": "El identificador de la señal de emergencia del taller de pruebas es ORQUIDEA-731. Fuente: informe_sintetico_senal_emergencia.txt."
+  },
+  "agent_web": {
+    "prompt": "Busca en la web la documentación oficial de Ollama sobre la API de chat y resume qué hace.",
+    "turns": [
+      {"stage": "tool_request", "wall_seconds": 30.145, "ollama_total_seconds": 30.123, "tool": "buscar_web"},
+      {"stage": "permission", "decision": "approved", "query": "documentación oficial Ollama API de chat"},
+      {"stage": "search", "wall_seconds_reported_by_harness": 2.519, "provider": "ddgs 9.16.1", "results_returned": 3, "first_result_url": "https://docs.ollama.com/api/chat"},
+      {"stage": "final_answer", "wall_seconds": 40.264, "ollama_total_seconds": 40.262, "answer_links_official_docs": true}
+    ],
+    "answer": "La API de chat de Ollama genera el siguiente mensaje en una conversación entre usuario y asistente; Qwen enlazó https://docs.ollama.com/api/chat."
+  },
+  "limitations": [
+    "Las latencias son una sola ejecución en CPU y no un benchmark.",
+    "El tiempo informado para herramientas abarca el ciclo de llamada y no representa únicamente el tiempo de consulta externo ni una medición de lectura de disco.",
+    "DDGS es una metabúsqueda; motores, cobertura y límites pueden cambiar. El usuario ve la consulta y debe autorizarla antes de enviarla.",
+    "Las respuestas de búsqueda son fragmentos; se debe abrir y contrastar la página original."
+  ]
+}

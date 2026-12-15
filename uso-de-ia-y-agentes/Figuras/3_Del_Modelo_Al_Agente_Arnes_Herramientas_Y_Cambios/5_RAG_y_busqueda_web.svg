@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="590" viewBox="0 0 1200 590" role="img" aria-labelledby="title desc">
+  <title id="title">RAG local y búsqueda web como rutas separadas del agente</title>
+  <desc id="desc">La ruta RAG lee un corpus local con permiso, divide y recupera fragmentos y los entrega a Qwen. La ruta web pide permiso para enviar una consulta a un proveedor externo, devuelve resultados y los entrega a Qwen. Ambas rutas conducen a una respuesta con fuentes, pero usan fuentes y controles distintos.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#526579"/></marker>
+    <style>
+      .bg{fill:#f4f7fb}.panel{fill:#fff;stroke:#9aabc0;stroke-width:2}.local{fill:#eaf4ff;stroke:#3377bb;stroke-width:2}.web{fill:#fff3e5;stroke:#c67a24;stroke-width:2}.model{fill:#e9f7ef;stroke:#328557;stroke-width:2}.title{font:700 25px sans-serif;fill:#172b4d}.heading{font:700 19px sans-serif;fill:#172b4d}.body{font:16px sans-serif;fill:#23364d}.small{font:14px sans-serif;fill:#42566e}.arrow{fill:none;stroke:#526579;stroke-width:2.4;marker-end:url(#arrow)}.dashed{stroke-dasharray:7 6}
+    </style>
+  </defs>
+  <rect class="bg" width="1200" height="590" rx="18"/>
+  <text class="title" x="600" y="42" text-anchor="middle">Dos formas distintas de aportar evidencia al agente</text>
+  <rect class="panel" x="35" y="74" width="555" height="375" rx="16"/>
+  <text class="heading" x="312" y="108" text-anchor="middle">RAG sobre corpus local (sin Internet)</text>
+  <rect class="local" x="62" y="145" width="145" height="78" rx="12"/>
+  <text class="body" x="134" y="177" text-anchor="middle">Corpus local</text><text class="small" x="134" y="200" text-anchor="middle">fuentes + metadatos</text>
+  <rect class="local" x="243" y="145" width="145" height="78" rx="12"/>
+  <text class="body" x="315" y="177" text-anchor="middle">Fragmentos</text><text class="small" x="315" y="200" text-anchor="middle">chunking</text>
+  <rect class="local" x="424" y="145" width="140" height="78" rx="12"/>
+  <text class="body" x="494" y="177" text-anchor="middle">Recuperación</text><text class="small" x="494" y="200" text-anchor="middle">TF-IDF de la demo</text>
+  <path class="arrow" d="M207 184H236M388 184H417"/>
+  <rect class="local" x="161" y="279" width="265" height="74" rx="12"/>
+  <text class="body" x="293" y="309" text-anchor="middle">Fragmento + fuente</text><text class="small" x="293" y="332" text-anchor="middle">se incorpora al contexto</text>
+  <path class="arrow" d="M494 223V250H426V290"/>
+  <rect class="panel" x="610" y="74" width="555" height="375" rx="16"/>
+  <text class="heading" x="887" y="108" text-anchor="middle">Búsqueda web en vivo (requiere Internet)</text>
+  <rect class="web" x="640" y="145" width="150" height="78" rx="12"/>
+  <text class="body" x="715" y="177" text-anchor="middle">Consulta</text><text class="small" x="715" y="200" text-anchor="middle">permiso antes de enviar</text>
+  <rect class="web" x="823" y="145" width="150" height="78" rx="12"/>
+  <text class="body" x="898" y="177" text-anchor="middle">Proveedor</text><text class="small" x="898" y="200" text-anchor="middle">DDGS / motor externo</text>
+  <rect class="web" x="1005" y="145" width="130" height="78" rx="12"/>
+  <text class="body" x="1070" y="177" text-anchor="middle">Resultados</text><text class="small" x="1070" y="200" text-anchor="middle">título, URL, snippet</text>
+  <path class="arrow" d="M790 184H816M973 184H998"/>
+  <rect class="web" x="755" y="279" width="265" height="74" rx="12"/>
+  <text class="body" x="887" y="309" text-anchor="middle">Resultados + URL</text><text class="small" x="887" y="332" text-anchor="middle">fragmentos; verificar la página original</text>
+  <path class="arrow" d="M1070 223V250H1020V290"/>
+  <rect class="model" x="388" y="475" width="425" height="78" rx="14"/>
+  <text class="heading" x="600" y="508" text-anchor="middle">Qwen genera una respuesta apoyada en evidencia</text>
+  <text class="small" x="600" y="533" text-anchor="middle">El arnés conserva fuente y permiso; la respuesta se verifica por separado</text>
+  <path class="arrow" d="M293 353V432H460V467"/>
+  <path class="arrow" d="M887 353V432H740V467"/>
+  <text class="small" x="600" y="578" text-anchor="middle">En esta práctica el índice local usa TF-IDF; no se generaron embeddings porque el modelo disponible no expone /api/embed.</text>
+</svg>

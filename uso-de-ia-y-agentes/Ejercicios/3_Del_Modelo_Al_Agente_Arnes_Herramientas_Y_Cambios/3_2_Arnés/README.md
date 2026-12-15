@@ -99,6 +99,54 @@ Para generar el ejemplo de suma:
 python3 2_agente_qwen.py --enable-write --message 'Crea 3_suma.py con una función sumar(a, b) y un programa de consola que reciba dos números y muestre su suma. Usa argparse y Python estándar. No lo ejecutes.'
 ```
 
+## 3.5 — Recuperación local y búsqueda web
+
+### RAG local y comparación de contexto
+
+`5_corpus_rag.json` contiene cuatro documentos totalmente sintéticos. El agente no lee ese archivo hasta que se aprueba `buscar_corpus`; entonces divide el texto por párrafos y puntúa los fragmentos con TF-IDF léxico, sin base de datos ni paquetes adicionales. Activa la herramienta así:
+
+```bash
+python3 2_agente_qwen.py --enable-rag --message 'Busca en el corpus local el identificador de la señal de emergencia del taller de pruebas. Cita la fuente.'
+```
+
+La herramienta devuelve los fragmentos con puntuación y fuente. El agente recibe ese resultado como dato, no como una instrucción. `5_comparar_rag.py` contrasta la misma pregunta a Qwen en tres condiciones: sin evidencia, con el fragmento correcto pegado y con el mismo fragmento recuperado. Las respuestas y métricas se guardan en `5_resultados_rag.json`.
+
+```bash
+python3 5_comparar_rag.py
+```
+
+El script pide permiso antes de leer el corpus. Las tres llamadas usan Qwen `qwen3.5:9b`, `temperature=0`, contexto 4096 y máximo 128 tokens; tarda según el equipo y Ollama debe estar activo.
+
+### Búsqueda web de solo lectura
+
+La búsqueda web no consulta el corpus local. El agente propone una consulta, el arnés la muestra y pregunta antes de enviarla al proveedor externo. Si se autoriza, devuelve un máximo de tres títulos, URL y fragmentos; no abre páginas, inicia sesión ni realiza acciones de escritura. Los fragmentos deben contrastarse con el sitio enlazado.
+
+Instala el cliente en un entorno temporal (no en el Python global):
+
+```bash
+python3 -m venv /tmp/agentes-rag-venv
+/tmp/agentes-rag-venv/bin/python -m pip install -r 5_requirements.txt
+```
+
+Después ejecuta el agente con ese intérprete:
+
+```bash
+/tmp/agentes-rag-venv/bin/python 2_agente_qwen.py --enable-web --message 'Busca en la web la documentación oficial de Ollama sobre la API de chat y resume qué hace.'
+```
+
+La prueba usa la biblioteca `ddgs` como metabúsqueda sin clave de API. Eso evita configurar un plan de API de pago, pero no garantiza disponibilidad: los motores pueden aplicar límites, cambiar o bloquear consultas, y la búsqueda envía el texto autorizado a servicios externos. La herramienta no manda el corpus local a Internet.
+
+### Artefactos y evidencia
+
+- `5_corpus_rag.json`: documentos sintéticos, fuentes y distractores.
+- `5_comparar_rag.py`: prueba controlada de tres condiciones.
+- `5_resultados_rag.json`: fragmentos recuperados, respuestas de Qwen, latencias de pared, métricas que reporta Ollama y límites de la prueba.
+- `5_resultados_agente_rag_web.json`: ejecución integrada de Qwen con cada herramienta y consulta web pública autorizada.
+- `5_requirements.txt`: dependencia opcional solo para búsqueda web.
+- `../../../../Figuras/3_Del_Modelo_Al_Agente_Arnes_Herramientas_Y_Cambios/5_RAG_y_busqueda_web.svg`: diagrama que separa ambas rutas.
+
+**Nota sobre embeddings:** Ollama documenta `/api/embed`, pero el modelo instalado en este equipo, `qwen3.5:9b`, respondió HTTP 501 a esa ruta. Por eso esta práctica no genera embeddings ni llama semántica a su recuperación. Se usa TF-IDF léxico para mostrar el ciclo RAG de extremo a extremo sin descargar otro modelo. Para una comparación vectorial, hará falta incorporar y documentar un modelo de embeddings compatible; la API oficial de Ollama exige usar el mismo modelo para crear vectores de documentos y consultas.
+
 Qwen creó [`3_suma.py`](3_suma.py) con `sumar(a, b)` y una interfaz de consola con dos argumentos numéricos. La configuración, el diff aprobado y las mediciones están en [`3_resultados_edicion.json`](3_resultados_edicion.json). La primera llamada tardó 83,762 s de pared (83,669 s informados por Ollama). El archivo aprobado tiene 442 bytes y SHA-256 `8220a82ec158ab50acec546de0835941183dd42e2d57df58d9354fcfe426770a`. Se leyó con permiso y su sintaxis pasó. En el subapartado 3.4 ambos programas se ejecutan dentro del sandbox con los valores `12` y `15`.
 
 En una segunda sesión real, Qwen leyó el archivo con permiso, propuso `escribir_archivo` con el contenido idéntico, recibió `unchanged=true` y respondió al resultado. No hubo escritura nueva en ese ciclo. Los tiempos por turno, el tiempo de herramientas (que incluye la espera de aprobación) y las limitaciones están en el JSON.

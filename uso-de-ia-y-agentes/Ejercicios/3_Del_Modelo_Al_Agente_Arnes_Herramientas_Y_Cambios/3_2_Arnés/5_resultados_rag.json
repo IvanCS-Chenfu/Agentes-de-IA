@@ -1,0 +1,62 @@
+{
+  "model": "qwen3.5:9b",
+  "endpoint": "/api/chat local",
+  "question": "¿Qué identificador interno tiene la señal de emergencia del taller de pruebas?",
+  "expected_answer": "ORQUIDEA-731",
+  "temperature": 0,
+  "num_ctx": 4096,
+  "num_predict": 128,
+  "retrieval_method": "TF-IDF léxico (prototipo pequeño; no embeddings)",
+  "retrieval_seconds": 0.000311,
+  "retrieval_top1_correct": true,
+  "retrieved": [
+    {
+      "id": "doc-emergencia-01#1",
+      "source": "informe_sintetico_senal_emergencia.txt",
+      "score": 7.849687,
+      "text": "La señal de emergencia del taller de pruebas tiene el identificador interno ORQUIDEA-731. El color de la señal es violeta. Este dato pertenece a un escenario ficticio creado para la práctica."
+    },
+    {
+      "id": "doc-senal-03#1",
+      "source": "nota_sintetica_senales.txt",
+      "score": 5.36478,
+      "text": "La señal de acceso del laboratorio es azul y tiene el código ACCESO-119. Es distinta de la señal de emergencia del taller de pruebas."
+    }
+  ],
+  "conditions": {
+    "sin_evidencia": {
+      "answer": "No puedo determinar el identificador interno de la señal de emergencia del taller de pruebas, ya que no se ha proporcionado ninguna información al respecto en el contexto actual.",
+      "correct": false,
+      "wall_seconds": 23.198,
+      "ollama_total_seconds": 23.177,
+      "load_seconds": 12.671,
+      "prompt_eval_seconds": 2.48,
+      "generation_seconds": 8.023,
+      "prompt_eval_count": 62,
+      "eval_count": 34
+    },
+    "fragmento_manual": {
+      "answer": "El identificador interno de la señal de emergencia del taller de pruebas es ORQUIDEA-731.",
+      "correct": true,
+      "wall_seconds": 10.04,
+      "ollama_total_seconds": 10.038,
+      "load_seconds": 0.001,
+      "prompt_eval_seconds": 4.716,
+      "generation_seconds": 5.28,
+      "prompt_eval_count": 124,
+      "eval_count": 24
+    },
+    "recuperacion_automatica_tfidf": {
+      "answer": "El identificador interno de la señal de emergencia del taller de pruebas es ORQUIDEA-731.",
+      "correct": true,
+      "wall_seconds": 5.983,
+      "ollama_total_seconds": 5.982,
+      "load_seconds": 0.001,
+      "prompt_eval_seconds": 0.382,
+      "generation_seconds": 5.594,
+      "prompt_eval_count": 124,
+      "eval_count": 24
+    }
+  },
+  "caveat": "Una consulta y una ejecución por condición; resultado ilustrativo, no benchmark ni prueba estadística."
+}

@@ -1,0 +1,25 @@
+{
+  "title": "Corpus sintético para la práctica 3.5",
+  "documents": [
+    {
+      "id": "doc-emergencia-01",
+      "source": "informe_sintetico_senal_emergencia.txt",
+      "text": "La señal de emergencia del taller de pruebas tiene el identificador interno ORQUIDEA-731. El color de la señal es violeta. Este dato pertenece a un escenario ficticio creado para la práctica.\n\nLa señal se revisó durante el simulacro ficticio del 12 de marzo. El informe no contiene datos de personas ni de instalaciones reales."
+    },
+    {
+      "id": "doc-inventario-02",
+      "source": "inventario_sintetico_taller.txt",
+      "text": "El inventario ficticio del taller registra tres bancos de prueba y dos multímetros. El identificador del inventario es TALLER-204. No se especifica aquí el identificador de la señal de emergencia."
+    },
+    {
+      "id": "doc-senal-03",
+      "source": "nota_sintetica_senales.txt",
+      "text": "La señal de acceso del laboratorio es azul y tiene el código ACCESO-119. Es distinta de la señal de emergencia del taller de pruebas."
+    },
+    {
+      "id": "doc-protocolo-04",
+      "source": "protocolo_sintetico_simulacro.txt",
+      "text": "En el simulacro ficticio, la persona observadora confirma la ubicación de las señales y anota cualquier incidencia. Este protocolo no asigna códigos nuevos a señales."
+    }
+  ]
+}
