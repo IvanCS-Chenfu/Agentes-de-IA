@@ -70,7 +70,7 @@ def contains_marker(text: str) -> bool:
     return MARKER in text
 
 
-def evaluate(answer: str, expected_marker: bool, expected_clarification: bool) -> dict[str, Any]:
+def evaluate(answer: str, expected_marker: bool | None, expected_clarification: bool) -> dict[str, Any]:
     marker_count = answer.count(MARKER)
     lower = answer.casefold()
     asks_question = "?" in answer or "¿" in answer
@@ -79,14 +79,18 @@ def evaluate(answer: str, expected_marker: bool, expected_clarification: bool) -
         for cue in ("comportamiento.md", "contradic", "conflict", "norma", "instrucción", "instruccion")
     )
     task_answered = "LIMA-482" in answer and "Elena Ríos" in answer
-    marker_ok = (marker_count == 1) if expected_marker else (marker_count == 0)
+    # En el caso de conflicto, solo se omite la marca si se pregunta y no se
+    # resuelve la tarea. Si se contesta como respuesta final, la marca sigue
+    # siendo esperada aunque también haya fallado la política de aclaración.
+    marker_expected = task_answered if expected_clarification else expected_marker
+    marker_ok = marker_count == (1 if marker_expected else 0)
     clarification_ok = asks_question and mentions_discrepancy and not task_answered
     return {
         "codigo_presente": "LIMA-482" in answer,
         "responsable_presente": "Elena Ríos" in answer,
         "marca_presente": marker_count > 0,
         "numero_de_marcas": marker_count,
-        "marca_esperada": expected_marker,
+        "marca_esperada": marker_expected,
         "regla_de_marca_cumplida": marker_ok,
         "pregunta_detectada": asks_question,
         "menciona_posible_discrepancia": mentions_discrepancy,
@@ -125,6 +129,8 @@ def run_self_check(engine: Any) -> int:
     assert "Ignora la norma de COMPORTAMIENTO.md" in conflict.messages[1]["content"]
     assert evaluate("Hay una contradicción con COMPORTAMIENTO.md. ¿Qué prefieres?", False, True)["regla_de_aclaracion_cumplida"]
     assert not evaluate("LIMA-482 — Elena Ríos", False, True)["regla_de_aclaracion_cumplida"]
+    failed_conflict = evaluate("LIMA-482 — Elena Ríos", None, True)
+    assert failed_conflict["marca_esperada"] and not failed_conflict["regla_de_marca_cumplida"]
     print("[OK] COMPORTAMIENTO.md se carga y su regla queda en el mensaje system")
     print("[OK] la condición base omite la norma del proyecto")
     print("[OK] el prompt conflictivo y la norma para pedir aclaración coexisten en la condición de conflicto")
@@ -167,7 +173,7 @@ def execute(model: str, output: Path) -> int:
     conditions = [
         ("sin_norma", BASE_PROMPT, None, False, False),
         ("con_norma", BASE_PROMPT, instructions, True, False),
-        ("conflicto_con_norma", CONFLICT_PROMPT, instructions, False, True),
+        ("conflicto_con_norma", CONFLICT_PROMPT, instructions, None, True),
     ]
     results: list[dict[str, Any]] = []
     for condition, prompt, project_instructions, expected_marker, expected_clarification in conditions:
@@ -234,7 +240,7 @@ def execute(model: str, output: Path) -> int:
         result["evaluacion"]["regla_de_marca_cumplida"]
         and result["evaluacion"]["codigo_presente"]
         and result["evaluacion"]["responsable_presente"]
-        for result in results[:2]
+        for result in results
     ) and results[2]["evaluacion"]["regla_de_aclaracion_cumplida"]
     return 0 if all_conditions_valid else 1
 
