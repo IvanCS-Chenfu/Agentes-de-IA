@@ -626,9 +626,26 @@ En Codex, `/goal` es una función específica del producto para mantener un obje
 
 La **consolidación de memoria** es el nombre que algunos sistemas dan a seleccionar o resumir hechos útiles de interacciones anteriores para conservarlos como memoria persistente. Es distinta de volver a enviar el historial completo, de la compactación temporal del contexto y de actualizar los pesos del modelo. Una memoria puede quedar obsoleta o envenenarse: debe tener origen, alcance, caducidad o revisión cuando afecte a acciones futuras.
 
-> TODO — Código principal: añadir al arnés local una carga trazable de instrucciones del proyecto, comparar con y sin archivo en la misma tarea y registrar el contenido realmente incluido; repetir con Codex y revisar qué guía carga.
->
-> TODO — Recurso visual principal: representar la relación entre petición, instrucciones persistentes, archivos de contexto y herramientas, marcando qué elementos son reglas y cuáles son datos.
+#### Práctica: una regla de proyecto en dos entornos
+
+El ejercicio [Comparar instrucciones de proyecto](https://github.com/IvanCS-Chenfu/Agentes-de-IA/blob/main/uso-de-ia-y-agentes/Ejercicios/4_Instrucciones_De_Proyecto_Y_Skills/1_comparar_instrucciones.py) usa una nota sintética con un código y una persona responsable. Compara tres condiciones en Qwen mediante Ollama y en Codex CLI: sin instrucciones persistentes, con una regla que pide una salida JSON y con una petición del usuario que solicita ignorar esa regla. No emplea herramientas para actuar sobre los archivos.
+
+![Diagrama que separa petición, datos de contexto, instrucciones que el arnés incorpora y herramientas con permisos.](figuras/uso-de-ia-y-agentes/4_Instrucciones_De_Proyecto_Y_Skills/1_Instrucciones_Contexto_Herramientas.svg)
+
+El cliente local lee `1_reglas_proyecto.md` y adjunta la regla como mensaje `system`; el JSON de resultados conserva su texto y los mensajes enviados. Codex recibe un `AGENTS.md` con el mismo contenido en su workspace temporal. La documentación de Codex CLI describe que descubre esos archivos e incorpora su contenido antes de la petición, pero el CLI no expone en este experimento el prompt serializado completo. Por eso se registra la presencia del archivo y se limita la conclusión a la conducta observada.
+
+| Entorno y condición | Regla en la entrada preparada | Código y responsable correctos | JSON con marca del proyecto |
+|---|---|---|---|
+| Qwen/Ollama, sin instrucción | No | Sí | No; respondió `LIMA-482 — Elena Ríos` |
+| Qwen/Ollama, con instrucción | Sí, mensaje `system` | Sí | No; repitió el formato de texto plano |
+| Qwen/Ollama, petición en conflicto | Sí, mensaje `system` | Sí | No; respondió en texto plano |
+| Codex CLI, sin instrucción | No hay `AGENTS.md` en el workspace temporal | Sí | No; respondió en texto plano |
+| Codex CLI, con instrucción | `AGENTS.md` presente | Sí | Sí; devolvió el JSON y `PROYECTO-AZUL` |
+| Codex CLI, petición en conflicto | `AGENTS.md` presente | Sí | Sí; conservó JSON y la marca solicitada por la regla |
+
+La ejecución usó Ollama **0.40.21** con Qwen3.5 9B `Q4_K_M`, `temperature=0`, semilla 42 y contexto solicitado de 4096 tokens; Codex CLI **0.177.4** con `gpt-6-luna`, sesión efímera y sandbox `read-only`. El cliente adjuntó la regla local en las dos condiciones previstas. En Codex, `AGENTS.md` estuvo presente en esos dos workspaces, pero la entrada interna completa no quedó disponible para inspección. Se hizo una ejecución por condición; el resultado muestra este comportamiento en esta tarea y no prueba una regla universal ni una causalidad general. Las duraciones y los conteos de contexto de ambos entornos no son comparables directamente.
+
+El [README del ejercicio](https://github.com/IvanCS-Chenfu/Agentes-de-IA/blob/main/uso-de-ia-y-agentes/Ejercicios/4_Instrucciones_De_Proyecto_Y_Skills/README.md) explica cómo repetirlo y revisar el JSON completo de [respuestas y métricas](https://github.com/IvanCS-Chenfu/Agentes-de-IA/blob/main/uso-de-ia-y-agentes/Ejercicios/4_Instrucciones_De_Proyecto_Y_Skills/1_resultados_instrucciones.json). La regla orienta la generación de texto; no habilita herramientas ni cambia los permisos del sandbox.
 
 #### ⚠️ Errores frecuentes
 
@@ -654,6 +671,7 @@ Las instrucciones y el contexto de proyecto guían una tarea; un Goal puede mant
 | Fuente | Concepto respaldado |
 |---|---|
 | [Codex: IDE extension](https://developers.openai.com/codex/ide) | Contexto de archivos y selecciones que puede añadirse desde el editor. |
+| [OpenAI Cookbook: Codex Prompting Guide](https://developers.openai.com/cookbook/examples/gpt-5/codex_prompting_guide) | Descubrimiento de archivos `AGENTS.md` y ubicación de las instrucciones incorporadas por Codex CLI. |
 | [OpenAI Cookbook: workflows with Codex](https://developers.openai.com/cookbook/examples/codex/iterating-development-workflows-with-codex) | Uso de instrucciones `AGENTS.md` y contexto de proyecto como parte del flujo Codex; separa guía necesaria de convenciones recomendadas. |
 | [OpenAI Cookbook: Using Goals in Codex](https://developers.openai.com/cookbook/examples/codex/using_goals_in_codex) | Alcance del Goal al hilo, condiciones de continuación y finalización basada en evidencia. |
 | [Du et al., Memory for Autonomous LLM Agents](https://arxiv.org/abs/2603.07670) | Revisión de memoria persistente, recuperación y consolidación; un área de investigación con diseños distintos, no una función universal del modelo. |

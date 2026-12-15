@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="680" viewBox="0 0 1200 680" role="img" aria-labelledby="title desc">
+  <title id="title">Instrucciones, contexto y capacidades</title>
+  <desc id="desc">La petición y los datos del workspace forman la entrada. El arnés puede añadir instrucciones persistentes al contexto. Las herramientas disponibles y sus permisos son una ruta distinta que requiere implementación y controles.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L10,5 L0,10 z" fill="#334155"/>
+    </marker>
+    <style>
+      .title { font: 700 30px sans-serif; fill: #0f172a; }
+      .label { font: 700 21px sans-serif; fill: #0f172a; }
+      .body { font: 18px sans-serif; fill: #334155; }
+      .small { font: 16px sans-serif; fill: #475569; }
+      .arrow { fill: none; stroke: #334155; stroke-width: 3; marker-end: url(#arrow); }
+      .dash { fill: none; stroke: #64748b; stroke-width: 2; stroke-dasharray: 8 7; }
+    </style>
+  </defs>
+  <rect width="1200" height="680" fill="#f8fafc"/>
+  <text x="600" y="54" text-anchor="middle" class="title">Tres piezas distintas en una tarea con agente</text>
+
+  <rect x="55" y="118" width="300" height="115" rx="18" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>
+  <text x="205" y="157" text-anchor="middle" class="label">Petición</text>
+  <text x="205" y="190" text-anchor="middle" class="body">Objetivo y formato pedidos</text>
+
+  <rect x="55" y="278" width="300" height="130" rx="18" fill="#f1f5f9" stroke="#64748b" stroke-width="2"/>
+  <text x="205" y="319" text-anchor="middle" class="label">Datos de contexto</text>
+  <text x="205" y="352" text-anchor="middle" class="body">Notas, archivos o historial</text>
+  <text x="205" y="382" text-anchor="middle" class="small">Información para resolver la tarea</text>
+
+  <rect x="430" y="137" width="340" height="250" rx="22" fill="#ffffff" stroke="#334155" stroke-width="3"/>
+  <text x="600" y="179" text-anchor="middle" class="label">Arnés / aplicación</text>
+  <rect x="470" y="205" width="260" height="74" rx="14" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+  <text x="600" y="235" text-anchor="middle" class="label">Instrucciones</text>
+  <text x="600" y="261" text-anchor="middle" class="small">Reglas persistentes que el arnés carga</text>
+  <text x="600" y="322" text-anchor="middle" class="body">Construye la entrada del modelo</text>
+  <text x="600" y="352" text-anchor="middle" class="small">Su efecto depende de que se descubran e incluyan</text>
+
+  <rect x="855" y="160" width="290" height="150" rx="22" fill="#ede9fe" stroke="#7c3aed" stroke-width="2"/>
+  <text x="1000" y="205" text-anchor="middle" class="label">Modelo</text>
+  <text x="1000" y="239" text-anchor="middle" class="body">Interpreta la entrada</text>
+  <text x="1000" y="269" text-anchor="middle" class="body">y genera una respuesta</text>
+
+  <rect x="835" y="425" width="330" height="150" rx="20" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+  <text x="1000" y="466" text-anchor="middle" class="label">Herramientas y permisos</text>
+  <text x="1000" y="500" text-anchor="middle" class="body">Operaciones que el arnés expone</text>
+  <text x="1000" y="532" text-anchor="middle" class="small">Lectura, escritura, red, terminal…</text>
+  <text x="1000" y="557" text-anchor="middle" class="small">Se implementan y controlan aparte</text>
+
+  <path d="M355 173 H424" class="arrow"/>
+  <path d="M355 340 C390 340 395 260 424 260" class="arrow"/>
+  <path d="M770 260 H847" class="arrow"/>
+  <path d="M1000 310 V417" class="arrow"/>
+  <path d="M835 500 C790 500 794 376 770 376" class="dash"/>
+  <text x="790" y="463" text-anchor="middle" class="small">solo si el arnés conecta</text>
+
+  <rect x="55" y="500" width="700" height="88" rx="16" fill="#fff7ed" stroke="#ea580c" stroke-width="2"/>
+  <text x="405" y="537" text-anchor="middle" class="label">Una instrucción puede guiar; no concede acceso por sí sola</text>
+  <text x="405" y="566" text-anchor="middle" class="small">Los permisos deben aplicarse en las herramientas y en el entorno de ejecución.</text>
+</svg>

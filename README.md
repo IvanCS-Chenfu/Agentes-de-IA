@@ -42,3 +42,5 @@ El apartado 2.7 incluye `7_comparar_compute.py`, un conjunto fijo de ocho proble
 El subapartado 3.2 añade `2_agente_qwen.py`: un bucle Qwen/Ollama que valida tool calls y pide aprobación antes de leer archivos confinados a su carpeta. La guía y `2_resultados_agente_qwen.json` documentan el self-check simulado y una ejecución real autorizada.
 
 El subapartado 3.3 documenta la escritura revisable de Qwen, un diff defectuoso denegado y la comparación de código con GPT-6 Luna mediante Codex CLI. Las dos versiones de suma están en la carpeta del ejercicio y se ejecutan en el 3.4.
+
+El subapartado 4.1 incluye `1_comparar_instrucciones.py`: compara una regla de proyecto en Qwen/Ollama y Codex CLI, con y sin archivo de instrucciones y ante una petición en conflicto. La carpeta del ejercicio conserva la guía y respuestas/métricas sintéticas; la carpeta de figuras incluye un diagrama que separa instrucciones, contexto, herramientas y permisos.
