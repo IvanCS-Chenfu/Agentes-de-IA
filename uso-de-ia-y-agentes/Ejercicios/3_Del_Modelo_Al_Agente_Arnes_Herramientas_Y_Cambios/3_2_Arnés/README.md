@@ -250,4 +250,4 @@ El resultado completo por consulta y método está en `6_resultados_rag_avanzado
 
 ## Extensión del apartado 4.3 — instrucciones de proyecto
 
-`2_agente_qwen.py` lee `COMPORTAMIENTO.md` desde este workspace al iniciar cada conversación y lo añade al mensaje `system` enviado a Ollama. Puedes omitirlo con `--without-comportamiento`. El archivo es una convención del arnés; Qwen/Ollama no lo descubren por el nombre. La explicación, el ejercicio comparativo de tres condiciones y los resultados están en la [guía del apartado 4](../../4_Instrucciones_De_Proyecto_Y_Skills/README.md#43-comportamientomd-en-el-arnes-de-qwen).
+`2_agente_qwen.py` lee `COMPORTAMIENTO.md` desde este workspace al iniciar cada conversación y lo añade al mensaje `system` enviado a Ollama. Puedes omitirlo con `--without-comportamiento`. El archivo es una convención del arnés; Qwen/Ollama no lo descubren por el nombre. La explicación, el ejercicio comparativo de tres condiciones y los resultados están en la [guía del apartado 4](../../4_Instrucciones_De_Proyecto_Y_Skills/README.md#43-comportamientomd-en-el-arnés-de-qwen).
