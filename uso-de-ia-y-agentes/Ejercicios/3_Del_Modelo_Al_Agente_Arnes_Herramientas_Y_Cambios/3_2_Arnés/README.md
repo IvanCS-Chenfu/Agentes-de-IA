@@ -99,10 +99,36 @@ Para generar el ejemplo de suma:
 python3 2_agente_qwen.py --enable-write --message 'Crea 3_suma.py con una función sumar(a, b) y un programa de consola que reciba dos números y muestre su suma. Usa argparse y Python estándar. No lo ejecutes.'
 ```
 
-Qwen creó [`3_suma.py`](3_suma.py) con `sumar(a, b)` y una interfaz de consola con dos argumentos numéricos. La configuración, el diff aprobado y las mediciones están en [`3_resultados_edicion.json`](3_resultados_edicion.json). La primera llamada tardó 83,762 s de pared (83,669 s informados por Ollama). El archivo aprobado tiene 442 bytes y SHA-256 `8220a82ec158ab50acec546de0835941183dd42e2d57df58d9354fcfe426770a`. Se leyó con permiso y la sintaxis pasó; no se ejecutó. La ejecución con `12` y `15` queda para el subapartado 3.4.
+Qwen creó [`3_suma.py`](3_suma.py) con `sumar(a, b)` y una interfaz de consola con dos argumentos numéricos. La configuración, el diff aprobado y las mediciones están en [`3_resultados_edicion.json`](3_resultados_edicion.json). La primera llamada tardó 83,762 s de pared (83,669 s informados por Ollama). El archivo aprobado tiene 442 bytes y SHA-256 `8220a82ec158ab50acec546de0835941183dd42e2d57df58d9354fcfe426770a`. Se leyó con permiso y su sintaxis pasó. En el subapartado 3.4 ambos programas se ejecutan dentro del sandbox con los valores `12` y `15`.
 
 En una segunda sesión real, Qwen leyó el archivo con permiso, propuso `escribir_archivo` con el contenido idéntico, recibió `unchanged=true` y respondió al resultado. No hubo escritura nueva en ese ciclo. Los tiempos por turno, el tiempo de herramientas (que incluye la espera de aprobación) y las limitaciones están en el JSON.
 
 En otra edición, Qwen propuso añadir tipos, pero el diff también alteraba la guarda `if __name__ == "__main__":`. La escritura se denegó después de revisar el diff y el archivo quedó intacto; la respuesta final de Qwen describió mal ese cambio. Este caso muestra el valor de revisar el parche y verificar el estado en disco.
 
-Como comparación de código, GPT-6 Luna mediante Codex CLI 0.177.4 recibió la misma especificación en sesión efímera y sandbox `read-only`. Devolvió el programa en su respuesta, sin acceder a archivos ni ejecutar comandos. Tras autorización del usuario, esa salida se guardó como [`3_suma_codex.py`](3_suma_codex.py); Codex no escribió directamente el archivo. Ambos programas pasaron parseo sintáctico, pero ninguno se ejecutó. El usuario decidió no hacer un vídeo para este subapartado.
+Como comparación de código, GPT-6 Luna mediante Codex CLI 0.177.4 recibió la misma especificación en sesión efímera y sandbox `read-only`. Devolvió el programa en su respuesta, sin acceder a archivos ni ejecutar comandos. Tras autorización del usuario, esa salida se guardó como [`3_suma_codex.py`](3_suma_codex.py); Codex no escribió directamente el archivo. Ambos programas pasaron parseo sintáctico. El usuario decidió no hacer un vídeo para este subapartado.
+
+## 3.4 — Terminal, permisos y supervisión
+
+El modo de terminal está desactivado por defecto. Se activa con `--enable-terminal`; no ofrece una shell general, sino cuatro operaciones cerradas: listar (`ls`), leer el dato sintético, ejecutar `3_suma.py` con dos números y ejecutar `3_suma_codex.py` con dos números. Cada solicitud válida muestra el propósito, el comando, el directorio, el aislamiento y los límites, y requiere una aprobación explícita nueva.
+
+El arnés valida los argumentos antes de pedir permiso. Pasa una lista de argumentos a `subprocess` con `shell=False`, fija el workspace de este ejercicio y lanza bubblewrap sin red. El workspace se monta de solo lectura y solo se expone el archivo que necesita cada operación; `/tmp` es efímero y las variables de entorno se limpian. Hay un timeout de 5 s y un límite de salida de 4096 bytes por canal. Si bubblewrap no puede crear los namespaces requeridos, la ejecución falla cerrada; no se lanza el comando directamente como alternativa.
+
+### Repetir la prueba
+
+Con Ollama ya iniciado como se describe arriba:
+
+```bash
+python3 2_agente_qwen.py --self-check
+python3 2_agente_qwen.py --enable-terminal --max-steps 10 \
+  --message 'Lista el workspace, lee dato_sintetico.txt y ejecuta 3_suma.py y 3_suma_codex.py con 12 y 15.'
+```
+
+La prueba real usó Ollama 0.40.21, Qwen3.5 9B `Q4_K_M`, CPU, contexto 4096, temperatura 0, `think=false` y `num_predict=256`. Qwen pidió aprobación para cada operación. `ls`, la lectura del dato y ambas sumas terminaron con código 0; las salidas de las sumas fueron `12.0 + 15.0 = 27.0`. El dato leído decía `LIMA-482` y `brújula azul`. La respuesta final de Qwen quedó incompleta al empezar a describir el cuarto paso, aunque la herramienta había terminado correctamente. Por eso las salidas y códigos de retorno se verificaron con una ejecución directa repetida del mismo runner aislado.
+
+El archivo [`4_resultados_terminal.json`](4_resultados_terminal.json) conserva las salidas, métricas y rechazos. En una repetición directa limpia, los procesos tardaron 0,013358 s para `ls`, 0,011776 s para leer el archivo, 0,063847 s para el programa de Qwen y 0,057560 s para el programa guardado desde Codex. Los tiempos de cada herramienta dentro del diálogo (17,873 s; 21,700 s; 15,304 s; 36,776 s) incluyen la espera de aprobación y no deben interpretarse como duración del proceso. Las cinco llamadas de modelo tardaron 55,945 s, 18,047 s, 27,234 s, 34,035 s y 87,980 s.
+
+Se rechazaron antes de lanzar procesos `python3 -c ...`, `cat ../dato_sintetico.txt`, `rm -rf *` y un argumento numérico con `12;id`. En un primer intento, las restricciones de la sesión impidieron crear el namespace de red y bubblewrap falló antes de ejecutar; al repetir con permisos del sistema anfitrión para crear el aislamiento, las cuatro operaciones permitidas funcionaron. El archivo JSON detalla ambas observaciones. No se forzaron en un proceso real el timeout ni el límite de salida; se documentan como protecciones configuradas, no como efectos medidos en esta prueba.
+
+También se pidió a GPT-6 Luna mediante Codex CLI 0.177.4 que ejecutara los dos mismos comandos con sandbox `read-only` y sesión efímera. Informó código 0 y `12.0 + 15.0 = 27.0` en ambos. En esa sesión no solicitó aprobación individual por comando; eso refleja la política y la interfaz concretas de esa ejecución, no todas las configuraciones de Codex. Informó 4546 tokens para el turno; sus tiempos de `0 ms` no se comparan con los del runner local.
+
+El agente no escribió archivos mediante la terminal: el sandbox de ejecución es de solo lectura. La escritura sigue usando `escribir_archivo` con permisos y diff separados, según el 3.3.

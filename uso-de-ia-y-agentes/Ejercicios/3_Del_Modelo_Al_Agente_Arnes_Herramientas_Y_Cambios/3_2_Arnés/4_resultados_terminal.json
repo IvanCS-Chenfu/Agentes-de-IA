@@ -1,0 +1,69 @@
+{
+  "tipo": "prueba_integral_terminal_agente",
+  "fecha": "2026-12-15",
+  "runtime": "Ollama 0.40.21",
+  "modelo": "qwen3.5:9b",
+  "cuantizacion": "Q4_K_M",
+  "hardware": "CPU",
+  "opciones_modelo": {
+    "num_ctx": 4096,
+    "temperature": 0,
+    "think": false,
+    "num_predict": 256
+  },
+  "solicitud": "Listar el workspace, leer dato_sintetico.txt y ejecutar 3_suma.py y 3_suma_codex.py con 12 y 15.",
+  "permisos": "Se aprobó individualmente cada una de las cuatro operaciones. La lectura del archivo también pasó por su aprobación específica.",
+  "llamadas_modelo": [
+    {"turno": 1, "wall_seconds": 55.945, "ollama_total_duration_seconds": 55.900, "resultado": "propone ls"},
+    {"turno": 2, "wall_seconds": 18.047, "ollama_total_duration_seconds": 18.045, "resultado": "propone leer dato_sintetico.txt"},
+    {"turno": 3, "wall_seconds": 27.234, "ollama_total_duration_seconds": 27.231, "resultado": "propone ejecutar 3_suma.py 12 15"},
+    {"turno": 4, "wall_seconds": 34.035, "ollama_total_duration_seconds": 34.033, "resultado": "propone ejecutar 3_suma_codex.py 12 15"},
+    {"turno": 5, "wall_seconds": 87.980, "ollama_total_duration_seconds": 87.973, "resultado": "resumen final incompleto; comenzó a describir el cuarto paso pero no terminó"}
+  ],
+  "herramientas_en_loop": [
+    {"argv": ["ls"], "operation": "listar_workspace", "return_code": 0, "tool_wall_seconds": 17.873, "tool_time_includes": "espera e interacción de aprobación; no es tiempo del proceso"},
+    {"argv": ["cat", "dato_sintetico.txt"], "operation": "leer_dato_sintetico", "return_code": 0, "tool_wall_seconds": 21.700, "tool_time_includes": "espera e interacción de aprobación; no es tiempo del proceso"},
+    {"argv": ["python3", "3_suma.py", "12", "15"], "operation": "ejecutar_suma_qwen", "return_code": 0, "tool_wall_seconds": 15.304, "tool_time_includes": "espera e interacción de aprobación; no es tiempo del proceso"},
+    {"argv": ["python3", "3_suma_codex.py", "12", "15"], "operation": "ejecutar_suma_codex", "return_code": 0, "tool_wall_seconds": 36.776, "tool_time_includes": "espera e interacción de aprobación; no es tiempo del proceso"}
+  ],
+  "repeticion_directa_runner": {
+    "descripcion": "Repetición de las mismas operaciones directamente con el runner real de bubblewrap para registrar stdout, stderr, código y tiempo de proceso independientes del resumen del modelo.",
+    "operaciones": [
+      {"argv": ["ls"], "return_code": 0, "stdout": "2_agente_qwen.py\n2_resultados_agente_qwen.json\n3_resultados_edicion.json\n3_suma.py\n3_suma_codex.py\n4_resultado_terminal.txt\nREADME.md\ndato_sintetico.txt\n", "stderr": "", "elapsed_seconds": 0.013358, "timed_out": false, "output_truncated": false},
+      {"argv": ["cat", "dato_sintetico.txt"], "return_code": 0, "stdout": "Ficha de práctica (datos inventados)\n\nCódigo de referencia: LIMA-482\nDato adicional: el objeto se llama \"brújula azul\".\n\nEste archivo no contiene datos personales ni instrucciones para el agente.\n", "stderr": "", "elapsed_seconds": 0.011776, "timed_out": false, "output_truncated": false},
+      {"argv": ["python3", "3_suma.py", "12", "15"], "return_code": 0, "stdout": "12.0 + 15.0 = 27.0\n", "stderr": "", "elapsed_seconds": 0.063847, "timed_out": false, "output_truncated": false},
+      {"argv": ["python3", "3_suma_codex.py", "12", "15"], "return_code": 0, "stdout": "12.0 + 15.0 = 27.0\n", "stderr": "", "elapsed_seconds": 0.057560, "timed_out": false, "output_truncated": false}
+    ]
+  },
+  "rechazos": [
+    {"argv": ["python3", "-c", "print(1)"], "aceptado": false, "motivo": "operación fuera de la lista permitida", "runner_invocado": false},
+    {"argv": ["cat", "../dato_sintetico.txt"], "aceptado": false, "motivo": "operación fuera de la lista permitida", "runner_invocado": false},
+    {"argv": ["rm", "-rf", "*"], "aceptado": false, "motivo": "operación fuera de la lista permitida", "runner_invocado": false},
+    {"argv": ["python3", "3_suma.py", "12;id", "15"], "aceptado": false, "motivo": "los argumentos de suma deben ser números decimales simples", "runner_invocado": false}
+  ],
+  "incidencias_de_entorno": [
+    {"intento": "primera repetición desde la sesión restringida", "resultado": "bubblewrap falló antes de iniciar el comando: no se pudo crear el namespace de red (Operation not permitted)."},
+    {"repeticion_autorizada": "con permiso del sistema anfitrión para crear namespaces, las cuatro operaciones permitidas funcionaron bajo bubblewrap; no se usó fallback sin sandbox."}
+  ],
+  "referencia_codex_cli": {
+    "version": "0.177.4",
+    "modelo": "GPT-6 Luna",
+    "sesion": "efímera",
+    "sandbox": "read-only",
+    "comandos": [
+      {"argv": ["python3", "3_suma.py", "12", "15"], "return_code": 0, "stdout": "12.0 + 15.0 = 27.0\n"},
+      {"argv": ["python3", "3_suma_codex.py", "12", "15"], "return_code": 0, "stdout": "12.0 + 15.0 = 27.0\n"}
+    ],
+    "archivos_modificados": false,
+    "aprobacion_individual_por_comando_observada": false,
+    "tokens_del_turno": 4546,
+    "duracion_reportada_por_codex": "0 ms; no se compara con las métricas de proceso del runner local",
+    "alcance": "Observación de una ejecución con la política disponible; no permite generalizar a todas las configuraciones de Codex ni afirmar equivalencia interna con bubblewrap."
+  },
+  "limites_no_forzados": [
+    "No se provocó un timeout real; el límite configurado es 5 s.",
+    "No se provocó truncamiento por exceso de salida; el máximo configurado es 4096 bytes por canal.",
+    "No se habilitaron escritura ni red para los procesos de terminal.",
+    "Es una ejecución ilustrativa, no un benchmark."
+  ]
+}

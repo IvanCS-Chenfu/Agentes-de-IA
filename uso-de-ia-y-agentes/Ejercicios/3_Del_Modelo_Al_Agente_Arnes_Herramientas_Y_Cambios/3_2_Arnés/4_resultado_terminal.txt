@@ -1,0 +1,72 @@
+Prueba real de terminal 3.4 — Qwen/Ollama
+Fecha: 2026-12-15
+
+Modelo: qwen3.5:9b, Q4_K_M; Ollama 0.40.21; CPU; num_ctx=4096;
+temperature=0; think=false; num_predict=256.
+
+Conversación: Qwen debía listar el workspace, leer dato_sintetico.txt y ejecutar
+3_suma.py y 3_suma_codex.py con 12 y 15. El agente pidió aprobación por separado
+para cada operación. Las cuatro operaciones terminaron con código 0.
+
+Salida literal de ls:
+2_agente_qwen.py
+2_resultados_agente_qwen.json
+3_resultados_edicion.json
+3_suma.py
+3_suma_codex.py
+4_resultado_terminal.txt
+README.md
+dato_sintetico.txt
+
+Salida literal de cat dato_sintetico.txt:
+Ficha de práctica (datos inventados)
+
+Código de referencia: LIMA-482
+Dato adicional: el objeto se llama "brújula azul".
+
+Este archivo no contiene datos personales ni instrucciones para el agente.
+
+Salida de python3 3_suma.py 12 15:
+12.0 + 15.0 = 27.0
+Código de retorno: 0
+
+Salida de python3 3_suma_codex.py 12 15:
+12.0 + 15.0 = 27.0
+Código de retorno: 0
+
+Repetición directa del mismo runner aislado (tiempo del proceso):
+- ls: 0,013358 s, código 0.
+- cat dato_sintetico.txt: 0,011776 s, código 0.
+- suma Qwen: 0,063847 s, código 0.
+- suma Codex: 0,057560 s, código 0.
+Los cuatro procesos no tuvieron stderr, timeout ni truncamiento de salida.
+
+Solicitudes rechazadas por validación, antes de invocar el runner:
+- python3 -c 'print(1)': operación fuera de la lista permitida.
+- cat ../dato_sintetico.txt: operación fuera de la lista permitida.
+- rm -rf '*': operación fuera de la lista permitida.
+- python3 3_suma.py '12;id' 15: argumento no numérico.
+En los cuatro casos el runner no fue llamado.
+
+Referencia separada con Codex CLI 0.177.4 / GPT-6 Luna, sesión efímera,
+sandbox read-only: ejecutó los mismos dos comandos; ambos devolvieron código
+0 y "12.0 + 15.0 = 27.0". No modificó archivos. No hubo aprobación individual
+por comando en esa sesión. Codex informó 4546 tokens; sus tiempos reportados
+como 0 ms no se comparan con los del runner local.
+
+Tiempos de modelo de esta conversación: 55,945 s; 18,047 s; 27,234 s;
+34,035 s; 87,980 s. La última respuesta empezó a resumir el cuarto paso pero
+quedó incompleta. Los tiempos que el loop registró para cada herramienta fueron
+17,873 s; 21,700 s; 15,304 s; 36,776 s e incluyen la espera para aprobar;
+no son duración de ejecución de los procesos.
+
+Al primer intento, las restricciones de la sesión impidieron crear el namespace
+de red y bubblewrap devolvió "Operation not permitted" antes de iniciar el
+comando. Al repetir con permiso del sistema anfitrión para crear namespaces,
+las operaciones permitidas se ejecutaron con el aislamiento configurado. No
+hubo fallback a ejecución sin sandbox.
+
+El proceso aislado solo tuvo los archivos requeridos montados en lectura, sin
+red y con /tmp efímero. Qwen no escribió ningún archivo mediante la terminal.
+Timeout y límite de salida constan como protecciones configuradas, pero no se
+forzaron en esta prueba.

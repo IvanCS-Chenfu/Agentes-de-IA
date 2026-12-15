@@ -12,8 +12,14 @@ import argparse
 import difflib
 import hashlib
 import json
+import math
 import os
+import re
+import selectors
+import shlex
+import signal
 import stat
+import subprocess
 import sys
 import tempfile
 import time
@@ -27,6 +33,9 @@ OLLAMA_CHAT_URL = "http://127.0.0.1:11434/api/chat"
 DEFAULT_MODEL = "qwen3.5:9b"
 MAX_FILE_BYTES = 16_000
 DEFAULT_MAX_STEPS = 4
+COMMAND_TIMEOUT_SECONDS = 5.0
+MAX_COMMAND_OUTPUT_BYTES = 4_096
+BWRAP_PATH = "/usr/bin/bwrap"
 
 TOOL_SCHEMA = [
     {
@@ -89,6 +98,42 @@ WRITE_SYSTEM_MESSAGE = (
     "separados para leer y escribir. No solicites ejecutar el código."
 )
 
+TERMINAL_TOOL_SCHEMA = {
+    "type": "function",
+    "function": {
+        "name": "ejecutar_comando",
+        "description": (
+            "Solicita una operación de terminal de la lista permitida: ls; "
+            "cat dato_sintetico.txt; o python3 3_suma.py/3_suma_codex.py "
+            "<a> <b>. La persona aprueba cada ejecución."
+        ),
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "argv": {
+                    "type": "array",
+                    "items": {"type": "string"},
+                    "description": "Argumentos exactos, sin shell, tuberías ni redirecciones.",
+                },
+                "purpose": {
+                    "type": "string",
+                    "description": "Motivo breve de la ejecución.",
+                },
+            },
+            "required": ["argv", "purpose"],
+            "additionalProperties": False,
+        },
+    },
+}
+
+TERMINAL_SYSTEM_MESSAGE = (
+    " Si la persona solicita usar el terminal, pide ejecutar_comando con "
+    "argv exactos. Solo están permitidos ls, cat dato_sintetico.txt y "
+    "python3 3_suma.py/3_suma_codex.py con dos argumentos decimales. "
+    "No solicites shell, comandos encadenados, redirecciones, otras rutas ni "
+    "ejecución de otros programas. Espera el resultado antes de describirlo."
+)
+
 
 def log(message: str) -> None:
     print(f"[arnés] {message}")
@@ -136,6 +181,226 @@ def ask_write_permission(relative_path: str, diff_text: str) -> bool:
         print()
         return False
     return answer in {"s", "si", "sí", "y", "yes"}
+
+
+def ask_command_permission(request: dict[str, Any]) -> bool:
+    """Pide aprobación para una invocación ya validada y completamente visible."""
+    print(f"\nPermiso requerido: ejecutar {request['display']}")
+    print(f"Motivo: {request['purpose']}")
+    print(f"Directorio de trabajo: {WORKSPACE}")
+    print("Aislamiento: bubblewrap, workspace de solo lectura, red aislada")
+    print(f"Límite: {COMMAND_TIMEOUT_SECONDS:.0f} s; salida máxima {MAX_COMMAND_OUTPUT_BYTES} bytes por canal")
+    try:
+        answer = input("¿Autorizas esta ejecución? [s/N]: ").strip().lower()
+    except (EOFError, KeyboardInterrupt):
+        print()
+        return False
+    return answer in {"s", "si", "sí", "y", "yes"}
+
+
+def validate_command_request(raw_argv: Any, purpose: Any) -> tuple[dict[str, Any] | None, str | None]:
+    """Acepta solo operaciones cerradas; nunca interpreta una cadena de shell."""
+    if not isinstance(raw_argv, list) or not raw_argv or len(raw_argv) > 4:
+        return None, "argv debe ser una lista de 1 a 4 cadenas"
+    if any(not isinstance(item, str) or not item or len(item) > 64 for item in raw_argv):
+        return None, "cada argumento debe ser texto no vacío de hasta 64 caracteres"
+    if not isinstance(purpose, str) or not purpose.strip() or len(purpose) > 160:
+        return None, "purpose debe ser texto de 1 a 160 caracteres"
+    if any(ord(char) < 32 or ord(char) == 127 for char in purpose):
+        return None, "purpose no admite caracteres de control"
+
+    if raw_argv == ["ls"]:
+        command = ["/usr/bin/ls", "-1"]
+        operation = "listar_workspace"
+    elif raw_argv == ["cat", "dato_sintetico.txt"]:
+        command = ["/usr/bin/cat", "dato_sintetico.txt"]
+        operation = "leer_dato_sintetico"
+    elif (
+        len(raw_argv) == 4
+        and raw_argv[0] == "python3"
+        and raw_argv[1] in {"3_suma.py", "3_suma_codex.py"}
+    ):
+        number_pattern = re.compile(r"-?\d{1,12}(?:\.\d{1,12})?\Z")
+        for token in raw_argv[2:]:
+            if not number_pattern.fullmatch(token):
+                return None, "los argumentos de suma deben ser números decimales simples"
+            if not math.isfinite(float(token)) or abs(float(token)) > 1_000_000_000:
+                return None, "los números deben ser finitos y su valor absoluto no superar 1e9"
+        script = raw_argv[1]
+        command = ["/usr/bin/python3", f"/workspace/{script}", *raw_argv[2:]]
+        operation = "ejecutar_suma_qwen" if script == "3_suma.py" else "ejecutar_suma_codex"
+    else:
+        return None, "operación fuera de la lista permitida"
+
+    return {
+        "operation": operation,
+        "display": shlex.join(raw_argv),
+        "purpose": purpose.strip(),
+        "command": command,
+    }, None
+
+
+def _terminate_process_group(process: subprocess.Popen[bytes]) -> None:
+    try:
+        os.killpg(process.pid, signal.SIGTERM)
+    except ProcessLookupError:
+        return
+    try:
+        process.wait(timeout=0.2)
+    except subprocess.TimeoutExpired:
+        try:
+            os.killpg(process.pid, signal.SIGKILL)
+        except ProcessLookupError:
+            pass
+
+
+def run_sandboxed_command(request: dict[str, Any]) -> dict[str, Any]:
+    """Ejecuta argv validado en un namespace sin red y con workspace de solo lectura."""
+    if not sys.platform.startswith("linux"):
+        return {"ok": False, "error": "la ejecución aislada requiere Linux"}
+    if not Path(BWRAP_PATH).is_file():
+        return {"ok": False, "error": "bubblewrap no está instalado; no se ejecutó el comando"}
+
+    workspace_mounts = ["--dir", "/workspace"]
+    if request["operation"] == "listar_workspace":
+        workspace_mounts.extend(["--ro-bind", str(WORKSPACE), "/workspace"])
+    elif request["operation"] == "leer_dato_sintetico":
+        workspace_mounts.extend([
+            "--ro-bind",
+            str(WORKSPACE / "dato_sintetico.txt"),
+            "/workspace/dato_sintetico.txt",
+        ])
+    else:
+        script_name = Path(request["command"][1]).name
+        workspace_mounts.extend([
+            "--ro-bind",
+            str(WORKSPACE / script_name),
+            f"/workspace/{script_name}",
+        ])
+
+    sandbox_command = [
+        BWRAP_PATH,
+        "--die-with-parent",
+        "--unshare-net",
+        "--unshare-pid",
+        "--ro-bind", "/usr", "/usr",
+        "--symlink", "usr/bin", "/bin",
+        "--symlink", "usr/lib", "/lib",
+        "--symlink", "usr/lib64", "/lib64",
+        "--proc", "/proc",
+        "--dev", "/dev",
+        "--tmpfs", "/tmp",
+        *workspace_mounts,
+        "--chdir", "/workspace",
+        "--clearenv",
+        "--setenv", "PATH", "/usr/bin:/bin",
+        "--setenv", "PYTHONDONTWRITEBYTECODE", "1",
+        "--",
+        *request["command"],
+    ]
+    started = time.perf_counter()
+    try:
+        process = subprocess.Popen(
+            sandbox_command,
+            cwd=WORKSPACE,
+            env={"PATH": "/usr/bin:/bin", "PYTHONDONTWRITEBYTECODE": "1"},
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            shell=False,
+            close_fds=True,
+            start_new_session=True,
+        )
+    except OSError as exc:
+        return {"ok": False, "error": f"no se pudo iniciar el sandbox: {exc}"}
+
+    selector = selectors.DefaultSelector()
+    buffers = {"stdout": bytearray(), "stderr": bytearray()}
+    for name, stream in (("stdout", process.stdout), ("stderr", process.stderr)):
+        assert stream is not None
+        os.set_blocking(stream.fileno(), False)
+        selector.register(stream, selectors.EVENT_READ, name)
+
+    deadline = started + COMMAND_TIMEOUT_SECONDS
+    timed_out = False
+    truncated = False
+    try:
+        while selector.get_map():
+            remaining = deadline - time.perf_counter()
+            if remaining <= 0:
+                timed_out = True
+                _terminate_process_group(process)
+                break
+            events = selector.select(min(remaining, 0.1))
+            for key, _ in events:
+                name = key.data
+                capacity = MAX_COMMAND_OUTPUT_BYTES - len(buffers[name])
+                chunk = os.read(key.fd, min(1024, capacity + 1))
+                if not chunk:
+                    selector.unregister(key.fileobj)
+                    key.fileobj.close()
+                    continue
+                buffers[name].extend(chunk[:capacity])
+                if len(chunk) > capacity:
+                    truncated = True
+                    _terminate_process_group(process)
+                    break
+            if timed_out or truncated:
+                break
+        if timed_out or truncated:
+            for key in list(selector.get_map().values()):
+                selector.unregister(key.fileobj)
+                key.fileobj.close()
+        try:
+            return_code = process.wait(timeout=0.5)
+        except subprocess.TimeoutExpired:
+            _terminate_process_group(process)
+            return_code = process.wait(timeout=0.5)
+    finally:
+        selector.close()
+        for stream in (process.stdout, process.stderr):
+            if stream is not None and not stream.closed:
+                stream.close()
+
+    elapsed = time.perf_counter() - started
+    return {
+        "ok": not timed_out and not truncated and return_code == 0,
+        "operation": request["operation"],
+        "return_code": return_code,
+        "stdout": buffers["stdout"].decode("utf-8", errors="replace"),
+        "stderr": buffers["stderr"].decode("utf-8", errors="replace"),
+        "timed_out": timed_out,
+        "output_truncated": truncated,
+        "elapsed_seconds": round(elapsed, 6),
+        "sandbox": "bubblewrap; sin red; workspace de solo lectura; /tmp efímero",
+    }
+
+
+def execute_command_after_permission(
+    argv: Any,
+    purpose: Any,
+    *,
+    approve: Callable[[dict[str, Any]], bool] = ask_command_permission,
+    runner: Callable[[dict[str, Any]], dict[str, Any]] = run_sandboxed_command,
+) -> dict[str, Any]:
+    request, error = validate_command_request(argv, purpose)
+    if error or request is None:
+        return {"ok": False, "error": error or "solicitud de comando inválida"}
+    if not approve(request):
+        log(f"DENEGADA: no se ejecutó {request['display']}")
+        return {"ok": False, "denied": True, "error": "ejecución denegada por la persona"}
+    simulated = runner is not run_sandboxed_command
+    log(f"SIMULACIÓN de ejecución: {request['display']}" if simulated else f"EJECUTANDO en sandbox: {request['display']}")
+    result = runner(request)
+    if simulated:
+        log("RUNNER simulado; no se inició ningún proceso")
+    elif result.get("timed_out"):
+        log(f"TIMEOUT tras {COMMAND_TIMEOUT_SECONDS:.0f} s; proceso terminado")
+    elif result.get("output_truncated"):
+        log("SALIDA LIMITADA; proceso terminado al superar el máximo")
+    else:
+        log(f"PROCESO finalizado con código {result.get('return_code')}")
+    return result
 
 
 def read_file_after_permission(
@@ -359,7 +624,12 @@ def write_file_after_permission(
     }
 
 
-def validate_tool_call(call: Any, *, allow_write: bool = False) -> tuple[dict[str, Any] | None, str | None]:
+def validate_tool_call(
+    call: Any,
+    *,
+    allow_write: bool = False,
+    allow_terminal: bool = False,
+) -> tuple[dict[str, Any] | None, str | None]:
     if not isinstance(call, dict):
         return None, "la llamada no es un objeto"
     function = call.get("function")
@@ -371,6 +641,8 @@ def validate_tool_call(call: Any, *, allow_write: bool = False) -> tuple[dict[st
         allowed_arguments = {"path"}
     elif name == "escribir_archivo" and allow_write:
         allowed_arguments = {"path", "content"}
+    elif name == "ejecutar_comando" and allow_terminal:
+        allowed_arguments = {"argv", "purpose"}
     else:
         return None, f"herramienta no registrada: {name!r}"
     if not isinstance(arguments, dict):
@@ -378,6 +650,11 @@ def validate_tool_call(call: Any, *, allow_write: bool = False) -> tuple[dict[st
     if set(arguments) != allowed_arguments:
         expected = " y ".join(f"'{key}'" for key in sorted(allowed_arguments))
         return None, f"argumentos inválidos: se exigen únicamente {expected}"
+    if name == "ejecutar_comando":
+        _, command_error = validate_command_request(arguments.get("argv"), arguments.get("purpose"))
+        if command_error:
+            return None, command_error
+        return {"name": name, "arguments": arguments}, None
     _, path_error = validate_relative_path(arguments.get("path"))
     if path_error:
         return None, f"argumento path inválido: {path_error}"
@@ -427,12 +704,18 @@ def run_agent(
     reader: Callable[[Path], str] | None = None,
     writer: Callable[[Path, str], None] | None = None,
     enable_write: bool = False,
+    enable_terminal: bool = False,
+    approve_command: Callable[[dict[str, Any]], bool] = ask_command_permission,
+    command_runner: Callable[[dict[str, Any]], dict[str, Any]] = run_sandboxed_command,
 ) -> str:
     if not 1 <= max_steps <= 10:
         raise ValueError("max_steps debe estar entre 1 y 10")
 
+    system_message = WRITE_SYSTEM_MESSAGE if enable_write else SYSTEM_MESSAGE
+    if enable_terminal:
+        system_message += TERMINAL_SYSTEM_MESSAGE
     messages: list[dict[str, Any]] = [
-        {"role": "system", "content": WRITE_SYSTEM_MESSAGE if enable_write else SYSTEM_MESSAGE},
+        {"role": "system", "content": system_message},
         {"role": "user", "content": prompt},
     ]
 
@@ -472,7 +755,11 @@ def run_agent(
 
         tool_results: list[dict[str, str]] = []
         for call in calls:
-            normalized, call_error = validate_tool_call(call, allow_write=enable_write)
+            normalized, call_error = validate_tool_call(
+                call,
+                allow_write=enable_write,
+                allow_terminal=enable_terminal,
+            )
             if call_error:
                 log(f"RECHAZADA antes de pedir permiso: {call_error}")
                 raw_function = call.get("function") if isinstance(call, dict) else None
@@ -485,7 +772,7 @@ def run_agent(
             started_tool = time.perf_counter()
             if normalized["name"] == "leer_archivo":
                 result = read_file_after_permission(args["path"], approve=approve, reader=reader)
-            else:
+            elif normalized["name"] == "escribir_archivo":
                 result = write_file_after_permission(
                     args["path"],
                     args["content"],
@@ -493,6 +780,13 @@ def run_agent(
                     approve_write=approve_write,
                     reader=reader,
                     writer=writer,
+                )
+            else:
+                result = execute_command_after_permission(
+                    args["argv"],
+                    args["purpose"],
+                    approve=approve_command,
+                    runner=command_runner,
                 )
             tool_seconds = time.perf_counter() - started_tool
             log(f"HERRAMIENTA terminó en {tool_seconds:.3f} s (incluye la espera del permiso)")
@@ -540,6 +834,24 @@ def fake_write_tool_response(path: str, content: str) -> dict[str, Any]:
                     "function": {
                         "name": "escribir_archivo",
                         "arguments": {"path": path, "content": content},
+                    }
+                }
+            ],
+        },
+        "total_duration": 10_000_000,
+    }
+
+
+def fake_command_tool_response(argv: list[str], purpose: str = "prueba") -> dict[str, Any]:
+    return {
+        "message": {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+                {
+                    "function": {
+                        "name": "ejecutar_comando",
+                        "arguments": {"argv": argv, "purpose": purpose},
                     }
                 }
             ],
@@ -664,6 +976,80 @@ def self_check() -> int:
     assert parsed is None and error and "únicamente 'path'" in error
     print("[OK] argumentos adicionales rechazados por el esquema")
 
+    parsed, error = validate_tool_call(
+        {
+            "function": {
+                "name": "ejecutar_comando",
+                "arguments": {"argv": ["python3", "-c", "print(1)"], "purpose": "prueba"},
+            }
+        },
+        allow_terminal=True,
+    )
+    assert parsed is None and error and "lista permitida" in error
+    print("[OK] órdenes Python arbitrarias rechazadas antes de pedir permiso")
+
+    for allowed_argv, expected_operation in (
+        (["ls"], "listar_workspace"),
+        (["cat", "dato_sintetico.txt"], "leer_dato_sintetico"),
+    ):
+        command, command_error = validate_command_request(allowed_argv, "comprobación simulada")
+        assert command and not command_error and command["operation"] == expected_operation
+    command, command_error = validate_command_request(
+        ["cat", "../secreto.txt"], "comprobación simulada"
+    )
+    assert command is None and command_error
+    print("[OK] lista/read solo admite operaciones y rutas explícitas")
+
+    command_events: list[str] = []
+    fake_approve_command = lambda _request: (command_events.append("approve") or True)
+    fake_command_runner = lambda request: (
+        command_events.append("run")
+        or {
+            "ok": True,
+            "operation": request["operation"],
+            "return_code": 0,
+            "stdout": "27.0\n",
+            "stderr": "",
+        }
+    )
+    result = execute_command_after_permission(
+        ["python3", "3_suma.py", "12", "15"],
+        "probar suma",
+        approve=lambda _request: (command_events.append("deny") or False),
+        runner=fake_command_runner,
+    )
+    assert result.get("denied") and command_events == ["deny"]
+    print("[OK] denegación impide invocar el runner")
+
+    command_events.clear()
+    result = execute_command_after_permission(
+        ["python3", "3_suma.py", "12", "15"],
+        "probar suma",
+        approve=fake_approve_command,
+        runner=fake_command_runner,
+    )
+    assert result["stdout"] == "27.0\n" and command_events == ["approve", "run"]
+    print("[OK] aprobación previa al runner simulado")
+
+    terminal_client = FakeClient(
+        [
+            fake_command_tool_response(["python3", "3_suma.py", "12", "15"], "sumar 12 y 15"),
+            {"message": {"role": "assistant", "content": "La suma es 27.0."}},
+        ]
+    )
+    command_events.clear()
+    outcome = run_agent(
+        "Ejecuta la suma",
+        terminal_client,
+        max_steps=3,
+        enable_terminal=True,
+        approve_command=fake_approve_command,
+        command_runner=fake_command_runner,
+    )
+    assert "27.0" in outcome and terminal_client.calls == 2
+    assert command_events == ["approve", "run"]
+    print("[OK] ciclo terminal completo simulado: tool call → aprobación → salida → respuesta")
+
     looping_client = FakeClient([fake_tool_response(), fake_tool_response()])
     events.clear()
     outcome = run_agent("lee el archivo", looping_client, approve=approve_yes, reader=fake_reader, max_steps=1)
@@ -674,11 +1060,12 @@ def self_check() -> int:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Agente Qwen/Ollama con lectura aprobada y escritura opcional revisable.")
+    parser = argparse.ArgumentParser(description="Agente Qwen/Ollama con lectura, escritura y terminal opcionales con permiso.")
     parser.add_argument("--model", default=DEFAULT_MODEL, help=f"modelo de Ollama (predeterminado: {DEFAULT_MODEL})")
     parser.add_argument("--message", help="petición inicial; si se omite, se pregunta en consola")
     parser.add_argument("--max-steps", type=int, default=DEFAULT_MAX_STEPS, help="máximo de turnos de modelo (1–10)")
     parser.add_argument("--enable-write", action="store_true", help="habilita escribir_archivo con diff y permisos separados para lectura/escritura")
+    parser.add_argument("--enable-terminal", action="store_true", help="habilita operaciones de terminal permitidas y aisladas con aprobación por ejecución")
     parser.add_argument("--self-check", action="store_true", help="ejecuta comprobaciones simuladas sin Ollama ni contenido real del workspace")
     args = parser.parse_args()
 
@@ -701,9 +1088,18 @@ def main() -> int:
     available = "leer_archivo"
     if args.enable_write:
         available += ", escribir_archivo (permisos separados y diff)"
+    if args.enable_terminal:
+        tools.append(TERMINAL_TOOL_SCHEMA)
+        available += ", ejecutar_comando (lista permitida, bubblewrap y aprobación)"
     print(f"Herramientas disponibles: {available}")
     client = OllamaClient(args.model, tools=tools)
-    result = run_agent(prompt, client, max_steps=args.max_steps, enable_write=args.enable_write)
+    result = run_agent(
+        prompt,
+        client,
+        max_steps=args.max_steps,
+        enable_write=args.enable_write,
+        enable_terminal=args.enable_terminal,
+    )
     print("\nRespuesta final del agente:")
     print(result)
     return 0
