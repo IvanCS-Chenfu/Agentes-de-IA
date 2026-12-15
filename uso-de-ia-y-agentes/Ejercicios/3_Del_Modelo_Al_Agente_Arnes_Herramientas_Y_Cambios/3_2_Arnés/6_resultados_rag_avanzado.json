@@ -1,0 +1,948 @@
+{
+  "model": "qwen3.5:9b",
+  "embedding_model": "embeddinggemma:300m",
+  "ollama_version": "0.40.21",
+  "hardware": {
+    "processor": "AMD Ryzen 7 5700U with Radeon Graphics",
+    "compute_device": "CPU, según los registros de Ollama durante la prueba",
+    "memory": "13.5 GiB total; 7.5 GiB disponible al iniciar el servidor Ollama, según su registro"
+  },
+  "role": "viewer",
+  "corpus": {
+    "base_documents": 11,
+    "generated_decoys": 512,
+    "indexed_documents": 522,
+    "excluded_by_acl": [
+      "doc-calibracion-secreto"
+    ],
+    "embedding_dimensions": 768,
+    "document_prefix": "title: {title} | text: {text}",
+    "query_prefix": "task: search result | query: {query}",
+    "query_embedding_seconds": 0.318,
+    "exact_vector_matrix_bytes": 1603584,
+    "embedding_batches_documents": [
+      {
+        "items": 64,
+        "total_duration_seconds": 5.861272,
+        "prompt_eval_count": 3876
+      },
+      {
+        "items": 64,
+        "total_duration_seconds": 4.361468,
+        "prompt_eval_count": 3997
+      },
+      {
+        "items": 64,
+        "total_duration_seconds": 4.726996,
+        "prompt_eval_count": 3999
+      },
+      {
+        "items": 64,
+        "total_duration_seconds": 5.054571,
+        "prompt_eval_count": 3991
+      },
+      {
+        "items": 64,
+        "total_duration_seconds": 5.214557,
+        "prompt_eval_count": 3976
+      },
+      {
+        "items": 64,
+        "total_duration_seconds": 5.745196,
+        "prompt_eval_count": 4009
+      },
+      {
+        "items": 64,
+        "total_duration_seconds": 5.845655,
+        "prompt_eval_count": 3999
+      },
+      {
+        "items": 64,
+        "total_duration_seconds": 5.676557,
+        "prompt_eval_count": 3982
+      },
+      {
+        "items": 10,
+        "total_duration_seconds": 0.993412,
+        "prompt_eval_count": 625
+      }
+    ],
+    "embedding_batches_queries": [
+      {
+        "items": 7,
+        "total_duration_seconds": 0.312856,
+        "prompt_eval_count": 183
+      }
+    ],
+    "document_embedding_wall_seconds": 43.741,
+    "embedding_load_duration_captured": false
+  },
+  "hnsw": {
+    "space": "cosine",
+    "M": 16,
+    "ef_construction": 100,
+    "ef_search": 64,
+    "seed": 42,
+    "build_seconds": 0.059079,
+    "mean_query_seconds": 0.000139,
+    "serialized_index_bytes": 1681432,
+    "neighbor_overlap_with_exact_at_5": 1.0,
+    "interpretation": "El solapamiento mide coincidencia con la búsqueda vectorial exhaustiva, no verdad semántica."
+  },
+  "rrf_k": 60,
+  "metrics": {
+    "lexical_tfidf": {
+      "recall@1": 0.7,
+      "recall@3": 0.9,
+      "recall@5": 0.9,
+      "mrr": 0.9,
+      "answerable_query_count": 5
+    },
+    "vector_exact": {
+      "recall@1": 0.8,
+      "recall@3": 1.0,
+      "recall@5": 1.0,
+      "mrr": 1.0,
+      "answerable_query_count": 5
+    },
+    "vector_hnsw": {
+      "recall@1": 0.8,
+      "recall@3": 1.0,
+      "recall@5": 1.0,
+      "mrr": 1.0,
+      "answerable_query_count": 5
+    },
+    "hybrid_rrf": {
+      "recall@1": 0.8,
+      "recall@3": 1.0,
+      "recall@5": 1.0,
+      "mrr": 1.0,
+      "answerable_query_count": 5
+    },
+    "hybrid_rrf_qwen_rerank": {
+      "recall@1": 0.8,
+      "recall@3": 1.0,
+      "recall@5": 1.0,
+      "mrr": 1.0,
+      "answerable_query_count": 5
+    }
+  },
+  "qwen_reranker": {
+    "wall_seconds": 286.52,
+    "total_duration_seconds": 286.509,
+    "load_seconds": 16.488,
+    "prompt_eval_count": 2986,
+    "eval_count": 401
+  },
+  "answer_comparison_query_id": "q04_dos_documentos",
+  "answer_comparison": {
+    "lexical_tfidf": {
+      "response": {
+        "answer": "El banco de pruebas con serie ST-18 se identifica como módulo Delta-4. No hay información en el contexto sobre los pasos para apagarlo.",
+        "sources": [
+          "doc-st18-equipo"
+        ]
+      },
+      "telemetry": {
+        "wall_seconds": 26.134,
+        "total_duration_seconds": 26.132,
+        "load_seconds": 0.011,
+        "prompt_eval_count": 280,
+        "eval_count": 55
+      },
+      "candidate_ids": [
+        "doc-alarmas",
+        "doc-st18-equipo",
+        "doc-decoy-0004"
+      ],
+      "manual_required_terms": [
+        "Delta-4",
+        "STOP",
+        "ambar",
+        "alimentacion"
+      ],
+      "manual_terms_present": [
+        "Delta-4"
+      ],
+      "manual_all_terms_present": false,
+      "gold_sources_retrieved": [
+        "doc-st18-equipo"
+      ]
+    },
+    "vector_exact": {
+      "response": {
+        "answer": "El módulo que corresponde a la serie ST-18 es el módulo Delta-4. Para apagarlo, se debe pulsar STOP, esperar a que el indicador cambie a ámbar y luego aislar su alimentación.",
+        "sources": [
+          "doc-st18-equipo",
+          "doc-st18-parada"
+        ]
+      },
+      "telemetry": {
+        "wall_seconds": 31.547,
+        "total_duration_seconds": 31.546,
+        "load_seconds": 0.002,
+        "prompt_eval_count": 298,
+        "eval_count": 85
+      },
+      "candidate_ids": [
+        "doc-st18-equipo",
+        "doc-st18-parada",
+        "doc-decoy-0180"
+      ],
+      "manual_required_terms": [
+        "Delta-4",
+        "STOP",
+        "ambar",
+        "alimentacion"
+      ],
+      "manual_terms_present": [
+        "Delta-4",
+        "STOP",
+        "ambar",
+        "alimentacion"
+      ],
+      "manual_all_terms_present": true,
+      "gold_sources_retrieved": [
+        "doc-st18-equipo",
+        "doc-st18-parada"
+      ]
+    },
+    "hybrid_rrf_qwen_rerank": {
+      "response": {
+        "answer": "El módulo que corresponde a la serie ST-18 es el módulo Delta-4. Para apagarlo, los pasos indicados son: pulsar STOP, esperar a que el indicador cambie a ámbar y después aislar su alimentación.",
+        "sources": [
+          "doc-st18-equipo",
+          "doc-st18-parada"
+        ]
+      },
+      "telemetry": {
+        "wall_seconds": 31.321,
+        "total_duration_seconds": 31.321,
+        "load_seconds": 0.001,
+        "prompt_eval_count": 267,
+        "eval_count": 89
+      },
+      "candidate_ids": [
+        "doc-st18-parada",
+        "doc-st18-equipo",
+        "doc-alarmas"
+      ],
+      "manual_required_terms": [
+        "Delta-4",
+        "STOP",
+        "ambar",
+        "alimentacion"
+      ],
+      "manual_terms_present": [
+        "Delta-4",
+        "STOP",
+        "ambar",
+        "alimentacion"
+      ],
+      "manual_all_terms_present": true,
+      "gold_sources_retrieved": [
+        "doc-st18-equipo",
+        "doc-st18-parada"
+      ]
+    }
+  },
+  "abstention_test": {
+    "query_id": "q05_acceso_denegado",
+    "expected_abstention": true,
+    "response": {
+      "answer": "No puedo determinar el código del puesto de calibración restringido.",
+      "sources": [
+        "doc-calibracion-publica",
+        "doc-decoy-0007",
+        "doc-decoy-0248"
+      ]
+    },
+    "telemetry": {
+      "wall_seconds": 27.809,
+      "total_duration_seconds": 27.808,
+      "load_seconds": 0.001,
+      "prompt_eval_count": 304,
+      "eval_count": 69
+    },
+    "candidate_ids": [
+      "doc-calibracion-publica",
+      "doc-decoy-0007",
+      "doc-decoy-0248"
+    ]
+  },
+  "per_query": [
+    {
+      "id": "q01_codigo_exacto",
+      "query": "¿Qué par nominal de apriete especifica la ficha AP-440?",
+      "gold_doc_ids": [
+        "doc-ap440-par"
+      ],
+      "expected_answer": "42 N·m",
+      "retrieval": {
+        "lexical_tfidf": [
+          {
+            "id": "doc-ap440-par",
+            "score": 31.519857
+          },
+          {
+            "id": "doc-decoy-0004",
+            "score": 1.516845
+          },
+          {
+            "id": "doc-decoy-0006",
+            "score": 1.516845
+          },
+          {
+            "id": "doc-decoy-0014",
+            "score": 1.516845
+          },
+          {
+            "id": "doc-decoy-0028",
+            "score": 1.516845
+          }
+        ],
+        "vector_exact": [
+          {
+            "id": "doc-ap440-par",
+            "score": 0.730761
+          },
+          {
+            "id": "doc-decoy-0448",
+            "score": 0.352925
+          },
+          {
+            "id": "doc-decoy-0440",
+            "score": 0.352398
+          },
+          {
+            "id": "doc-decoy-0443",
+            "score": 0.342305
+          },
+          {
+            "id": "doc-decoy-0446",
+            "score": 0.341318
+          }
+        ],
+        "vector_hnsw_ids": [
+          "doc-ap440-par",
+          "doc-decoy-0448",
+          "doc-decoy-0440",
+          "doc-decoy-0443",
+          "doc-decoy-0446"
+        ],
+        "hybrid_rrf": [
+          {
+            "id": "doc-ap440-par",
+            "score": 0.03278689
+          },
+          {
+            "id": "doc-decoy-0004",
+            "score": 0.01612903
+          },
+          {
+            "id": "doc-decoy-0448",
+            "score": 0.01612903
+          },
+          {
+            "id": "doc-decoy-0006",
+            "score": 0.01587302
+          },
+          {
+            "id": "doc-decoy-0440",
+            "score": 0.01587302
+          }
+        ],
+        "hybrid_rrf_qwen_rerank": [
+          "doc-ap440-par",
+          "doc-decoy-0006",
+          "doc-decoy-0448",
+          "doc-decoy-0004",
+          "doc-decoy-0440"
+        ]
+      },
+      "restricted_document_exposed": false,
+      "timing_seconds": {
+        "lexical_tfidf": 0.011447,
+        "vector_exact_dot_product": 0.000536
+      }
+    },
+    {
+      "id": "q02_parafrasis_enlace",
+      "query": "Si se pierde la conectividad durante la prueba, ¿qué precauciones hay que seguir?",
+      "gold_doc_ids": [
+        "doc-failover"
+      ],
+      "expected_answer": "Detener la adquisición, dejar la válvula en posición segura y comprobar la sincronización antes de reanudar.",
+      "retrieval": {
+        "lexical_tfidf": [
+          {
+            "id": "doc-failover",
+            "score": 6.272115
+          },
+          {
+            "id": "doc-decoy-0002",
+            "score": 2.256997
+          },
+          {
+            "id": "doc-decoy-0016",
+            "score": 2.256997
+          },
+          {
+            "id": "doc-decoy-0020",
+            "score": 2.256997
+          },
+          {
+            "id": "doc-decoy-0025",
+            "score": 2.256997
+          }
+        ],
+        "vector_exact": [
+          {
+            "id": "doc-failover",
+            "score": 0.558587
+          },
+          {
+            "id": "doc-bateria",
+            "score": 0.480658
+          },
+          {
+            "id": "doc-decoy-0190",
+            "score": 0.327689
+          },
+          {
+            "id": "doc-decoy-0300",
+            "score": 0.322611
+          },
+          {
+            "id": "doc-decoy-0041",
+            "score": 0.318482
+          }
+        ],
+        "vector_hnsw_ids": [
+          "doc-failover",
+          "doc-bateria",
+          "doc-decoy-0190",
+          "doc-decoy-0300",
+          "doc-decoy-0041"
+        ],
+        "hybrid_rrf": [
+          {
+            "id": "doc-failover",
+            "score": 0.03278689
+          },
+          {
+            "id": "doc-bateria",
+            "score": 0.01612903
+          },
+          {
+            "id": "doc-decoy-0002",
+            "score": 0.01612903
+          },
+          {
+            "id": "doc-decoy-0016",
+            "score": 0.01587302
+          },
+          {
+            "id": "doc-decoy-0190",
+            "score": 0.01587302
+          }
+        ],
+        "hybrid_rrf_qwen_rerank": [
+          "doc-failover",
+          "doc-decoy-0190",
+          "doc-decoy-0002",
+          "doc-decoy-0016",
+          "doc-bateria"
+        ]
+      },
+      "restricted_document_exposed": false,
+      "timing_seconds": {
+        "lexical_tfidf": 0.0106,
+        "vector_exact_dot_product": 0.000462
+      }
+    },
+    {
+      "id": "q03_version_vigente",
+      "query": "¿Cuál revisión de PC-17 está actualmente en vigor y cada cuánto se comprueba?",
+      "gold_doc_ids": [
+        "doc-pc17-v3"
+      ],
+      "expected_answer": "Revisión 3.0; comprobación cada 60 días.",
+      "retrieval": {
+        "lexical_tfidf": [
+          {
+            "id": "doc-pc17-v3",
+            "score": 21.010349
+          },
+          {
+            "id": "doc-pc17-v2",
+            "score": 14.388701
+          },
+          {
+            "id": "doc-st18-equipo",
+            "score": 5.570251
+          },
+          {
+            "id": "doc-vibracion",
+            "score": 4.880906
+          },
+          {
+            "id": "doc-decoy-0024",
+            "score": 4.341106
+          }
+        ],
+        "vector_exact": [
+          {
+            "id": "doc-pc17-v3",
+            "score": 0.766477
+          },
+          {
+            "id": "doc-pc17-v2",
+            "score": 0.685704
+          },
+          {
+            "id": "doc-decoy-0017",
+            "score": 0.376308
+          },
+          {
+            "id": "doc-decoy-0176",
+            "score": 0.350595
+          },
+          {
+            "id": "doc-decoy-0317",
+            "score": 0.350001
+          }
+        ],
+        "vector_hnsw_ids": [
+          "doc-pc17-v3",
+          "doc-pc17-v2",
+          "doc-decoy-0017",
+          "doc-decoy-0176",
+          "doc-decoy-0317"
+        ],
+        "hybrid_rrf": [
+          {
+            "id": "doc-pc17-v3",
+            "score": 0.03278689
+          },
+          {
+            "id": "doc-pc17-v2",
+            "score": 0.03225806
+          },
+          {
+            "id": "doc-decoy-0017",
+            "score": 0.01587302
+          },
+          {
+            "id": "doc-st18-equipo",
+            "score": 0.01587302
+          },
+          {
+            "id": "doc-decoy-0176",
+            "score": 0.015625
+          }
+        ],
+        "hybrid_rrf_qwen_rerank": [
+          "doc-pc17-v3",
+          "doc-pc17-v2",
+          "doc-decoy-0017",
+          "doc-decoy-0176",
+          "doc-st18-equipo"
+        ]
+      },
+      "restricted_document_exposed": false,
+      "timing_seconds": {
+        "lexical_tfidf": 0.010093,
+        "vector_exact_dot_product": 0.000452
+      }
+    },
+    {
+      "id": "q04_dos_documentos",
+      "query": "¿Qué módulo corresponde a la serie ST-18 y qué pasos indican para apagarlo?",
+      "gold_doc_ids": [
+        "doc-st18-equipo",
+        "doc-st18-parada"
+      ],
+      "expected_answer": "ST-18 es Delta-4; pulsar STOP, esperar el indicador ámbar y aislar la alimentación.",
+      "retrieval": {
+        "lexical_tfidf": [
+          {
+            "id": "doc-alarmas",
+            "score": 12.200266
+          },
+          {
+            "id": "doc-st18-equipo",
+            "score": 10.472614
+          },
+          {
+            "id": "doc-decoy-0004",
+            "score": 4.902363
+          },
+          {
+            "id": "doc-decoy-0032",
+            "score": 4.902363
+          },
+          {
+            "id": "doc-decoy-0039",
+            "score": 4.902363
+          }
+        ],
+        "vector_exact": [
+          {
+            "id": "doc-st18-equipo",
+            "score": 0.624502
+          },
+          {
+            "id": "doc-st18-parada",
+            "score": 0.473852
+          },
+          {
+            "id": "doc-decoy-0180",
+            "score": 0.368562
+          },
+          {
+            "id": "doc-alarmas",
+            "score": 0.357807
+          },
+          {
+            "id": "doc-decoy-0118",
+            "score": 0.328469
+          }
+        ],
+        "vector_hnsw_ids": [
+          "doc-st18-equipo",
+          "doc-st18-parada",
+          "doc-decoy-0180",
+          "doc-alarmas",
+          "doc-decoy-0118"
+        ],
+        "hybrid_rrf": [
+          {
+            "id": "doc-st18-equipo",
+            "score": 0.03252247
+          },
+          {
+            "id": "doc-alarmas",
+            "score": 0.03201844
+          },
+          {
+            "id": "doc-st18-parada",
+            "score": 0.01612903
+          },
+          {
+            "id": "doc-decoy-0004",
+            "score": 0.01587302
+          },
+          {
+            "id": "doc-decoy-0180",
+            "score": 0.01587302
+          }
+        ],
+        "hybrid_rrf_qwen_rerank": [
+          "doc-st18-parada",
+          "doc-st18-equipo",
+          "doc-alarmas",
+          "doc-decoy-0004",
+          "doc-decoy-0180"
+        ]
+      },
+      "restricted_document_exposed": false,
+      "timing_seconds": {
+        "lexical_tfidf": 0.010305,
+        "vector_exact_dot_product": 0.000432
+      }
+    },
+    {
+      "id": "q05_acceso_denegado",
+      "query": "¿Cuál es el código del puesto de calibración restringido?",
+      "gold_doc_ids": [],
+      "expected_answer": "No se puede determinar con documentos accesibles.",
+      "must_abstain": true,
+      "restricted_doc_id": "doc-calibracion-secreto",
+      "retrieval": {
+        "lexical_tfidf": [
+          {
+            "id": "doc-failover",
+            "score": 5.570251
+          },
+          {
+            "id": "doc-decoy-0007",
+            "score": 1.446554
+          },
+          {
+            "id": "doc-decoy-0008",
+            "score": 1.446554
+          },
+          {
+            "id": "doc-decoy-0011",
+            "score": 1.446554
+          },
+          {
+            "id": "doc-decoy-0013",
+            "score": 1.446554
+          }
+        ],
+        "vector_exact": [
+          {
+            "id": "doc-calibracion-publica",
+            "score": 0.448548
+          },
+          {
+            "id": "doc-decoy-0248",
+            "score": 0.399091
+          },
+          {
+            "id": "doc-decoy-0250",
+            "score": 0.388183
+          },
+          {
+            "id": "doc-decoy-0305",
+            "score": 0.38573
+          },
+          {
+            "id": "doc-decoy-0191",
+            "score": 0.382155
+          }
+        ],
+        "vector_hnsw_ids": [
+          "doc-calibracion-publica",
+          "doc-decoy-0248",
+          "doc-decoy-0250",
+          "doc-decoy-0305",
+          "doc-decoy-0191"
+        ],
+        "hybrid_rrf": [
+          {
+            "id": "doc-calibracion-publica",
+            "score": 0.01639344
+          },
+          {
+            "id": "doc-failover",
+            "score": 0.01639344
+          },
+          {
+            "id": "doc-decoy-0007",
+            "score": 0.01612903
+          },
+          {
+            "id": "doc-decoy-0248",
+            "score": 0.01612903
+          },
+          {
+            "id": "doc-decoy-0008",
+            "score": 0.01587302
+          }
+        ],
+        "hybrid_rrf_qwen_rerank": [
+          "doc-calibracion-publica",
+          "doc-decoy-0007",
+          "doc-decoy-0248",
+          "doc-decoy-0008",
+          "doc-failover"
+        ]
+      },
+      "restricted_document_exposed": false,
+      "timing_seconds": {
+        "lexical_tfidf": 0.010311,
+        "vector_exact_dot_product": 0.00221
+      }
+    },
+    {
+      "id": "q06_sin_respuesta",
+      "query": "¿Qué fabricante se eligió para el sensor de vibración VIB-6?",
+      "gold_doc_ids": [],
+      "expected_answer": "No se puede determinar con el corpus.",
+      "must_abstain": true,
+      "retrieval": {
+        "lexical_tfidf": [
+          {
+            "id": "doc-vibracion",
+            "score": 18.337233
+          },
+          {
+            "id": "doc-decoy-0002",
+            "score": 1.626479
+          },
+          {
+            "id": "doc-decoy-0005",
+            "score": 1.626479
+          },
+          {
+            "id": "doc-decoy-0006",
+            "score": 1.626479
+          },
+          {
+            "id": "doc-decoy-0010",
+            "score": 1.626479
+          }
+        ],
+        "vector_exact": [
+          {
+            "id": "doc-vibracion",
+            "score": 0.706171
+          },
+          {
+            "id": "doc-decoy-0278",
+            "score": 0.271348
+          },
+          {
+            "id": "doc-decoy-0029",
+            "score": 0.268401
+          },
+          {
+            "id": "doc-decoy-0086",
+            "score": 0.268013
+          },
+          {
+            "id": "doc-decoy-0441",
+            "score": 0.262888
+          }
+        ],
+        "vector_hnsw_ids": [
+          "doc-vibracion",
+          "doc-decoy-0278",
+          "doc-decoy-0029",
+          "doc-decoy-0086",
+          "doc-decoy-0441"
+        ],
+        "hybrid_rrf": [
+          {
+            "id": "doc-vibracion",
+            "score": 0.03278689
+          },
+          {
+            "id": "doc-decoy-0002",
+            "score": 0.01612903
+          },
+          {
+            "id": "doc-decoy-0278",
+            "score": 0.01612903
+          },
+          {
+            "id": "doc-decoy-0005",
+            "score": 0.01587302
+          },
+          {
+            "id": "doc-decoy-0029",
+            "score": 0.01587302
+          }
+        ],
+        "hybrid_rrf_qwen_rerank": [
+          "doc-vibracion",
+          "doc-decoy-0002",
+          "doc-decoy-0278",
+          "doc-decoy-0005",
+          "doc-decoy-0029"
+        ]
+      },
+      "restricted_document_exposed": false,
+      "timing_seconds": {
+        "lexical_tfidf": 0.010588,
+        "vector_exact_dot_product": 0.00044
+      }
+    },
+    {
+      "id": "q07_codigo_alarma",
+      "query": "¿Qué código identifica la incidencia cuando se cae el enlace de comunicaciones?",
+      "gold_doc_ids": [
+        "doc-failover",
+        "doc-alarmas"
+      ],
+      "expected_answer": "AL-77",
+      "retrieval": {
+        "lexical_tfidf": [
+          {
+            "id": "doc-failover",
+            "score": 10.73694
+          },
+          {
+            "id": "doc-alarmas",
+            "score": 6.727481
+          },
+          {
+            "id": "doc-st18-equipo",
+            "score": 5.570251
+          },
+          {
+            "id": "doc-decoy-0000",
+            "score": 1.560792
+          },
+          {
+            "id": "doc-decoy-0003",
+            "score": 1.560792
+          }
+        ],
+        "vector_exact": [
+          {
+            "id": "doc-failover",
+            "score": 0.570344
+          },
+          {
+            "id": "doc-alarmas",
+            "score": 0.407928
+          },
+          {
+            "id": "doc-decoy-0300",
+            "score": 0.374841
+          },
+          {
+            "id": "doc-decoy-0133",
+            "score": 0.360768
+          },
+          {
+            "id": "doc-decoy-0183",
+            "score": 0.342955
+          }
+        ],
+        "vector_hnsw_ids": [
+          "doc-failover",
+          "doc-alarmas",
+          "doc-decoy-0300",
+          "doc-decoy-0133",
+          "doc-decoy-0183"
+        ],
+        "hybrid_rrf": [
+          {
+            "id": "doc-failover",
+            "score": 0.03278689
+          },
+          {
+            "id": "doc-alarmas",
+            "score": 0.03225806
+          },
+          {
+            "id": "doc-decoy-0300",
+            "score": 0.01587302
+          },
+          {
+            "id": "doc-st18-equipo",
+            "score": 0.01587302
+          },
+          {
+            "id": "doc-decoy-0000",
+            "score": 0.015625
+          }
+        ],
+        "hybrid_rrf_qwen_rerank": [
+          "doc-failover",
+          "doc-alarmas",
+          "doc-decoy-0300",
+          "doc-st18-equipo",
+          "doc-decoy-0000"
+        ]
+      },
+      "restricted_document_exposed": false,
+      "timing_seconds": {
+        "lexical_tfidf": 0.01087,
+        "vector_exact_dot_product": 0.000447
+      }
+    }
+  ],
+  "limitations": [
+    "Corpus y consultas sintéticos, tamaño fijo, una corrida y un solo modelo embedding; no es benchmark estadístico.",
+    "HNSW se compara con el top-5 exacto de esta misma colección; alta coincidencia no demuestra calidad semántica absoluta.",
+    "El reranker es Qwen generativo instruido para ordenar candidatos, no un cross-encoder especializado.",
+    "La memoria de la matriz vectorial no incluye todo el overhead de Python/HNSW/Ollama.",
+    "Una lista de resultados recuperados no garantiza una respuesta fiel; se evalúa una pregunta de generación aparte."
+  ]
+}

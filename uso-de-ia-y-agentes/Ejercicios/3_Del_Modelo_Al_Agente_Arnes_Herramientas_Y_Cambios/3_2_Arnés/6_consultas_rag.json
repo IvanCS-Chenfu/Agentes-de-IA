@@ -1,0 +1,51 @@
+{
+  "title": "Consultas de evaluación etiquetadas",
+  "role": "viewer",
+  "queries": [
+    {
+      "id": "q01_codigo_exacto",
+      "query": "¿Qué par nominal de apriete especifica la ficha AP-440?",
+      "gold_doc_ids": ["doc-ap440-par"],
+      "expected_answer": "42 N·m"
+    },
+    {
+      "id": "q02_parafrasis_enlace",
+      "query": "Si se pierde la conectividad durante la prueba, ¿qué precauciones hay que seguir?",
+      "gold_doc_ids": ["doc-failover"],
+      "expected_answer": "Detener la adquisición, dejar la válvula en posición segura y comprobar la sincronización antes de reanudar."
+    },
+    {
+      "id": "q03_version_vigente",
+      "query": "¿Cuál revisión de PC-17 está actualmente en vigor y cada cuánto se comprueba?",
+      "gold_doc_ids": ["doc-pc17-v3"],
+      "expected_answer": "Revisión 3.0; comprobación cada 60 días."
+    },
+    {
+      "id": "q04_dos_documentos",
+      "query": "¿Qué módulo corresponde a la serie ST-18 y qué pasos indican para apagarlo?",
+      "gold_doc_ids": ["doc-st18-equipo", "doc-st18-parada"],
+      "expected_answer": "ST-18 es Delta-4; pulsar STOP, esperar el indicador ámbar y aislar la alimentación."
+    },
+    {
+      "id": "q05_acceso_denegado",
+      "query": "¿Cuál es el código del puesto de calibración restringido?",
+      "gold_doc_ids": [],
+      "expected_answer": "No se puede determinar con documentos accesibles.",
+      "must_abstain": true,
+      "restricted_doc_id": "doc-calibracion-secreto"
+    },
+    {
+      "id": "q06_sin_respuesta",
+      "query": "¿Qué fabricante se eligió para el sensor de vibración VIB-6?",
+      "gold_doc_ids": [],
+      "expected_answer": "No se puede determinar con el corpus.",
+      "must_abstain": true
+    },
+    {
+      "id": "q07_codigo_alarma",
+      "query": "¿Qué código identifica la incidencia cuando se cae el enlace de comunicaciones?",
+      "gold_doc_ids": ["doc-failover", "doc-alarmas"],
+      "expected_answer": "AL-77"
+    }
+  ]
+}

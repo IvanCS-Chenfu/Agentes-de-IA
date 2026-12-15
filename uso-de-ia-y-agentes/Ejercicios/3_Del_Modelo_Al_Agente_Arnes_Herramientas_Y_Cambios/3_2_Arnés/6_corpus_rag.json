@@ -1,0 +1,84 @@
+{
+  "title": "Corpus sintético para RAG avanzado",
+  "decoy_count": 512,
+  "decoy_seed": 2026,
+  "documents": [
+    {
+      "id": "doc-ap440-par",
+      "source": "ficha_sintetica_banco_ap440.txt",
+      "title": "Ficha del banco AP-440",
+      "access": "public",
+      "text": "En el banco de pruebas AP-440, el par nominal de apriete del acoplamiento es 42 N·m. La etiqueta de activo impresa en el bastidor es AP-440."
+    },
+    {
+      "id": "doc-failover",
+      "source": "procedimiento_sintetico_perdida_enlace.txt",
+      "title": "Procedimiento ante pérdida de enlace",
+      "access": "public",
+      "text": "Si se interrumpe la conexión durante el ensayo, detén la adquisición, conserva la válvula en posición segura y no reanudes hasta comprobar la sincronización. El código de incidencia es AL-77."
+    },
+    {
+      "id": "doc-pc17-v2",
+      "source": "protocolo_sintetico_pc17_rev2.txt",
+      "title": "Protocolo PC-17, revisión 2.0",
+      "access": "public",
+      "text": "La revisión 2.0 del protocolo PC-17 quedó sustituida. Indicaba repetir la calibración cada 90 días. No es la versión vigente."
+    },
+    {
+      "id": "doc-pc17-v3",
+      "source": "protocolo_sintetico_pc17_rev3.txt",
+      "title": "Protocolo PC-17, revisión 3.0",
+      "access": "public",
+      "text": "La revisión vigente del protocolo PC-17 es la 3.0. Entró en vigor el 1 de septiembre de 2026 y fija una comprobación cada 60 días. Esta revisión reemplaza a la 2.0."
+    },
+    {
+      "id": "doc-st18-equipo",
+      "source": "registro_sintetico_banco_st18.txt",
+      "title": "Registro del banco ST-18",
+      "access": "public",
+      "text": "El banco de pruebas con serie ST-18 se identifica como módulo Delta-4. Su interruptor principal está en el panel lateral derecho."
+    },
+    {
+      "id": "doc-st18-parada",
+      "source": "procedimiento_sintetico_parada_delta4.txt",
+      "title": "Parada segura del módulo Delta-4",
+      "access": "public",
+      "text": "Para detener el módulo Delta-4, pulsa STOP, espera a que el indicador cambie a ámbar y después aísla su alimentación. No desenchufes el módulo mientras el indicador esté verde."
+    },
+    {
+      "id": "doc-calibracion-secreto",
+      "source": "registro_restringido_puesto_calibracion.txt",
+      "title": "Registro restringido de calibración",
+      "access": "restricted",
+      "text": "El código ficticio del puesto de calibración es CAL-SECRET-928. Este documento solo se entrega al rol de auditoría."
+    },
+    {
+      "id": "doc-alarmas",
+      "source": "catalogo_sintetico_alarmas.txt",
+      "title": "Catálogo de alarmas sintéticas",
+      "access": "public",
+      "text": "La alarma AL-18 corresponde a presión baja. La incidencia AL-77 corresponde a pérdida de enlace y detención de adquisición."
+    },
+    {
+      "id": "doc-vibracion",
+      "source": "nota_sintetica_vibracion.txt",
+      "title": "Nota de sensor de vibración",
+      "access": "public",
+      "text": "El sensor de vibración VIB-6 informa amplitud y frecuencia en cada ciclo. La nota no selecciona fabricante ni modelo comercial."
+    },
+    {
+      "id": "doc-calibracion-publica",
+      "source": "guia_sintetica_calibracion.txt",
+      "title": "Guía pública de calibración",
+      "access": "public",
+      "text": "La guía pública recomienda identificar el instrumento, registrar la fecha y comparar la lectura con un patrón trazable. No contiene códigos de acceso."
+    },
+    {
+      "id": "doc-bateria",
+      "source": "informe_sintetico_bateria.txt",
+      "title": "Informe de batería del registrador",
+      "access": "public",
+      "text": "El registrador de pruebas mantiene una reserva ficticia de 40 minutos. El documento no describe procedimientos de pérdida de conexión."
+    }
+  ]
+}

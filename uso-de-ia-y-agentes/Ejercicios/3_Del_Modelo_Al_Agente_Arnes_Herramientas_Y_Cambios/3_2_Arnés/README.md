@@ -145,8 +145,11 @@ La prueba usa la biblioteca `ddgs` como metabúsqueda sin clave de API. Eso evit
 - `5_comparacion_qwen_codex.json`: los mismos dos prompts en Qwen y Codex, herramientas utilizadas, respuestas, evaluación y límites de comparación.
 - `5_requirements.txt`: dependencia opcional solo para búsqueda web.
 - `../../../../Figuras/3_Del_Modelo_Al_Agente_Arnes_Herramientas_Y_Cambios/5_RAG_y_busqueda_web.svg`: diagrama que separa ambas rutas.
+- `6_evaluar_rag_avanzado.py`, `6_corpus_rag.json`, `6_consultas_rag.json` y `6_resultados_rag_avanzado.json`: comparación avanzada, corpus/preguntas sintéticos y resultados detallados.
+- `6_requirements.txt`: NumPy y hnswlib para la prueba 3.6, instalados en un entorno temporal.
+- `../../../../Figuras/3_Del_Modelo_Al_Agente_Arnes_Herramientas_Y_Cambios/6_RAG_avanzado.svg`: flujo con filtros, ramas de recuperación, fusión, reranking y evaluación.
 
-**Nota sobre embeddings:** Ollama documenta `/api/embed`, pero el modelo instalado en este equipo, `qwen3.5:9b`, respondió HTTP 501 a esa ruta. Por eso esta práctica no genera embeddings ni llama semántica a su recuperación. Se usa TF-IDF léxico para mostrar el ciclo RAG de extremo a extremo sin descargar otro modelo. Para una comparación vectorial, hará falta incorporar y documentar un modelo de embeddings compatible; la API oficial de Ollama exige usar el mismo modelo para crear vectores de documentos y consultas.
+**Nota sobre embeddings:** en la prueba de 3.5, la llamada a `/api/embed` con `qwen3.5:9b` devolvió HTTP 501. Ese resultado solo corresponde a esa combinación; no demuestra que la API o todos los modelos sean incompatibles. El 3.5 mantiene TF-IDF léxico para explicar el ciclo básico; en el 3.6 se añadió un modelo de embeddings separado y se midió recuperación vectorial.
 
 Qwen creó [`3_suma.py`](3_suma.py) con `sumar(a, b)` y una interfaz de consola con dos argumentos numéricos. La configuración, el diff aprobado y las mediciones están en [`3_resultados_edicion.json`](3_resultados_edicion.json). La primera llamada tardó 83,762 s de pared (83,669 s informados por Ollama). El archivo aprobado tiene 442 bytes y SHA-256 `8220a82ec158ab50acec546de0835941183dd42e2d57df58d9354fcfe426770a`. Se leyó con permiso y su sintaxis pasó. En el subapartado 3.4 ambos programas se ejecutan dentro del sandbox con los valores `12` y `15`.
 
@@ -181,3 +184,57 @@ Se rechazaron antes de lanzar procesos `python3 -c ...`, `cat ../dato_sintetico.
 También se pidió a GPT-6 Luna mediante Codex CLI 0.177.4 que ejecutara los dos mismos comandos con sandbox `read-only` y sesión efímera. Informó código 0 y `12.0 + 15.0 = 27.0` en ambos. En esa sesión no solicitó aprobación individual por comando; eso refleja la política y la interfaz concretas de esa ejecución, no todas las configuraciones de Codex. Informó 4546 tokens para el turno; sus tiempos de `0 ms` no se comparan con los del runner local.
 
 El agente no escribió archivos mediante la terminal: el sandbox de ejecución es de solo lectura. La escritura sigue usando `escribir_archivo` con permisos y diff separados, según el 3.3.
+
+## 3.6 — Recuperación avanzada e índices
+
+### Qué demuestra el ejercicio
+
+`6_evaluar_rag_avanzado.py` compara TF-IDF, embeddings con búsqueda exacta por coseno, ANN con HNSW, fusión léxica/vectorial mediante RRF y un reranking generativo de Qwen. Usa 11 documentos base, 512 distractores deterministas y siete consultas con fuentes esperadas. Filtra el documento reservado antes de indexar y devuelve IDs/fuentes junto con resultados y métricas. El corpus es sintético y no contiene documentos personales.
+
+Se descargó `embeddinggemma:300m` como modelo de embeddings separado: Qwen3.5 9B produjo HTTP 501 en la llamada inicial de 3.5, pero eso no implica que otros modelos no sean compatibles con `/api/embed`. Los vectores de documentos y preguntas se obtienen del mismo modelo. `hnswlib` y NumPy se instalan en un entorno temporal, sin añadir dependencias al Python global.
+
+### Preparación y ejecución
+
+Desde la raíz del clon `Agentes-de-IA`, inicia Ollama con el almacén local del proyecto y descarga ambos modelos si faltan:
+
+```bash
+export OLLAMA_MODELS="$(pwd)/modelos/almacen"
+ollama pull embeddinggemma:300m
+ollama pull qwen3.5:9b
+ollama serve
+```
+
+En otra terminal, desde `uso-de-ia-y-agentes/Ejercicios/3_Del_Modelo_Al_Agente_Arnes_Herramientas_Y_Cambios/3_2_Arnés`:
+
+```bash
+python3 -m venv /tmp/agentes-rag36-venv
+/tmp/agentes-rag36-venv/bin/python -m pip install -r 6_requirements.txt
+/tmp/agentes-rag36-venv/bin/python 6_evaluar_rag_avanzado.py --self-check
+/tmp/agentes-rag36-venv/bin/python 6_evaluar_rag_avanzado.py
+```
+
+El script pide permiso antes de leer el corpus y las consultas, enviar candidatos públicos a Qwen para reranking y escribir el JSON. La respuesta se guarda en `6_resultados_rag_avanzado.json`. Los pesos se guardan bajo `modelos/almacen/`, excluido de Git; Ollama debe escuchar en `127.0.0.1:11434`.
+
+### Resultado medido
+
+La ejecución usó Ollama 0.40.21, `qwen3.5:9b` para reranking/generación y `embeddinggemma:300m` para vectores de 768 dimensiones, CPU local. De los 523 documentos originales, el filtro ACL retiró uno restringido y el índice recibió los 522 públicos.
+
+| Método | Recall@1 | Recall@3 | Recall@5 | MRR |
+|---|---:|---:|---:|---:|
+| TF-IDF | 0,70 | 0,90 | 0,90 | 0,90 |
+| Vector exacto | 0,80 | 1,00 | 1,00 | 1,00 |
+| HNSW | 0,80 | 1,00 | 1,00 | 1,00 |
+| RRF híbrido | 0,80 | 1,00 | 1,00 | 1,00 |
+| RRF + reranking Qwen | 0,80 | 1,00 | 1,00 | 1,00 |
+
+En la pregunta que combina la identificación del módulo ST-18 con sus pasos de apagado, TF-IDF recuperó el documento que decía `Delta-4`, pero dejó fuera del contexto el documento con `STOP`, indicador ámbar y aislamiento de alimentación. La respuesta local mencionó el módulo, pero dijo que no tenía los pasos de apagado. Vectorial e híbrido recuperaron las dos fuentes y Qwen respondió correctamente los cuatro puntos. Es un resultado de esa consulta, no una garantía global.
+
+HNSW coincidió con el top‑5 exacto en 7/7 consultas (`overlap@5=1,0`), tardó 0,059 s en construir y 0,000139 s de media por consulta. Su índice guardado ocupó 1 681 432 bytes frente a 1 603 584 bytes para la matriz vectorial exacta. La búsqueda vectorial exacta tardó 0,000711 s de media (0,000432–0,002210 s). Para 522 documentos, la aproximación no dio ventaja práctica de memoria/calidad.
+
+RRF y RRF con Qwen reranker tuvieron las mismas métricas agregadas. Qwen movió hacia arriba el documento de parada para ST-18, pero no mejoró recall/MRR; la respuesta resultó equivalente a la vectorial. Reordenar siete listas tomó 286,520 s en CPU, incluida una carga de Qwen de 16,488 s, frente a milisegundos o menos en las etapas de retrieval. La ejecución muestra que la ganancia marginal observada no justificó el coste de ese reranker local.
+
+Las etapas se cronometraron por separado: llamadas de embeddings de documentos, 43,741 s; embeddings de siete consultas, 0,318 s; búsqueda léxica, aproximadamente 0,010 s por pregunta; producto vectorial exacto, aproximadamente 0,0004 s por pregunta; reranking, 286,520 s; y generación de respuestas, 26,134–31,547 s por llamada. El tiempo de embeddings es de pared para las peticiones del endpoint; la versión que produjo este JSON no conservó `load_duration` de `/api/embed`, así que no permite separar la carga de EmbeddingGemma de su primera solicitud. El script actualizado sí guarda ese campo cuando Ollama lo proporciona. Los tiempos submilisegundo son sensibles a ruido; no compares retrieval con generación.
+
+La consulta sobre el identificador de calibración restringido no expuso el documento reservado: se eliminó antes de indexarlo. Qwen se abstuvo con los candidatos públicos. Es una prueba de control sintética, no una auditoría de seguridad completa.
+
+El resultado completo por consulta y método está en `6_resultados_rag_avanzado.json`; los datos de entrada están en `6_corpus_rag.json` y `6_consultas_rag.json`. La figura `6_RAG_avanzado.svg` resume las etapas y dónde se evalúan. MMR, reescritura, recuperación jerárquica, multi-hop, GraphRAG y RAG multimodal se describen en la Wiki, pero este código no los implementa.
