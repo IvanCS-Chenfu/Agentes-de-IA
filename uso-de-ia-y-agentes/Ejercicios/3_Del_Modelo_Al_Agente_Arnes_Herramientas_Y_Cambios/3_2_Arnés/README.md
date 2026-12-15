@@ -195,16 +195,22 @@ Se descargó `embeddinggemma:300m` como modelo de embeddings separado: Qwen3.5 9
 
 ### Preparación y ejecución
 
-Desde la raíz del clon `Agentes-de-IA`, inicia Ollama con el almacén local del proyecto y descarga ambos modelos si faltan:
+Desde la raíz del clon `Agentes-de-IA`, inicia Ollama en una primera terminal con el almacén local del proyecto. Deja el servidor activo:
 
 ```bash
 export OLLAMA_MODELS="$(pwd)/modelos/almacen"
-ollama pull embeddinggemma:300m
-ollama pull qwen3.5:9b
 ollama serve
 ```
 
-En otra terminal, desde `uso-de-ia-y-agentes/Ejercicios/3_Del_Modelo_Al_Agente_Arnes_Herramientas_Y_Cambios/3_2_Arnés`:
+En una segunda terminal, descarga ambos modelos a través del servidor y comprueba que estén disponibles:
+
+```bash
+ollama pull embeddinggemma:300m
+ollama pull qwen3.5:9b
+ollama list
+```
+
+Desde esa segunda terminal, cambia a `uso-de-ia-y-agentes/Ejercicios/3_Del_Modelo_Al_Agente_Arnes_Herramientas_Y_Cambios/3_2_Arnés` y ejecuta:
 
 ```bash
 python3 -m venv /tmp/agentes-rag36-venv
