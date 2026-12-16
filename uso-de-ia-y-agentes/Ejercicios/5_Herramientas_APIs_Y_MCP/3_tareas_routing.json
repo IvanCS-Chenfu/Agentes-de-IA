@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "description": "Problemas aritméticos ficticios con respuesta exacta para comprobar una cascada con un verificador-oráculo.",
+  "tasks": [
+    {
+      "id": "S01",
+      "class": "simple",
+      "prompt": "Una caja contiene 8 lápices. ¿Cuántos lápices hay en 7 cajas? Responde con el resultado entero.",
+      "expected_answer": 56
+    },
+    {
+      "id": "S02",
+      "class": "simple",
+      "prompt": "Calcula 47 + 28 - 19. Responde con el resultado entero.",
+      "expected_answer": 56
+    },
+    {
+      "id": "M01",
+      "class": "multietapa",
+      "prompt": "Una entrada cuesta 12 euros. Se compran 3 entradas y se aplica un descuento total de 5 euros. ¿Cuánto se paga? Responde con el resultado entero en euros.",
+      "expected_answer": 31
+    },
+    {
+      "id": "M02",
+      "class": "multietapa",
+      "prompt": "Un almacén reparte 144 cajas por igual entre 12 aulas. Cada aula usa después 3 cajas. ¿Cuántas cajas quedan en cada aula? Responde con el resultado entero.",
+      "expected_answer": 9
+    },
+    {
+      "id": "M03",
+      "class": "multietapa",
+      "prompt": "Una ruta tiene 84 km. Un equipo ya recorrió tres séptimos de la ruta. ¿Cuántos kilómetros le faltan? Responde con el resultado entero.",
+      "expected_answer": 48
+    },
+    {
+      "id": "M04",
+      "class": "multietapa",
+      "prompt": "Un equipo revisa 5 lotes de 18 archivos. Ya aceptó 37 archivos. ¿Cuántos archivos quedan por revisar? Responde con el resultado entero.",
+      "expected_answer": 53
+    },
+    {
+      "id": "M05",
+      "class": "multietapa",
+      "prompt": "Un tanque contiene 250 litros. Por la mañana se consume el 30 por ciento de su capacidad inicial y por la tarde otro 20 por ciento de esa misma capacidad inicial. ¿Cuántos litros quedan? Responde con el resultado entero.",
+      "expected_answer": 125
+    },
+    {
+      "id": "M06",
+      "class": "multietapa",
+      "prompt": "Un informe tendrá 960 palabras. Ya se ha escrito tres octavos del total y luego se añaden 120 palabras. ¿Cuántas palabras faltan para completar el informe? Responde con el resultado entero.",
+      "expected_answer": 480
+    }
+  ]
+}

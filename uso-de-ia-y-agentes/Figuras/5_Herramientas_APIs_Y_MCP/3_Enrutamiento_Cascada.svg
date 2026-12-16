@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="570" viewBox="0 0 1240 570" role="img" aria-labelledby="title desc">
+  <title id="title">Router y cascada de modelos por API local</title>
+  <desc id="desc">La petición llega al arnés router, que llama a Qwen 3.5 de 0,8 mil millones de parámetros por la API local de Ollama. Un verificador compara la respuesta con la clave sintética. Si coincide, se acepta; si falla, el router llama a Qwen 3.5 de 9 mil millones y devuelve su resultado. El flujo no usa MCP y el verificador con clave es un oráculo experimental, no un validador general.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#43546a"/></marker>
+    <marker id="arrowBlue" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#1769aa"/></marker>
+    <marker id="arrowGreen" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#38834a"/></marker>
+    <style>
+      text{font-family:Inter,Arial,sans-serif;fill:#172b4d}.heading{font-size:22px;font-weight:700}.body{font-size:17px}.small{font-size:15px}.host{fill:#e8f2fc;stroke:#1769aa;stroke-width:2}.model{fill:#fff;stroke:#52677f;stroke-width:2}.check{fill:#fff8e6;stroke:#bf8300;stroke-width:2}.ok{fill:#eaf6ed;stroke:#38834a;stroke-width:2}.line{fill:none;stroke:#43546a;stroke-width:2.5;marker-end:url(#arrow)}.api{fill:none;stroke:#1769aa;stroke-width:2.7;marker-end:url(#arrowBlue)}.pass{fill:none;stroke:#38834a;stroke-width:2.7;marker-end:url(#arrowGreen)}.fallback{fill:none;stroke:#bf8300;stroke-width:2.7;stroke-dasharray:8 6;marker-end:url(#arrow)}
+    </style>
+  </defs>
+  <rect x="20" y="18" width="1200" height="534" rx="24" fill="#fff" stroke="#d5deea" stroke-width="2"/>
+  <text x="52" y="60" class="heading">Una cascada selecciona el siguiente modelo mediante el arnés</text>
+
+  <rect x="55" y="190" width="150" height="86" rx="14" class="model"/>
+  <text x="130" y="225" text-anchor="middle" class="heading">Petición</text>
+  <text x="130" y="252" text-anchor="middle" class="body">tarea sintética</text>
+
+  <rect x="255" y="166" width="205" height="132" rx="16" class="host"/>
+  <text x="357" y="204" text-anchor="middle" class="heading">Arnés / router</text>
+  <text x="357" y="233" text-anchor="middle" class="body">elige y llama</text>
+  <text x="357" y="260" text-anchor="middle" class="body">mediante API</text>
+  <path d="M205 233H246" class="line"/>
+
+  <rect x="535" y="90" width="210" height="112" rx="16" class="model"/>
+  <text x="640" y="126" text-anchor="middle" class="heading">Qwen3.5:0.8b</text>
+  <text x="640" y="156" text-anchor="middle" class="body">modelo pequeño</text>
+  <text x="640" y="181" text-anchor="middle" class="small">API local de Ollama</text>
+  <path d="M460 198C490 198 492 146 526 146" class="api"/>
+  <text x="493" y="168" text-anchor="middle" class="small">1. primera llamada</text>
+
+  <rect x="535" y="260" width="210" height="105" rx="16" class="check"/>
+  <text x="640" y="298" text-anchor="middle" class="heading">Verificador</text>
+  <text x="640" y="328" text-anchor="middle" class="body">compara con clave</text>
+  <path d="M640 202V251" class="line"/>
+  <text x="693" y="231" class="small">respuesta</text>
+
+  <rect x="850" y="86" width="230" height="106" rx="16" class="ok"/>
+  <text x="965" y="124" text-anchor="middle" class="heading">Pasa la comprobación</text>
+  <text x="965" y="155" text-anchor="middle" class="body">se acepta la respuesta</text>
+  <path d="M745 286C795 286 794 140 841 140" class="pass"/>
+  <text x="794" y="215" class="small">sí</text>
+
+  <rect x="850" y="256" width="230" height="112" rx="16" class="model"/>
+  <text x="965" y="293" text-anchor="middle" class="heading">Qwen3.5:9b</text>
+  <text x="965" y="323" text-anchor="middle" class="body">modelo mayor</text>
+  <text x="965" y="348" text-anchor="middle" class="small">API local de Ollama</text>
+  <path d="M745 338C790 338 794 312 841 312" class="fallback"/>
+  <text x="795" y="351" class="small">no: escala</text>
+
+  <rect x="1110" y="227" width="90" height="90" rx="14" class="host"/>
+  <text x="1155" y="263" text-anchor="middle" class="body">Salida</text>
+  <text x="1155" y="289" text-anchor="middle" class="small">final</text>
+  <path d="M1080 140C1125 140 1102 220 1100 242" class="pass"/>
+  <path d="M1080 312H1100" class="pass"/>
+
+  <rect x="55" y="412" width="535" height="95" rx="14" class="host"/>
+  <text x="80" y="446" class="body">API: el arnés invoca los modelos con HTTP local.</text>
+  <text x="80" y="477" class="body">MCP: no participa en este flujo.</text>
+  <rect x="615" y="412" width="585" height="95" rx="14" class="check"/>
+  <text x="640" y="446" class="body">Límite: la clave exacta actúa como oráculo del ensayo;</text>
+  <text x="640" y="477" class="body">un producto real necesita un verificador independiente.</text>
+</svg>

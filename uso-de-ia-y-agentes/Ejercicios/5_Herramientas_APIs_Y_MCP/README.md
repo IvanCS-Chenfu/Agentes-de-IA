@@ -111,3 +111,52 @@ En la muestra del 16 de diciembre de 2026:
 Qwen: `qwen3.5:9b`, Ollama 0.40.21, CPU, temperatura 0, contexto 2048 y máximo 100 tokens. El servidor acordó protocolo `2026-07-28` con el cliente del SDK `mcp==2.3.0`. El registro de respuestas y métricas se encuentra en `2_resultados_mcp.json`.
 
 Es una demostración de integración, no una prueba estadística ni una comparación justa de modelos: Codex y Qwen usan clientes/arneses y runtimes distintos; solo se observó una consulta por condición. La respuesta directa de Qwen quedó truncada por el límite de generación. La latencia registrada depende del sistema y la carga; no atribuye causalidad a MCP. MCP estandariza cómo se descubre y llama la operación, pero no garantiza calidad, autorización ni seguridad. Las anotaciones del servidor son metadatos declarativos; el host conserva el control y el servidor valida el identificador.
+
+## 5.3 — Routing y cascada mediante APIs de modelos
+
+`3_router_modelos.py` compara llamadas directas al modelo pequeño y al mayor con una cascada. El router llama a la API local de Ollama por HTTP en `127.0.0.1`; **no usa MCP**. MCP normaliza conexiones host–servidor, mientras que este ejercicio selecciona qué modelo de Ollama recibe la petición.
+
+### Requisitos y ejecución
+
+Se necesitan Ollama y los dos modelos de texto de la misma familia. Sus pesos se descargan localmente y no se publican en Git. Para limitar la memoria, inicia el runtime con una sola carga residente. Si usas el almacén local del repositorio, desde `repo/`:
+
+```bash
+OLLAMA_MODELS="$PWD/modelos/almacen" OLLAMA_MAX_LOADED_MODELS=1 ollama serve
+```
+
+En otra terminal, instala ambos modelos en ese runtime y verifica que estén disponibles:
+
+```bash
+ollama pull qwen3.5:0.8b
+ollama pull qwen3.5:9b
+ollama list
+```
+
+Después, desde `repo/`:
+
+```bash
+python3 uso-de-ia-y-agentes/Ejercicios/5_Herramientas_APIs_Y_MCP/3_router_modelos.py --self-check
+python3 uso-de-ia-y-agentes/Ejercicios/5_Herramientas_APIs_Y_MCP/3_router_modelos.py --max-loaded-models 1
+```
+
+El cliente restringe el endpoint a loopback, usa temperatura 0, contexto 2048 y hasta 96 tokens de salida. Primero ejecuta la condición modelo pequeño, luego modelo mayor y por último la cascada. Guarda versiones/digests, respuestas, llamadas y métricas de Ollama en `3_resultados_routing.json`. Las tareas y respuestas de referencia están en `3_tareas_routing.json`.
+
+### Qué verifica la cascada
+
+El conjunto contiene ocho problemas aritméticos ficticios con resultado entero. Para hacer visible una puerta de calidad reproducible, el ejemplo compara la respuesta con la clave exacta incluida en los datos. **La clave es un oráculo experimental**: sirve para evaluar el techo de la cascada en esta tarea cerrada, no es un verificador disponible en una aplicación general. Un sistema real necesita señales independientes adecuadas a la tarea, como tests, validación de esquema o comprobaciones de evidencia, y debe permitir abstenerse.
+
+La medición no tiene costo monetario de API: ambos modelos corren localmente. Se registran duración de pared y tokens generados como señales de uso. La condición de una sola carga hace que la cascada pague los cambios de modelo; esa latencia pertenece a esta configuración y no es una ley general del routing.
+
+### Resultado observado
+
+Ollama 0.40.21 ejecutó Qwen3.5:0.8b y Qwen3.5:9b por CPU, con `OLLAMA_MAX_LOADED_MODELS=1`, temperatura 0 y una pasada por tarea. El total experimental fue de 30 llamadas contando las tres condiciones.
+
+| Condición | Correctas | Llamadas de la condición | Tokens generados | Tiempo total de pared |
+|---|---:|---:|---:|---:|
+| Modelo pequeño para todo | 2/8 | 8 | 70 | 17,75 s |
+| Modelo mayor para todo | 5/8 | 8 | 65 | 59,86 s |
+| Cascada pequeña → mayor | 5/8 | 14 (6 escalados) | 119 | 169,39 s |
+
+El pequeño acertó las dos tareas simples y falló las seis multietapa. El router escaló esas seis; el modelo mayor corrigió tres y también falló tres. En esta muestra la cascada igualó la exactitud del modelo mayor, con más llamadas, tokens y latencia debido a las cargas alternadas. Una pasada sobre ocho tareas no es un benchmark y no demuestra qué política funcionará en tareas reales.
+
+![Flujo del router por API y la cascada de modelos pequeños a grandes](../../Figuras/5_Herramientas_APIs_Y_MCP/3_Enrutamiento_Cascada.svg)

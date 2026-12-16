@@ -1,0 +1,652 @@
+{
+  "schema_version": 1,
+  "created_at": "2026-12-16T18:46:39.244995+00:00",
+  "experiment": "modelo_pequeno_vs_modelo_grande_y_cascada",
+  "runtime": {
+    "name": "Ollama",
+    "version": "0.40.21",
+    "base_url": "http://127.0.0.1:11434"
+  },
+  "models": {
+    "qwen3.5:0.8b": {
+      "digest": "de63045f29755d4721c09d54c9b45c2dadb644f4fd7d604d4cac90d96049971c"
+    },
+    "qwen3.5:9b": {
+      "digest": "56671c2ab9385f9cfcb404638e32cd62d88e3501d44822208363c010179a3c90"
+    }
+  },
+  "configuration": {
+    "temperature": 0,
+    "num_ctx": 2048,
+    "num_predict": 96,
+    "repeats": 1,
+    "host": "local loopback; model API only; no MCP",
+    "ollama_max_loaded_models": "1",
+    "condition_order": [
+      "small_only",
+      "large_only",
+      "cascade"
+    ],
+    "conditions_are_independent_calls": true
+  },
+  "gate": {
+    "type": "oracle_de_respuestas_exactas",
+    "description": "Compara con la clave del conjunto sintético; permite observar el techo de una cascada con verificador perfecto, no representa un evaluador generalizable."
+  },
+  "tasks": [
+    {
+      "id": "S01",
+      "class": "simple",
+      "expected_answer": 56,
+      "small_only": {
+        "model": "qwen3.5:0.8b",
+        "content": "{\"answer\": 56}",
+        "answer": 56,
+        "parse_error": null,
+        "wall_ms": 5121.541,
+        "total_duration_ns": 5120608198,
+        "load_duration_ns": 3427635524,
+        "prompt_eval_count": 77,
+        "eval_count": 8,
+        "correct": true
+      },
+      "large_only": {
+        "model": "qwen3.5:9b",
+        "content": "{\"answer\": 56}",
+        "answer": 56,
+        "parse_error": null,
+        "wall_ms": 16390.963,
+        "total_duration_ns": 16390222395,
+        "load_duration_ns": 11110951041,
+        "prompt_eval_count": 77,
+        "eval_count": 8,
+        "correct": true
+      },
+      "cascade": {
+        "path": [
+          "qwen3.5:0.8b"
+        ],
+        "escalated": false,
+        "reason": "verificador_oraculo_acepta_respuesta",
+        "first": {
+          "model": "qwen3.5:0.8b",
+          "content": "{\"answer\": 56}",
+          "answer": 56,
+          "parse_error": null,
+          "wall_ms": 6611.507,
+          "total_duration_ns": 6610528269,
+          "load_duration_ns": 4850419727,
+          "prompt_eval_count": 77,
+          "eval_count": 8,
+          "correct": true
+        },
+        "final": {
+          "model": "qwen3.5:0.8b",
+          "content": "{\"answer\": 56}",
+          "answer": 56,
+          "parse_error": null,
+          "wall_ms": 6611.507,
+          "total_duration_ns": 6610528269,
+          "load_duration_ns": 4850419727,
+          "prompt_eval_count": 77,
+          "eval_count": 8,
+          "correct": true
+        },
+        "wall_ms": 6611.507
+      }
+    },
+    {
+      "id": "S02",
+      "class": "simple",
+      "expected_answer": 56,
+      "small_only": {
+        "model": "qwen3.5:0.8b",
+        "content": "{\"answer\": 56}",
+        "answer": 56,
+        "parse_error": null,
+        "wall_ms": 2363.686,
+        "total_duration_ns": 2362392758,
+        "load_duration_ns": 1135610,
+        "prompt_eval_count": 71,
+        "eval_count": 8,
+        "correct": true
+      },
+      "large_only": {
+        "model": "qwen3.5:9b",
+        "content": "{\"answer\": 56}",
+        "answer": 56,
+        "parse_error": null,
+        "wall_ms": 5196.666,
+        "total_duration_ns": 5195370497,
+        "load_duration_ns": 1460986,
+        "prompt_eval_count": 71,
+        "eval_count": 8,
+        "correct": true
+      },
+      "cascade": {
+        "path": [
+          "qwen3.5:0.8b"
+        ],
+        "escalated": false,
+        "reason": "verificador_oraculo_acepta_respuesta",
+        "first": {
+          "model": "qwen3.5:0.8b",
+          "content": "{\"answer\": 56}",
+          "answer": 56,
+          "parse_error": null,
+          "wall_ms": 2202.852,
+          "total_duration_ns": 2201869141,
+          "load_duration_ns": 818589,
+          "prompt_eval_count": 71,
+          "eval_count": 8,
+          "correct": true
+        },
+        "final": {
+          "model": "qwen3.5:0.8b",
+          "content": "{\"answer\": 56}",
+          "answer": 56,
+          "parse_error": null,
+          "wall_ms": 2202.852,
+          "total_duration_ns": 2201869141,
+          "load_duration_ns": 818589,
+          "prompt_eval_count": 71,
+          "eval_count": 8,
+          "correct": true
+        },
+        "wall_ms": 2202.852
+      }
+    },
+    {
+      "id": "M01",
+      "class": "multietapa",
+      "expected_answer": 31,
+      "small_only": {
+        "model": "qwen3.5:0.8b",
+        "content": "{\"answer\": 7}",
+        "answer": 7,
+        "parse_error": null,
+        "wall_ms": 1574.939,
+        "total_duration_ns": 1573590941,
+        "load_duration_ns": 3554865,
+        "prompt_eval_count": 91,
+        "eval_count": 7,
+        "correct": false
+      },
+      "large_only": {
+        "model": "qwen3.5:9b",
+        "content": "{\"answer\": 31}",
+        "answer": 31,
+        "parse_error": null,
+        "wall_ms": 6425.754,
+        "total_duration_ns": 6423060997,
+        "load_duration_ns": 2361034,
+        "prompt_eval_count": 91,
+        "eval_count": 8,
+        "correct": true
+      },
+      "cascade": {
+        "path": [
+          "qwen3.5:0.8b",
+          "qwen3.5:9b"
+        ],
+        "escalated": true,
+        "reason": "respuesta_no_coincide_con_clave_sintetica",
+        "first": {
+          "model": "qwen3.5:0.8b",
+          "content": "{\"answer\": 7}",
+          "answer": 7,
+          "parse_error": null,
+          "wall_ms": 1787.884,
+          "total_duration_ns": 1786515549,
+          "load_duration_ns": 2517995,
+          "prompt_eval_count": 91,
+          "eval_count": 7,
+          "correct": false
+        },
+        "final": {
+          "model": "qwen3.5:9b",
+          "content": "{\"answer\": 31}",
+          "answer": 31,
+          "parse_error": null,
+          "wall_ms": 21975.459,
+          "total_duration_ns": 21972156990,
+          "load_duration_ns": 14694764544,
+          "prompt_eval_count": 91,
+          "eval_count": 8,
+          "correct": true
+        },
+        "fallback": {
+          "model": "qwen3.5:9b",
+          "content": "{\"answer\": 31}",
+          "answer": 31,
+          "parse_error": null,
+          "wall_ms": 21975.459,
+          "total_duration_ns": 21972156990,
+          "load_duration_ns": 14694764544,
+          "prompt_eval_count": 91,
+          "eval_count": 8,
+          "correct": true
+        },
+        "wall_ms": 23763.343
+      }
+    },
+    {
+      "id": "M02",
+      "class": "multietapa",
+      "expected_answer": 9,
+      "small_only": {
+        "model": "qwen3.5:0.8b",
+        "content": "{\"answer\": 10}",
+        "answer": 10,
+        "parse_error": null,
+        "wall_ms": 1674.007,
+        "total_duration_ns": 1673295550,
+        "load_duration_ns": 1246595,
+        "prompt_eval_count": 93,
+        "eval_count": 8,
+        "correct": false
+      },
+      "large_only": {
+        "model": "qwen3.5:9b",
+        "content": "{\"answer\": 9}",
+        "answer": 9,
+        "parse_error": null,
+        "wall_ms": 5711.132,
+        "total_duration_ns": 5709919461,
+        "load_duration_ns": 2149935,
+        "prompt_eval_count": 93,
+        "eval_count": 7,
+        "correct": true
+      },
+      "cascade": {
+        "path": [
+          "qwen3.5:0.8b",
+          "qwen3.5:9b"
+        ],
+        "escalated": true,
+        "reason": "respuesta_no_coincide_con_clave_sintetica",
+        "first": {
+          "model": "qwen3.5:0.8b",
+          "content": "{\"answer\": 10}",
+          "answer": 10,
+          "parse_error": null,
+          "wall_ms": 7234.039,
+          "total_duration_ns": 7233090399,
+          "load_duration_ns": 5170214791,
+          "prompt_eval_count": 93,
+          "eval_count": 8,
+          "correct": false
+        },
+        "final": {
+          "model": "qwen3.5:9b",
+          "content": "{\"answer\": 9}",
+          "answer": 9,
+          "parse_error": null,
+          "wall_ms": 21138.652,
+          "total_duration_ns": 21137665457,
+          "load_duration_ns": 13707083756,
+          "prompt_eval_count": 93,
+          "eval_count": 7,
+          "correct": true
+        },
+        "fallback": {
+          "model": "qwen3.5:9b",
+          "content": "{\"answer\": 9}",
+          "answer": 9,
+          "parse_error": null,
+          "wall_ms": 21138.652,
+          "total_duration_ns": 21137665457,
+          "load_duration_ns": 13707083756,
+          "prompt_eval_count": 93,
+          "eval_count": 7,
+          "correct": true
+        },
+        "wall_ms": 28372.691
+      }
+    },
+    {
+      "id": "M03",
+      "class": "multietapa",
+      "expected_answer": 48,
+      "small_only": {
+        "model": "qwen3.5:0.8b",
+        "content": "{ \"answer\": 71 }",
+        "answer": 71,
+        "parse_error": null,
+        "wall_ms": 1832.826,
+        "total_duration_ns": 1832031764,
+        "load_duration_ns": 820238,
+        "prompt_eval_count": 87,
+        "eval_count": 9,
+        "correct": false
+      },
+      "large_only": {
+        "model": "qwen3.5:9b",
+        "content": "{\"answer\": 36}",
+        "answer": 36,
+        "parse_error": null,
+        "wall_ms": 5870.989,
+        "total_duration_ns": 5869303089,
+        "load_duration_ns": 1010372,
+        "prompt_eval_count": 87,
+        "eval_count": 8,
+        "correct": false
+      },
+      "cascade": {
+        "path": [
+          "qwen3.5:0.8b",
+          "qwen3.5:9b"
+        ],
+        "escalated": true,
+        "reason": "respuesta_no_coincide_con_clave_sintetica",
+        "first": {
+          "model": "qwen3.5:0.8b",
+          "content": "{ \"answer\": 71 }",
+          "answer": 71,
+          "parse_error": null,
+          "wall_ms": 7833.299,
+          "total_duration_ns": 7832231062,
+          "load_duration_ns": 5180558006,
+          "prompt_eval_count": 87,
+          "eval_count": 9,
+          "correct": false
+        },
+        "final": {
+          "model": "qwen3.5:9b",
+          "content": "{\"answer\": 36}",
+          "answer": 36,
+          "parse_error": null,
+          "wall_ms": 20622.434,
+          "total_duration_ns": 20621284272,
+          "load_duration_ns": 13209693621,
+          "prompt_eval_count": 87,
+          "eval_count": 8,
+          "correct": false
+        },
+        "fallback": {
+          "model": "qwen3.5:9b",
+          "content": "{\"answer\": 36}",
+          "answer": 36,
+          "parse_error": null,
+          "wall_ms": 20622.434,
+          "total_duration_ns": 20621284272,
+          "load_duration_ns": 13209693621,
+          "prompt_eval_count": 87,
+          "eval_count": 8,
+          "correct": false
+        },
+        "wall_ms": 28455.733
+      }
+    },
+    {
+      "id": "M04",
+      "class": "multietapa",
+      "expected_answer": 53,
+      "small_only": {
+        "model": "qwen3.5:0.8b",
+        "content": "{ \"answer\": 20 }",
+        "answer": 20,
+        "parse_error": null,
+        "wall_ms": 1421.302,
+        "total_duration_ns": 1420355117,
+        "load_duration_ns": 2646144,
+        "prompt_eval_count": 88,
+        "eval_count": 9,
+        "correct": false
+      },
+      "large_only": {
+        "model": "qwen3.5:9b",
+        "content": "{\"answer\": 43}",
+        "answer": 43,
+        "parse_error": null,
+        "wall_ms": 6116.846,
+        "total_duration_ns": 6115451809,
+        "load_duration_ns": 2198737,
+        "prompt_eval_count": 88,
+        "eval_count": 8,
+        "correct": false
+      },
+      "cascade": {
+        "path": [
+          "qwen3.5:0.8b",
+          "qwen3.5:9b"
+        ],
+        "escalated": true,
+        "reason": "respuesta_no_coincide_con_clave_sintetica",
+        "first": {
+          "model": "qwen3.5:0.8b",
+          "content": "{ \"answer\": 20 }",
+          "answer": 20,
+          "parse_error": null,
+          "wall_ms": 7244.48,
+          "total_duration_ns": 7242582074,
+          "load_duration_ns": 5149074437,
+          "prompt_eval_count": 88,
+          "eval_count": 9,
+          "correct": false
+        },
+        "final": {
+          "model": "qwen3.5:9b",
+          "content": "{\"answer\": 43}",
+          "answer": 43,
+          "parse_error": null,
+          "wall_ms": 20362.323,
+          "total_duration_ns": 20361076061,
+          "load_duration_ns": 13688872189,
+          "prompt_eval_count": 88,
+          "eval_count": 8,
+          "correct": false
+        },
+        "fallback": {
+          "model": "qwen3.5:9b",
+          "content": "{\"answer\": 43}",
+          "answer": 43,
+          "parse_error": null,
+          "wall_ms": 20362.323,
+          "total_duration_ns": 20361076061,
+          "load_duration_ns": 13688872189,
+          "prompt_eval_count": 88,
+          "eval_count": 8,
+          "correct": false
+        },
+        "wall_ms": 27606.803
+      }
+    },
+    {
+      "id": "M05",
+      "class": "multietapa",
+      "expected_answer": 125,
+      "small_only": {
+        "model": "qwen3.5:0.8b",
+        "content": "{\"answer\": 175}",
+        "answer": 175,
+        "parse_error": null,
+        "wall_ms": 1372.815,
+        "total_duration_ns": 1371670244,
+        "load_duration_ns": 1280760,
+        "prompt_eval_count": 105,
+        "eval_count": 9,
+        "correct": false
+      },
+      "large_only": {
+        "model": "qwen3.5:9b",
+        "content": "{\"answer\": 175}",
+        "answer": 175,
+        "parse_error": null,
+        "wall_ms": 7165.749,
+        "total_duration_ns": 7164579279,
+        "load_duration_ns": 1510096,
+        "prompt_eval_count": 105,
+        "eval_count": 9,
+        "correct": false
+      },
+      "cascade": {
+        "path": [
+          "qwen3.5:0.8b",
+          "qwen3.5:9b"
+        ],
+        "escalated": true,
+        "reason": "respuesta_no_coincide_con_clave_sintetica",
+        "first": {
+          "model": "qwen3.5:0.8b",
+          "content": "{\"answer\": 175}",
+          "answer": 175,
+          "parse_error": null,
+          "wall_ms": 5329.686,
+          "total_duration_ns": 5328487602,
+          "load_duration_ns": 4166050298,
+          "prompt_eval_count": 105,
+          "eval_count": 9,
+          "correct": false
+        },
+        "final": {
+          "model": "qwen3.5:9b",
+          "content": "{\"answer\": 175}",
+          "answer": 175,
+          "parse_error": null,
+          "wall_ms": 17746.797,
+          "total_duration_ns": 17745548084,
+          "load_duration_ns": 11140203782,
+          "prompt_eval_count": 105,
+          "eval_count": 9,
+          "correct": false
+        },
+        "fallback": {
+          "model": "qwen3.5:9b",
+          "content": "{\"answer\": 175}",
+          "answer": 175,
+          "parse_error": null,
+          "wall_ms": 17746.797,
+          "total_duration_ns": 17745548084,
+          "load_duration_ns": 11140203782,
+          "prompt_eval_count": 105,
+          "eval_count": 9,
+          "correct": false
+        },
+        "wall_ms": 23076.483
+      }
+    },
+    {
+      "id": "M06",
+      "class": "multietapa",
+      "expected_answer": 480,
+      "small_only": {
+        "model": "qwen3.5:0.8b",
+        "content": "{\n\"answer\": 720\n}",
+        "answer": 720,
+        "parse_error": null,
+        "wall_ms": 2384.932,
+        "total_duration_ns": 2383675220,
+        "load_duration_ns": 2097591,
+        "prompt_eval_count": 99,
+        "eval_count": 12,
+        "correct": false
+      },
+      "large_only": {
+        "model": "qwen3.5:9b",
+        "content": "{\"answer\": 480}",
+        "answer": 480,
+        "parse_error": null,
+        "wall_ms": 6986.333,
+        "total_duration_ns": 6984962686,
+        "load_duration_ns": 1919425,
+        "prompt_eval_count": 99,
+        "eval_count": 9,
+        "correct": true
+      },
+      "cascade": {
+        "path": [
+          "qwen3.5:0.8b",
+          "qwen3.5:9b"
+        ],
+        "escalated": true,
+        "reason": "respuesta_no_coincide_con_clave_sintetica",
+        "first": {
+          "model": "qwen3.5:0.8b",
+          "content": "{\n\"answer\": 720\n}",
+          "answer": 720,
+          "parse_error": null,
+          "wall_ms": 7120.18,
+          "total_duration_ns": 7118885745,
+          "load_duration_ns": 4521265752,
+          "prompt_eval_count": 99,
+          "eval_count": 12,
+          "correct": false
+        },
+        "final": {
+          "model": "qwen3.5:9b",
+          "content": "{\"answer\": 480}",
+          "answer": 480,
+          "parse_error": null,
+          "wall_ms": 22180.566,
+          "total_duration_ns": 22179245847,
+          "load_duration_ns": 13405704461,
+          "prompt_eval_count": 99,
+          "eval_count": 9,
+          "correct": true
+        },
+        "fallback": {
+          "model": "qwen3.5:9b",
+          "content": "{\"answer\": 480}",
+          "answer": 480,
+          "parse_error": null,
+          "wall_ms": 22180.566,
+          "total_duration_ns": 22179245847,
+          "load_duration_ns": 13405704461,
+          "prompt_eval_count": 99,
+          "eval_count": 9,
+          "correct": true
+        },
+        "wall_ms": 29300.746
+      }
+    }
+  ],
+  "summary": {
+    "task_count": 8,
+    "by_class": {
+      "simple": {
+        "task_count": 2,
+        "small_only_correct": 2,
+        "large_only_correct": 2,
+        "cascade_final_correct": 2,
+        "cascade_escalations": 0
+      },
+      "multietapa": {
+        "task_count": 6,
+        "small_only_correct": 0,
+        "large_only_correct": 3,
+        "cascade_final_correct": 3,
+        "cascade_escalations": 6
+      }
+    },
+    "accuracy": {
+      "small_only_correct": 2,
+      "large_only_correct": 5,
+      "cascade_final_correct": 5
+    },
+    "cascade": {
+      "escalations": 6,
+      "accepted_small_answers": 2,
+      "fallback_successes": 3,
+      "fallback_failures": 3,
+      "model_calls": 14
+    },
+    "latency_ms": {
+      "small_only_total": 17746.048,
+      "large_only_total": 59864.432,
+      "cascade_total": 169390.158
+    },
+    "token_counts": {
+      "small_only_generated": 70,
+      "large_only_generated": 65,
+      "cascade_generated": 119
+    },
+    "total_model_calls_across_conditions": 30
+  },
+  "interpretation_limit": "Una pasada sobre ocho tareas sintéticas; ilustrativa, no benchmark. Las latencias incluyen el estado de carga de Ollama y solo describen este equipo.",
+  "execution_notes": [
+    "Condiciones ejecutadas en bloques independientes: primero modelo pequeño, luego modelo grande y finalmente cascada.",
+    "OLLAMA_MAX_LOADED_MODELS=1 limitó el runtime a un modelo residente; los cambios de modelo de la cascada incluyen su coste de carga observado.",
+    "Cada condición se ejecutó una vez por tarea. No es un benchmark estadístico."
+  ]
+}
