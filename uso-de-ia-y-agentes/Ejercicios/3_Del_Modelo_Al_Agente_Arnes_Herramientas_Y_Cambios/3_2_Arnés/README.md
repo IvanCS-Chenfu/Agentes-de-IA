@@ -6,7 +6,7 @@ Observar cómo Qwen propone una llamada estructurada, cómo el arnés Python la 
 
 ## Requisitos
 
-- Python 3.10 o posterior (solo se usan módulos de la biblioteca estándar).
+- Python 3.10 o posterior. El agente base usa módulos estándar; el descubrimiento de skills del 4.4 necesita PyYAML.
 - Ollama 0.40.21 o posterior en ejecución.
 - `qwen3.5:9b` disponible en Ollama. En el repositorio, el almacén local compartido está en `modelos/almacen/` desde la raíz; esa carpeta no contiene los pesos en Git y debe existir en el equipo que ejecuta la prueba.
 
@@ -49,7 +49,7 @@ En la prueba real, el primer `POST /api/chat` hizo que Ollama cargara `qwen3.5:9
 python3 2_agente_qwen.py --self-check
 ```
 
-Esta opción simula lecturas aprobadas/denegadas, diff, permisos separados de lectura/escritura, rutas fuera del workspace, salida mal formada y límite de pasos. Usa dobles; no conecta con Ollama ni lee/escribe el contenido de archivos reales.
+Esta opción simula lecturas aprobadas/denegadas, diff, permisos separados de lectura/escritura, rutas fuera del workspace, salida mal formada y límite de pasos. Los casos de skills crean archivos de ejemplo en un directorio temporal para comprobar descubrimiento, carga progresiva, lectura de referencias y rechazo de traversal. Usa dobles; no conecta con Ollama ni lee/escribe contenido real del workspace.
 
 ## Prueba real con Qwen
 
@@ -253,3 +253,22 @@ El resultado completo por consulta y método está en `6_resultados_rag_avanzado
 `2_agente_qwen.py` lee `COMPORTAMIENTO.md` desde este workspace al iniciar cada conversación y lo añade al mensaje `system` enviado a Ollama. Antes de pegar el contenido, el mensaje fijo del arnés explica que el archivo contiene normas del proyecto y le indica a Qwen que pregunte al usuario ante una contradicción. El archivo de ejemplo mantiene solo la norma de la marca. Puedes omitir ambos con `--without-comportamiento`. Qwen/Ollama no descubren el archivo por el nombre. La [guía del apartado 4](../../4_Instrucciones_De_Proyecto_Y_Skills/README.md#43-comportamientomd-en-el-arnés-de-qwen) documenta cinco pruebas por condición: Qwen añadió la marca 5/5, pero no pidió aclaración en ninguna de las cinco pruebas conflictivas. El arnés presenta instrucciones en texto; no implementa por sí solo un aviso ni una espera interactiva.
 
 La diferencia con las operaciones de herramientas es que estas sí tienen una barrera programada en el host. Cuando Qwen propone una lectura, escritura, búsqueda web o ejecución permitida, el código de autorización muestra un prompt mediante `input()` y espera la respuesta; si no se aprueba, no llama al lector, escritor, buscador o ejecutor. En cambio, la política ante contradicciones solo se añade como texto al mensaje `system`: no hay una función que detecte el conflicto ni una pausa que fuerce a Qwen a preguntar. Por eso el arnés puede impedir técnicamente una escritura no aprobada, pero no puede garantizar con esta implementación que el modelo pida aclaración antes de contestar.
+
+
+## Extensión del apartado 4.4 — descubrimiento y carga de skills
+
+Las skills de este arnés viven en `skills/<nombre>/SKILL.md`. La demostración `skills/2-ficha-reunion/SKILL.md` es una copia de la skill del apartado 4.2. Instala el parser YAML opcional desde esta carpeta:
+
+```bash
+python3 -m pip install -r 4_requirements_skills.txt
+```
+
+Al iniciar, el programa valida el frontmatter, el nombre de carpeta, los límites del archivo y las rutas, y anuncia a Qwen solo el nombre y la descripción. Cuando la tarea encaja, Qwen puede pedir `activar_skill`; el arnés comprueba que la skill está en el catálogo, vuelve a leerla y devuelve el cuerpo completo como resultado de herramienta. Hasta 24 referencias `.md` y `.txt` bajo `references/` se enumeran al activarla y se cargan solo mediante `leer_recurso_skill`, después de la activación. Los scripts no se ejecutan y la skill no concede acceso a las herramientas existentes.
+
+```bash
+python3 2_agente_qwen.py --self-check
+python3 2_agente_qwen.py --help
+python3 2_agente_qwen.py --without-skills --message 'Responde sin catálogo de skills.'
+```
+
+El `--self-check` usa un modelo falso y fixtures temporales para comprobar que el catálogo no expone el cuerpo, que la skill se carga por una llamada estructurada y que las referencias requieren activación y no admiten rutas ascendentes. No mide si Qwen selecciona o sigue correctamente el procedimiento; esa prueba real y su comparación se reservan al 4.5. Las skills tampoco añaden permisos: cualquier lectura de la nota de reunión sigue pasando por la herramienta de lectura y su aprobación.

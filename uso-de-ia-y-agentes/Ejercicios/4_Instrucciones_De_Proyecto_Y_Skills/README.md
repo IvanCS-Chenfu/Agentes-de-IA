@@ -100,3 +100,24 @@ La comparación con el lote inmediatamente anterior aclara la confusión: al mov
 La introducción del arnés es también una instrucción de texto, no un detector ni una ventana de confirmación. Qwen puede ignorarla, como ocurrió en las cinco pruebas conflictivas. El ejecutor termina después de una respuesta y no espera una respuesta del usuario; para garantizar la pausa, haría falta implementar un flujo de interacción en el código.
 
 Esto es distinto de los permisos para usar herramientas. Cuando Qwen propone una lectura, escritura o ejecución, el arnés valida la llamada y su propio código muestra la pregunta con `input()` antes de operar. Si la persona no aprueba, la herramienta no se ejecuta. Para el conflicto con `COMPORTAMIENTO.md` no existe esa función de autorización: el host no detecta la contradicción ni bloquea la respuesta, así que depende de que Qwen siga la pauta escrita en `system`. En esta corrida siguió la regla de marca 5/5, pero no pidió aclaración 0/5. La tabla de resultados mide las respuestas del modelo; el permiso de herramientas es una barrera del programa.
+
+
+## 4.4 — Descubrimiento y carga de skills en el arnés Qwen
+
+El arnés [`2_agente_qwen.py`](../3_Del_Modelo_Al_Agente_Arnes_Herramientas_Y_Cambios/3_2_Arnés/2_agente_qwen.py) descubre skills en `3_2_Arnés/skills/<nombre>/SKILL.md`. La carpeta [`2-ficha-reunion/`](../3_Del_Modelo_Al_Agente_Arnes_Herramientas_Y_Cambios/3_2_Arnés/skills/2-ficha-reunion/) contiene la copia usada por el arnés de la skill presentada en 4.2.
+
+El cargador valida el frontmatter YAML con `yaml.safe_load`, los campos obligatorios `name` y `description`, su longitud y formato, la coincidencia entre el nombre y la carpeta, y que los archivos sean UTF-8 regulares dentro del workspace. La lista se limita a 32 skills; cada `SKILL.md` puede ocupar hasta 16 000 bytes. El catálogo del mensaje `system` solo anuncia nombres y descripciones. Qwen solicita `activar_skill` cuando la tarea encaja y el arnés vuelve a validar el archivo y devuelve el cuerpo completo como resultado de herramienta. Así se separa el descubrimiento de la carga del procedimiento.
+
+Al activar una skill, el arnés también anuncia hasta 24 archivos `.md` y `.txt` bajo `references/`. Qwen puede pedir uno mediante `leer_recurso_skill`, pero solo después de activar esa skill y usando una ruta relativa anunciada. El lector comprueba que la ruta permanezca dentro de la carpeta, rechaza enlaces simbólicos y limita cada recurso a 32 000 bytes. El cuerpo puede activar instrucciones del procedimiento; los scripts no se ejecutan y la skill no concede acceso a las herramientas ni evita sus permisos.
+
+Para probar las comprobaciones simuladas, instala PyYAML y ejecuta:
+
+```bash
+cd uso-de-ia-y-agentes/Ejercicios/3_Del_Modelo_Al_Agente_Arnes_Herramientas_Y_Cambios/3_2_Arnés
+python3 -m pip install -r 4_requirements_skills.txt
+python3 2_agente_qwen.py --self-check
+```
+
+El self-check usa un cliente falso y una skill sintética en un directorio temporal. Comprueba que el catálogo no contenga el cuerpo del procedimiento, que Qwen pueda activar la skill con una llamada estructurada, que sus referencias se lean solo después de activarla y que se rechacen rutas ascendentes. **No consulta Ollama ni prueba la selección u obediencia de Qwen**; la evaluación con el modelo y su comparación con Codex quedan para el 4.5. `--without-skills` permite ejecutar una condición sin catálogo.
+
+El formato de `SKILL.md`, las restricciones mínimas de `name`/`description` y la carga progresiva siguen la [especificación Agent Skills](https://agentskills.io/specification). La ubicación `skills/` de este ejemplo, los límites adicionales y las herramientas `activar_skill`/`leer_recurso_skill` son decisiones de este arnés, no funciones nativas de Ollama.
