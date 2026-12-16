@@ -69,9 +69,15 @@ El modelo de trabajo se eligió en 1.3: Qwen3.5 9B con Ollama, probado en el equ
 
 - [4. Instrucciones de proyecto y skills](Codex-y-agente-local#4-instrucciones-de-proyecto-y-skills)
 
-  - [4.1. Instrucciones persistentes y contexto de proyecto](Codex-y-agente-local#41-instrucciones-persistentes-y-contexto-de-proyecto)
+  - [4.1. Archivos de instrucciones de proyecto](Codex-y-agente-local#41-archivos-de-instrucciones-de-proyecto)
 
   - [4.2. Skills: procedimientos reutilizables](Codex-y-agente-local#42-skills-procedimientos-reutilizables)
+
+  - [4.3. COMPORTAMIENTO.md en el arnés de Qwen](Codex-y-agente-local#43-comportamientomd-en-el-arnés-de-qwen)
+
+  - [4.4. Descubrimiento y carga de skills en el arnés de Qwen](Codex-y-agente-local#44-descubrimiento-y-carga-de-skills-en-el-arnés-de-qwen)
+
+  - [4.5. Pruebas y comparación de instrucciones y skills](Codex-y-agente-local#45-pruebas-y-comparacion-de-instrucciones-y-skills)
 
 - [5. Herramientas, APIs y MCP](Codex-y-agente-local#5-herramientas-apis-y-mcp)
 
@@ -1192,7 +1198,7 @@ Una petición clara permite evaluar mejor, pero no elimina errores. Entradas, re
 | Contenido | Relación |
 |---|---|
 | [Ventana de contexto](#23-ventana-de-contexto-frente-a-contexto-gestionado) | Determina cuánto material puede enviarse junto a la petición. |
-| [Instrucciones persistentes y contexto de proyecto](Codex-y-agente-local#41-instrucciones-persistentes-y-contexto-de-proyecto) | Trata reglas que el sistema añade a una tarea concreta. |
+| [Archivos de instrucciones de proyecto](Codex-y-agente-local#41-archivos-de-instrucciones-de-proyecto) | Explica cómo los arneses incorporan reglas y contexto del repositorio. |
 
 #### 📚 Fuentes
 
