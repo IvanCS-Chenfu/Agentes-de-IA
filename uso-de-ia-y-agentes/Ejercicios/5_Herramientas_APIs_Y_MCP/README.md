@@ -159,4 +159,4 @@ Ollama 0.40.21 ejecutó Qwen3.5:0.8b y Qwen3.5:9b por CPU, con `OLLAMA_MAX_LOADE
 
 El pequeño acertó las dos tareas simples y falló las seis multietapa. El router escaló esas seis; el modelo mayor corrigió tres y también falló tres. En esta muestra la cascada igualó la exactitud del modelo mayor, con más llamadas, tokens y latencia debido a las cargas alternadas. Una pasada sobre ocho tareas no es un benchmark y no demuestra qué política funcionará en tareas reales.
 
-![Flujo del router por API y la cascada de modelos pequeños a grandes](../../Figuras/5_Herramientas_APIs_Y_MCP/3_Enrutamiento_Cascada.svg)
+![Flujo del router por API y la cascada de modelos pequeños a grandes](../../Figuras/5_Herramientas_APIs_Y_MCP/3_Router_Modelos.svg)
