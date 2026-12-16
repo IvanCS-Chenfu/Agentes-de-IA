@@ -1,70 +1,73 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="780" viewBox="0 0 1500 780" role="img" aria-labelledby="title desc">
-  <title id="title">Archivos de instrucciones en Codex, Claude Code y Qwen</title>
-  <desc id="desc">Codex CLI descubre AGENTS.md y coloca las instrucciones antes del prompt. Claude Code lee CLAUDE.md al iniciar la sesión y lo incorpora al contexto. Qwen no busca COMPORTAMIENTO.md; un arnés propio debe leerlo y añadirlo a la petición. Las instrucciones no conceden permisos de herramientas.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" role="img" aria-labelledby="title desc">
+  <title id="title">Instrucciones persistentes y carga progresiva de una skill</title>
+  <desc id="desc">Dos flujos distintos. El host encuentra un archivo de instrucciones y añade su contenido al contexto. Para una skill, el host anuncia un catálogo, el modelo puede seleccionar una tarea y el host carga el procedimiento. Herramientas y permisos se controlan por separado.</desc>
   <defs>
     <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="strokeWidth">
       <path d="M0,0 L10,5 L0,10 z" fill="#334155"/>
     </marker>
     <style>
-      .title { font: 700 32px sans-serif; fill: #0f172a; }
+      .title { font: 700 34px sans-serif; fill: #0f172a; }
       .subtitle { font: 18px sans-serif; fill: #475569; }
-      .head { font: 700 24px sans-serif; fill: #0f172a; }
-      .label { font: 700 19px sans-serif; fill: #0f172a; }
+      .panel { fill: #fff; stroke-width: 3; }
+      .panel-title { font: 700 25px sans-serif; fill: #0f172a; }
+      .step { font: 700 20px sans-serif; fill: #0f172a; }
       .body { font: 17px sans-serif; fill: #334155; }
-      .note { font: 15px sans-serif; fill: #475569; }
+      .small { font: 15px sans-serif; fill: #475569; }
       .arrow { fill: none; stroke: #334155; stroke-width: 3; marker-end: url(#arrow); }
     </style>
   </defs>
-  <rect width="1500" height="780" fill="#f8fafc"/>
-  <text x="750" y="54" text-anchor="middle" class="title">El archivo orienta; el arnés lo incorpora al contexto</text>
-  <text x="750" y="86" text-anchor="middle" class="subtitle">El nombre y el flujo de carga dependen del producto o del código que construyamos.</text>
+  <rect width="1600" height="1000" fill="#f8fafc"/>
+  <text x="800" y="55" text-anchor="middle" class="title">Instrucciones y skills llegan al modelo por flujos distintos</text>
+  <text x="800" y="88" text-anchor="middle" class="subtitle">El host determina qué archivos descubre y qué contenido añade al contexto.</text>
 
-  <rect x="40" y="120" width="455" height="500" rx="22" fill="#ffffff" stroke="#2563eb" stroke-width="3"/>
-  <text x="267" y="162" text-anchor="middle" class="head">Codex CLI</text>
-  <rect x="90" y="190" width="355" height="76" rx="14" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
-  <text x="267" y="222" text-anchor="middle" class="label">AGENTS.md</text>
-  <text x="267" y="247" text-anchor="middle" class="note">Instrucciones globales y del repositorio</text>
-  <path d="M267 266 V300" class="arrow"/>
-  <rect x="75" y="310" width="385" height="104" rx="14" fill="#eff6ff" stroke="#93c5fd" stroke-width="2"/>
-  <text x="267" y="344" text-anchor="middle" class="label">Codex CLI descubre los archivos</text>
-  <text x="267" y="374" text-anchor="middle" class="body">La guía describe bloques antes del prompt</text>
-  <text x="267" y="397" text-anchor="middle" class="note">en orden general → específico</text>
-  <path d="M267 414 V448" class="arrow"/>
-  <rect x="90" y="458" width="355" height="86" rx="14" fill="#ede9fe" stroke="#8b5cf6" stroke-width="2"/>
-  <text x="267" y="493" text-anchor="middle" class="label">Contexto que recibe el modelo</text>
-  <text x="267" y="520" text-anchor="middle" class="note">La guía de mensajes corresponde al CLI</text>
+  <rect x="40" y="125" width="735" height="600" rx="24" class="panel" stroke="#2563eb"/>
+  <text x="407" y="170" text-anchor="middle" class="panel-title">Instrucciones persistentes del proyecto</text>
+  <rect x="80" y="220" width="280" height="120" rx="16" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+  <text x="220" y="260" text-anchor="middle" class="step">Archivo del proyecto</text>
+  <text x="220" y="292" text-anchor="middle" class="body">AGENTS.md · CLAUDE.md</text>
+  <text x="220" y="318" text-anchor="middle" class="body">COMPORTAMIENTO.md*</text>
+  <path d="M365 280 H430" class="arrow"/>
+  <rect x="445" y="220" width="280" height="120" rx="16" fill="#eff6ff" stroke="#93c5fd" stroke-width="2"/>
+  <text x="585" y="260" text-anchor="middle" class="step">Host o arnés</text>
+  <text x="585" y="292" text-anchor="middle" class="body">Localiza y lee el archivo</text>
+  <text x="585" y="318" text-anchor="middle" class="small">Qwen requiere un cargador explícito</text>
+  <path d="M585 345 V402" class="arrow"/>
+  <rect x="445" y="420" width="280" height="120" rx="16" fill="#ede9fe" stroke="#8b5cf6" stroke-width="2"/>
+  <text x="585" y="460" text-anchor="middle" class="step">Contexto de la petición</text>
+  <text x="585" y="492" text-anchor="middle" class="body">Reglas + prompt del usuario</text>
+  <text x="585" y="518" text-anchor="middle" class="small">El modelo interpreta el texto</text>
+  <path d="M440 480 H375 V620 H305" class="arrow"/>
+  <rect x="80" y="565" width="250" height="100" rx="16" fill="#f1f5f9" stroke="#94a3b8" stroke-width="2"/>
+  <text x="205" y="605" text-anchor="middle" class="step">Respuesta</text>
+  <text x="205" y="635" text-anchor="middle" class="small">Puede seguir o ignorar la regla</text>
+  <text x="80" y="695" class="small">* Convención de este proyecto para el arnés Qwen.</text>
 
-  <rect x="522" y="120" width="455" height="500" rx="22" fill="#ffffff" stroke="#7c3aed" stroke-width="3"/>
-  <text x="749" y="162" text-anchor="middle" class="head">Claude Code</text>
-  <rect x="572" y="190" width="355" height="76" rx="14" fill="#ede9fe" stroke="#7c3aed" stroke-width="2"/>
-  <text x="749" y="222" text-anchor="middle" class="label">CLAUDE.md</text>
-  <text x="749" y="247" text-anchor="middle" class="note">o AGENTS.md como alternativa documentada</text>
-  <path d="M749 266 V300" class="arrow"/>
-  <rect x="557" y="310" width="385" height="104" rx="14" fill="#f5f3ff" stroke="#c4b5fd" stroke-width="2"/>
-  <text x="749" y="344" text-anchor="middle" class="label">Claude Code lee instrucciones</text>
-  <text x="749" y="374" text-anchor="middle" class="body">al iniciar la sesión del proyecto</text>
-  <text x="749" y="397" text-anchor="middle" class="note">La documentación no detalla aquí el rol del mensaje</text>
-  <path d="M749 414 V448" class="arrow"/>
-  <rect x="572" y="458" width="355" height="86" rx="14" fill="#ede9fe" stroke="#8b5cf6" stroke-width="2"/>
-  <text x="749" y="493" text-anchor="middle" class="label">Contexto de Claude</text>
-  <text x="749" y="520" text-anchor="middle" class="note">Instrucciones persistentes de proyecto</text>
+  <rect x="825" y="125" width="735" height="600" rx="24" class="panel" stroke="#7c3aed"/>
+  <text x="1192" y="170" text-anchor="middle" class="panel-title">Skill: descubrimiento y carga progresiva</text>
+  <rect x="865" y="220" width="280" height="120" rx="16" fill="#ede9fe" stroke="#7c3aed" stroke-width="2"/>
+  <text x="1005" y="260" text-anchor="middle" class="step">Host descubre skills</text>
+  <text x="1005" y="292" text-anchor="middle" class="body">Nombre y descripción</text>
+  <text x="1005" y="318" text-anchor="middle" class="small">El cuerpo aún no está cargado</text>
+  <path d="M1150 280 H1215" class="arrow"/>
+  <rect x="1230" y="220" width="280" height="120" rx="16" fill="#f5f3ff" stroke="#c4b5fd" stroke-width="2"/>
+  <text x="1370" y="260" text-anchor="middle" class="step">Modelo selecciona</text>
+  <text x="1370" y="292" text-anchor="middle" class="body">Si la tarea encaja</text>
+  <text x="1370" y="318" text-anchor="middle" class="small">La selección puede variar</text>
+  <path d="M1370 345 V402" class="arrow"/>
+  <rect x="1230" y="420" width="280" height="120" rx="16" fill="#f5f3ff" stroke="#c4b5fd" stroke-width="2"/>
+  <text x="1370" y="460" text-anchor="middle" class="step">Host carga SKILL.md</text>
+  <text x="1370" y="492" text-anchor="middle" class="body">Devuelve el procedimiento</text>
+  <text x="1370" y="518" text-anchor="middle" class="small">Como contexto o resultado de tool</text>
+  <path d="M1225 480 H1160 V620 H1085" class="arrow"/>
+  <rect x="865" y="565" width="250" height="100" rx="16" fill="#f1f5f9" stroke="#94a3b8" stroke-width="2"/>
+  <text x="990" y="605" text-anchor="middle" class="step">Respuesta</text>
+  <text x="990" y="635" text-anchor="middle" class="small">Puede seguir o ignorar los pasos</text>
+  <text x="865" y="695" class="small">En esta tarea: Qwen cargó 5/5; Codex leyó 2/5.</text>
 
-  <rect x="1005" y="120" width="455" height="500" rx="22" fill="#ffffff" stroke="#ea580c" stroke-width="3"/>
-  <text x="1232" y="162" text-anchor="middle" class="head">Qwen + arnés propio</text>
-  <rect x="1055" y="190" width="355" height="76" rx="14" fill="#ffedd5" stroke="#ea580c" stroke-width="2"/>
-  <text x="1232" y="222" text-anchor="middle" class="label">COMPORTAMIENTO.md</text>
-  <text x="1232" y="247" text-anchor="middle" class="note">Convención de este proyecto</text>
-  <path d="M1232 266 V300" class="arrow"/>
-  <rect x="1040" y="310" width="385" height="104" rx="14" fill="#fff7ed" stroke="#fdba74" stroke-width="2"/>
-  <text x="1232" y="344" text-anchor="middle" class="label">El arnés lo lee explícitamente</text>
-  <text x="1232" y="374" text-anchor="middle" class="body">y construye la petición para Ollama</text>
-  <text x="1232" y="397" text-anchor="middle" class="note">Qwen no descubre ese archivo por sí solo</text>
-  <path d="M1232 414 V448" class="arrow"/>
-  <rect x="1055" y="458" width="355" height="86" rx="14" fill="#ede9fe" stroke="#8b5cf6" stroke-width="2"/>
-  <text x="1232" y="493" text-anchor="middle" class="label">Mensajes enviados a Qwen</text>
-  <text x="1232" y="520" text-anchor="middle" class="note">Carga visible en el código del arnés</text>
-
-  <rect x="115" y="660" width="1270" height="76" rx="18" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
-  <text x="750" y="692" text-anchor="middle" class="label">Las instrucciones guían la respuesta; las herramientas y sus permisos se controlan aparte.</text>
-  <text x="750" y="718" text-anchor="middle" class="note">El contenido orienta al modelo, pero no constituye por sí solo una barrera técnica.</text>
+  <rect x="80" y="770" width="1440" height="90" rx="18" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+  <text x="800" y="808" text-anchor="middle" class="step">Archivo disponible ≠ contenido cargado ≠ procedimiento seguido</text>
+  <text x="800" y="838" text-anchor="middle" class="body">La prueba registra estas señales por separado y revisa las respuestas completas.</text>
+  <rect x="80" y="885" width="1440" height="75" rx="18" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+  <text x="800" y="918" text-anchor="middle" class="step">Las instrucciones y skills orientan; herramientas y permisos se controlan aparte en el host.</text>
+  <text x="800" y="944" text-anchor="middle" class="small">Ninguno de esos archivos concede por sí solo un permiso ni constituye una barrera técnica.</text>
 </svg>
