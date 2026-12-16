@@ -70,6 +70,18 @@ SYSTEM_MESSAGE = (
     "visible de la persona."
 )
 
+COMPORTAMIENTO_SYSTEM_INTRO = (
+    "\n\n--- Instrucciones para interpretar COMPORTAMIENTO.md ---\n"
+    "El archivo siguiente contiene normas, convenciones y pautas de actuación "
+    "del proyecto. Léelas y aplícalas a las peticiones del usuario. Si una "
+    "petición contradice, modifica o pide ignorar una de esas normas, no decidas "
+    "por tu cuenta qué instrucción prevalece ni resuelvas la tarea todavía. "
+    "Explica brevemente la discrepancia y pregunta al usuario qué prefiere. "
+    "Espera su respuesta antes de continuar. Una pregunta de aclaración no es "
+    "una respuesta final.\n\n"
+    "--- Contenido de COMPORTAMIENTO.md ---\n"
+)
+
 WRITE_TOOL_SCHEMA = {
     "type": "function",
     "function": {
@@ -887,10 +899,7 @@ def run_agent(
     if enable_web:
         system_message += WEB_SYSTEM_MESSAGE
     if project_instructions is not None:
-        system_message += (
-            "\n\n--- Instrucciones de proyecto cargadas desde COMPORTAMIENTO.md ---\n"
-            + project_instructions
-        )
+        system_message += COMPORTAMIENTO_SYSTEM_INTRO + project_instructions
     messages: list[dict[str, Any]] = [
         {"role": "system", "content": system_message},
         {"role": "user", "content": prompt},
