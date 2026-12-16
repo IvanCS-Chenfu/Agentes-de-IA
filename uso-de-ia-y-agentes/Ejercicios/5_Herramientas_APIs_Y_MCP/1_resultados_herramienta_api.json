@@ -1,0 +1,64 @@
+{
+  "experiment": "Qwen directo frente a Qwen con herramienta que consulta una API HTTP local",
+  "model": "qwen3.5:9b",
+  "generation": {
+    "temperature": 0,
+    "num_ctx": 2048,
+    "num_predict": 100,
+    "think": false
+  },
+  "question": "¿Cuántas palabras quedan por escribir del artículo ART-104?",
+  "dataset": "sintético; ART-104 tiene 800 palabras totales y 530 escritas",
+  "permission": "--allow-tool dado explícitamente al proceso",
+  "direct": {
+    "answer": "No es posible determinar cuántas palabras quedan por escribir del **ARTÍCULO 104** (o cualquier otro artículo de una ley o tratado) sin tener acceso al texto completo, la versión específica del documento y el estado actual de su redacción en tiempo real.\n\nLa cantidad de palabras restantes depende de varios factores:\n1.  **El documento base:** ¿Te refieres a un proyecto de ley específico (por ejemplo, una reforma constitucional o una nueva ley penal) que está",
+    "tool_calls": [],
+    "prompt_eval_count": 28,
+    "eval_count": 100
+  },
+  "with_tool": {
+    "answer": "Quedan **270 palabras** por escribir del artículo ART-104.",
+    "tool_calls": [
+      {
+        "name": "consultar_progreso_articulo",
+        "arguments": {
+          "articulo_id": "ART-104"
+        }
+      }
+    ],
+    "tool_result": {
+      "ok": true,
+      "dato": {
+        "articulo_id": "ART-104",
+        "titulo": "Cómo se organiza un huerto escolar",
+        "palabras_totales": 800,
+        "palabras_escritas": 530,
+        "palabras_pendientes": 270
+      }
+    },
+    "prompt_eval_count": 436,
+    "eval_count": 19
+  },
+  "codex_observation": {
+    "cli_version": "codex-cli 0.178.0-alpha.5",
+    "condition": "El mismo JSON sintético se copió a un directorio temporal aislado; Codex CLI se ejecutó con sandbox read-only.",
+    "observed_tool_actions": [
+      "rg --files -g articulos.json",
+      "cat articulos.json"
+    ],
+    "answer": "Quedan 270 palabras por escribir en ART-104.",
+    "api_called": false,
+    "interpretation": "Observación separada del producto Codex leyendo un archivo mediante exec; no es una condición equivalente a la llamada HTTP de la función local."
+  },
+  "api_request_log": [
+    {
+      "method": "GET",
+      "path": "/articulos/ART-104/progreso"
+    }
+  ],
+  "secret_saved": false,
+  "limitations": [
+    "Una ejecución exploratoria; no es una comparación estadística.",
+    "Codex CLI no se incluye en esta ejecución local; su producto y sus herramientas no son una interfaz de modelo equivalente."
+  ]
+}

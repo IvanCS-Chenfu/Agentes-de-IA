@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="670" viewBox="0 0 1200 670" role="img" aria-labelledby="title desc">
+  <title id="title">Ciclo de una herramienta que consulta una API local</title>
+  <desc id="desc">El modelo solicita una función con argumentos. El arnés valida y comprueba permisos, ejecuta la función registrada, esta llama por HTTP a una API y el resultado vuelve al modelo.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#334155"/></marker>
+    <marker id="arrow-red" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#b91c1c"/></marker>
+    <style>
+      text{font-family:Inter,Arial,sans-serif;fill:#172033}.title{font-size:27px;font-weight:700}.label{font-size:19px;font-weight:650}.small{font-size:16px}.box{stroke-width:2.5;rx:18}.flow{fill:none;stroke:#334155;stroke-width:3;marker-end:url(#arrow)}.fail{fill:none;stroke:#b91c1c;stroke-width:2.5;stroke-dasharray:8 7;marker-end:url(#arrow-red)}
+    </style>
+  </defs>
+  <rect width="1200" height="670" fill="#f8fafc"/>
+  <text x="600" y="48" text-anchor="middle" class="title">Quién solicita, quién ejecuta y quién consulta la API</text>
+  <rect x="55" y="145" width="205" height="130" fill="#e0e7ff" stroke="#4f46e5" class="box"/>
+  <text x="157" y="190" text-anchor="middle" class="label">Modelo</text>
+  <text x="157" y="223" text-anchor="middle" class="small">Propone nombre y</text><text x="157" y="246" text-anchor="middle" class="small">argumento estructurado</text>
+  <rect x="350" y="125" width="300" height="170" fill="#dbeafe" stroke="#2563eb" class="box"/>
+  <text x="500" y="165" text-anchor="middle" class="label">Arnés / aplicación</text>
+  <text x="500" y="199" text-anchor="middle" class="small">1. Comprueba nombre y esquema</text>
+  <text x="500" y="224" text-anchor="middle" class="small">2. Revisa permiso y política</text>
+  <text x="500" y="258" text-anchor="middle" class="small" font-weight="700">3. Llama a la función registrada</text>
+  <rect x="755" y="145" width="205" height="130" fill="#dcfce7" stroke="#16a34a" class="box"/>
+  <text x="857" y="190" text-anchor="middle" class="label">Función Python</text>
+  <text x="857" y="223" text-anchor="middle" class="small">Valida y prepara</text><text x="857" y="246" text-anchor="middle" class="small">la petición HTTP</text>
+  <rect x="1000" y="145" width="165" height="130" fill="#fef3c7" stroke="#d97706" class="box"/>
+  <text x="1082" y="190" text-anchor="middle" class="label">API local</text>
+  <text x="1082" y="223" text-anchor="middle" class="small">Autentica y</text><text x="1082" y="246" text-anchor="middle" class="small">devuelve el dato</text>
+  <path d="M260 205H340" class="flow"/><text x="300" y="183" text-anchor="middle" class="small">solicitud</text>
+  <path d="M650 205H745" class="flow"/><text x="698" y="183" text-anchor="middle" class="small">ejecución</text>
+  <path d="M960 205H990" class="flow"/>
+  <path d="M1000 260H970V355H858V285" class="flow"/><text x="940" y="342" text-anchor="middle" class="small">respuesta HTTP</text>
+  <path d="M755 260H700V390H500V305" class="flow"/><text x="630" y="380" text-anchor="middle" class="small">resultado de herramienta</text>
+  <path d="M350 260H300V445H157V285" class="flow"/><text x="245" y="435" text-anchor="middle" class="small">resultado incorporado al chat</text>
+  <rect x="355" y="500" width="495" height="100" fill="#fff" stroke="#94a3b8" class="box"/>
+  <text x="602" y="539" text-anchor="middle" class="label">Si falla un control o la API</text>
+  <text x="602" y="570" text-anchor="middle" class="small">error acotado al modelo; no se filtra la credencial</text>
+  <path d="M500 295V480" class="fail"/>
+  <text x="500" y="474" text-anchor="middle" class="small" fill="#b91c1c">permiso denegado / esquema inválido</text>
+  <text x="600" y="637" text-anchor="middle" class="small">El modelo pide la operación; la aplicación decide y la ejecuta.</text>
+</svg>
