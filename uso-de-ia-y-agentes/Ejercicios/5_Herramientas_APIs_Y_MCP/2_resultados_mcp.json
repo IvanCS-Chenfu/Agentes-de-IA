@@ -1,0 +1,105 @@
+{
+  "exercise": "MCP local, solo lectura",
+  "model": "qwen3.5:9b",
+  "question": "¿Cuántas palabras quedan por escribir del artículo ART-104?",
+  "ollama_options": {
+    "temperature": 0,
+    "num_ctx": 2048,
+    "num_predict": 100
+  },
+  "mcp_sdk": "2.3.0",
+  "baseline_without_mcp": {
+    "answer": "No es posible determinar cuántas palabras quedan por escribir del **ARTÍCULO 104** (o cualquier otro artículo de una ley o tratado) sin tener acceso al texto completo, la versión específica del documento y el estado actual de su redacción en tiempo real.\n\nLa cantidad de palabras restantes depende de varios factores:\n1.  **El documento base:** ¿Te refieres a un proyecto de ley específico (por ejemplo, una reforma constitucional o una nueva ley penal) que está",
+    "tool_calls": [],
+    "prompt_eval_count": 28,
+    "eval_count": 100,
+    "total_duration_ns": 43403846104,
+    "wall_seconds": 43.436
+  },
+  "qwen_with_mcp": {
+    "answer": "Quedan **270 palabras** por escribir del artículo ART-104.",
+    "tool_calls": [
+      {
+        "name": "consultar_progreso_articulo",
+        "arguments": {
+          "articulo_id": "ART-104"
+        }
+      }
+    ],
+    "tool_result": {
+      "ok": true,
+      "data": {
+        "articulo_id": "ART-104",
+        "titulo": "Cómo se organiza un huerto escolar",
+        "palabras_totales": 800,
+        "palabras_escritas": 530,
+        "palabras_pendientes": 270
+      },
+      "error": null
+    },
+    "discovered_tool_names": [
+      "consultar_progreso_articulo"
+    ],
+    "protocol_version": "2026-07-28",
+    "prompt_eval_count": 445,
+    "eval_count": 19,
+    "total_duration_ns": 10868764382,
+    "model_requests": [
+      {
+        "stage": "tool_selection",
+        "prompt_eval_count": 324,
+        "eval_count": 37,
+        "total_duration_ns": 24701292109
+      },
+      {
+        "stage": "final_answer",
+        "prompt_eval_count": 445,
+        "eval_count": 19,
+        "total_duration_ns": 10868764382
+      }
+    ],
+    "wall_seconds": 36.471
+  },
+  "limitations": [
+    "Una tarea y una ejecución por condición; no es un benchmark.",
+    "El arnés adapta el esquema descubierto por MCP al formato de tool calling de Ollama.",
+    "La llamada MCP se permite solo con --allow-tool; el servidor no modifica datos.",
+    "Codex se ejecutó como producto/CLI con su propio modelo y host MCP; no es una comparación controlada con la ejecución Qwen/Ollama."
+  ],
+  "codex_cli_with_mcp": {
+    "codex_cli_version": "codex-cli 0.178.0-alpha.5",
+    "isolation": {
+      "ephemeral_session": true,
+      "user_config_ignored": true,
+      "server_config_scope": "solo esta invocación, mediante --config",
+      "workspace": "directorio temporal vacío",
+      "sandbox": "read-only",
+      "enabled_tools": [
+        "consultar_progreso_articulo"
+      ],
+      "approval_mode": "writes"
+    },
+    "mcp_server": "articulos-sinteticos",
+    "protocol_version": "2026-07-28",
+    "tool_call": {
+      "name": "consultar_progreso_articulo",
+      "arguments": {
+        "articulo_id": "ART-104"
+      },
+      "structured_result": {
+        "articulo_id": "ART-104",
+        "titulo": "Cómo se organiza un huerto escolar",
+        "palabras_totales": 800,
+        "palabras_escritas": 530,
+        "palabras_pendientes": 270
+      }
+    },
+    "answer": "Quedan 270 palabras.",
+    "turn_usage": {
+      "input_tokens": 38132,
+      "cached_input_tokens": 34707,
+      "output_tokens": 95
+    },
+    "evidence": "La traza JSONL de Codex mostró mcp_tool_call completada con este servidor, herramienta, argumento y resultado estructurado; después emitió la respuesta final indicada."
+  }
+}

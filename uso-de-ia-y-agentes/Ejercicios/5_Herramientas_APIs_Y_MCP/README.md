@@ -48,3 +48,66 @@ El *self-check* comprueba permiso denegado, esquema/formato inválido, consulta 
 La comparación con Qwen es exploratoria: una llamada por condición y una sola tarea no demuestran una ventaja general. La respuesta directa puede abstenerse o equivocarse; se debe revisar el texto guardado y contrastarlo con el dato de la API.
 
 También se observó Codex CLI por separado: se copió el mismo JSON sintético a un directorio temporal aislado y, en sandbox de solo lectura, Codex usó `rg` y `cat` para leerlo y respondió 270. Es evidencia de que ese producto usó su herramienta de terminal/lectura; **no** es una consulta a la API HTTP del ejercicio ni una comparación equivalente de los modelos. El registro de esa observación y de sus límites se conserva en `1_resultados_herramienta_api.json`.
+
+## 5.2 — MCP con Qwen y Codex
+
+Esta prueba hace visible qué aporta MCP: un cliente compatible descubre una herramienta publicada por un servidor, recibe la solicitud del modelo y llama a esa herramienta siguiendo el protocolo. El servidor lee los datos sintéticos del 5.1 y expone una única operación, de solo lectura.
+
+### Requisitos
+
+- Python 3.11 o posterior.
+- Dependencia fijada `mcp==2.3.0` en `2_requirements.txt`.
+- Ollama local y `qwen3.5:9b` para la comparación con Qwen. Si los pesos están en el almacén del repositorio, desde `repo/` se puede iniciar Ollama así:
+
+  ```bash
+  OLLAMA_MODELS="$PWD/modelos/almacen" ollama serve
+  ```
+
+Instala el SDK en un entorno virtual (ejemplo para Linux/macOS):
+
+```bash
+python3 -m venv .venv-mcp
+. .venv-mcp/bin/activate
+python -m pip install -r uso-de-ia-y-agentes/Ejercicios/5_Herramientas_APIs_Y_MCP/2_requirements.txt
+```
+
+### Pruebas
+
+Desde la raíz de `repo/`:
+
+```bash
+python uso-de-ia-y-agentes/Ejercicios/5_Herramientas_APIs_Y_MCP/2_comparar_mcp.py --inspect
+python uso-de-ia-y-agentes/Ejercicios/5_Herramientas_APIs_Y_MCP/2_comparar_mcp.py --self-check
+python uso-de-ia-y-agentes/Ejercicios/5_Herramientas_APIs_Y_MCP/2_comparar_mcp.py --allow-tool
+```
+
+`--inspect` inicia el servidor local por STDIO, ejecuta el descubrimiento MCP y muestra versión de protocolo, capacidades y esquema. `--self-check` hace llamadas sin invocar un LLM: verifica un registro conocido, el caso de cero pendientes y el rechazo de identificadores incorrectos o inexistentes. La última orden compara Qwen sin acceso a la herramienta y con ella. `--allow-tool` concede al arnés permiso para ejecutar la única llamada de lectura. El JSON guarda prompts/respuestas, la herramienta descubierta y solicitada, el resultado que devolvió MCP, versión del protocolo y métricas disponibles.
+
+El servidor es un proceso Python que implementa MCP mediante el SDK; no es un servicio web ni un programa que el modelo lance directamente. El transporte STDIO conecta el cliente y el servidor por los flujos estándar del proceso. El modelo Qwen no habla MCP: el arnés Python sí. El arnés transforma el esquema descubierto por MCP al formato de herramientas de Ollama, entrega esa lista al modelo, valida la solicitud y hace `tools/call` mediante el cliente MCP. Después devuelve al modelo el resultado estructurado.
+
+### Conectar el mismo servidor a Codex
+
+Codex ya implementa su propio host y cliente MCP. Una forma de registrarlo para uso ordinario es desde la raíz de `repo/` (con la ruta real de Python y del servidor):
+
+```bash
+codex mcp add articulos -- python3 \
+  "$PWD/uso-de-ia-y-agentes/Ejercicios/5_Herramientas_APIs_Y_MCP/2_servidor_mcp_articulos.py" \
+  --data "$PWD/uso-de-ia-y-agentes/Ejercicios/5_Herramientas_APIs_Y_MCP/1_articulos_sinteticos.json"
+codex mcp list
+```
+
+La prueba guardada aquí usó `codex exec` con configuración MCP pasada solo a esa ejecución, `--ephemeral`, un workspace temporal vacío y sandbox `read-only`. No se añadió el servidor a la configuración personal. Se habilitó solo `consultar_progreso_articulo`; Codex lo descubrió, llamó con `ART-104`, recibió 270 pendientes y respondió 270. El modo de aprobación `writes` permitió esta herramienta marcada como de solo lectura. Comprueba siempre el servidor y las herramientas antes de conectarlos.
+
+### Resultado observado
+
+En la muestra del 16 de diciembre de 2026:
+
+| Condición | Qué ocurrió | Respuesta |
+|---|---|---:|
+| Qwen directo, sin MCP ni datos | Interpretó `ART-104` como una referencia legal, no llamó a herramientas y agotó 100 tokens. | No determinó el dato |
+| Qwen en arnés con cliente MCP | Descubrió la herramienta, pidió `consultar_progreso_articulo({"articulo_id":"ART-104"})`; el cliente hizo una llamada MCP y devolvió el resultado. | 270 palabras |
+| Codex CLI con servidor MCP | Codex descubrió y llamó la herramienta con el mismo argumento; el servidor devolvió el mismo registro sintético. | 270 palabras |
+
+Qwen: `qwen3.5:9b`, Ollama 0.40.21, CPU, temperatura 0, contexto 2048 y máximo 100 tokens. El servidor acordó protocolo `2026-07-28` con el cliente del SDK `mcp==2.3.0`. El registro de respuestas y métricas se encuentra en `2_resultados_mcp.json`.
+
+Es una demostración de integración, no una prueba estadística ni una comparación justa de modelos: Codex y Qwen usan clientes/arneses y runtimes distintos; solo se observó una consulta por condición. La respuesta directa de Qwen quedó truncada por el límite de generación. La latencia registrada depende del sistema y la carga; no atribuye causalidad a MCP. MCP estandariza cómo se descubre y llama la operación, pero no garantiza calidad, autorización ni seguridad. Las anotaciones del servidor son metadatos declarativos; el host conserva el control y el servidor valida el identificador.
