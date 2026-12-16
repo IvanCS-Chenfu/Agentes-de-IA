@@ -77,7 +77,7 @@ El modelo de trabajo se eligió en 1.3: Qwen3.5 9B con Ollama, probado en el equ
 
   - [4.4. Descubrimiento y carga de skills en el arnés de Qwen](Codex-y-agente-local#44-descubrimiento-y-carga-de-skills-en-el-arnés-de-qwen)
 
-  - [4.5. Pruebas y comparación de instrucciones y skills](Codex-y-agente-local#45-pruebas-y-comparacion-de-instrucciones-y-skills)
+  - [4.5. Pruebas y comparación de instrucciones y skills](Codex-y-agente-local#45-pruebas-y-comparación-de-instrucciones-y-skills)
 
 - [5. Herramientas, APIs y MCP](Codex-y-agente-local#5-herramientas-apis-y-mcp)
 

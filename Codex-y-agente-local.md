@@ -30,7 +30,7 @@
 
   - [4.4. Descubrimiento y carga de skills en el arnés de Qwen](#44-descubrimiento-y-carga-de-skills-en-el-arnés-de-qwen)
 
-  - [4.5. Pruebas y comparación de instrucciones y skills](#45-pruebas-y-comparacion-de-instrucciones-y-skills)
+  - [4.5. Pruebas y comparación de instrucciones y skills](#45-pruebas-y-comparación-de-instrucciones-y-skills)
 
 - [5. Herramientas, APIs y MCP](#5-herramientas-apis-y-mcp)
 
