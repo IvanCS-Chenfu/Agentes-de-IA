@@ -27,7 +27,6 @@
   <text x="640" y="156" text-anchor="middle" class="body">modelo pequeño</text>
   <text x="640" y="181" text-anchor="middle" class="small">API local de Ollama</text>
   <path d="M460 198C490 198 492 146 526 146" class="api"/>
-  <text x="493" y="168" text-anchor="middle" class="small">1. primera llamada</text>
 
   <rect x="535" y="260" width="210" height="105" rx="16" class="check"/>
   <text x="640" y="298" text-anchor="middle" class="heading">Verificador</text>
