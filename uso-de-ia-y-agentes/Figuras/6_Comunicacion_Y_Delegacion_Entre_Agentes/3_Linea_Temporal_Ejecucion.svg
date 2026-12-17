@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="700" viewBox="0 0 1200 700" role="img" aria-labelledby="title desc">
+  <title id="title">Tiempos observados en ejecución secuencial, de fondo y paralela</title>
+  <desc id="desc">Línea temporal de la ejecución local de seis peticiones de Qwen 0.8B en tres políticas. Las peticiones A y B se solapan en el cliente paralelo, mientras el runner Ollama informó un solo slot de inferencia.</desc>
+  <defs>
+    <style>
+      text { font-family: Arial, Helvetica, sans-serif; fill: #172033; }
+      .title { font-size: 25px; font-weight: 700; }
+      .sub { font-size: 14px; fill: #475569; }
+      .row { font-size: 17px; font-weight: 700; }
+      .label { font-size: 13px; font-weight: 600; }
+      .small { font-size: 12px; fill: #475569; }
+      .axis { stroke: #64748b; stroke-width: 1.5; }
+      .grid { stroke: #cbd5e1; stroke-width: 1; stroke-dasharray: 4 5; }
+      .a { fill: #93c5fd; stroke: #1d4ed8; stroke-width: 1.5; rx: 7; }
+      .b { fill: #c4b5fd; stroke: #6d28d9; stroke-width: 1.5; rx: 7; }
+      .c { fill: #fde68a; stroke: #b45309; stroke-width: 1.5; }
+      .note { fill: #fff7ed; stroke: #c2410c; stroke-width: 1.5; rx: 12; }
+      .ok { fill: #ecfdf5; stroke: #047857; stroke-width: 1.5; rx: 12; }
+    </style>
+  </defs>
+  <rect width="1200" height="700" fill="#f8fafc"/>
+  <text x="600" y="42" text-anchor="middle" class="title">Cuándo terminaron las peticiones y dónde hubo solapamiento</text>
+  <text x="600" y="68" text-anchor="middle" class="sub">Qwen3.5:0.8b · Ollama 0.40.21 · CPU · seis peticiones · una ejecución por política · escala común en segundos</text>
+
+  <line x1="250" y1="112" x2="1050" y2="112" class="axis"/>
+  <g class="small" text-anchor="middle">
+    <text x="250" y="101">0</text><text x="440" y="101">5</text><text x="630" y="101">10</text><text x="820" y="101">15</text><text x="1010" y="101">20</text>
+  </g>
+  <g class="grid">
+    <line x1="250" y1="112" x2="250" y2="490"/><line x1="440" y1="112" x2="440" y2="490"/><line x1="630" y1="112" x2="630" y2="490"/><line x1="820" y1="112" x2="820" y2="490"/><line x1="1010" y1="112" x2="1010" y2="490"/>
+  </g>
+  <text x="1058" y="116" class="small">segundos</text>
+
+  <text x="28" y="161" class="row">Secuencial</text>
+  <text x="28" y="183" class="small">total 20,247 s</text>
+  <rect x="250" y="142" width="500" height="42" class="a"/>
+  <text x="270" y="168" class="label">A · 13,160 s (incluye 6,717 s de carga)</text>
+  <rect x="750" y="142" width="269" height="42" class="b"/>
+  <text x="766" y="168" class="label">B · 7,087 s</text>
+  <circle cx="1019" cy="163" r="7" class="c"/>
+  <text x="1034" y="168" class="small">C</text>
+
+  <text x="28" y="281" class="row">B en segundo plano</text>
+  <text x="28" y="303" class="small">total 9,038 s</text>
+  <rect x="250" y="262" width="167" height="42" class="a"/>
+  <text x="270" y="288" class="label">A · 4,391 s</text>
+  <rect x="417" y="262" width="176" height="42" class="b"/>
+  <text x="432" y="288" class="label">B · 4,646 s</text>
+  <line x1="417" y1="244" x2="417" y2="321" stroke="#b45309" stroke-width="2"/>
+  <path d="M 417 242 L 435 226 L 435 210" fill="none" stroke="#b45309" stroke-width="1.5"/>
+  <rect x="432" y="194" width="265" height="34" class="c" rx="8"/>
+  <text x="444" y="216" class="small">C local ocurre mientras B sigue activa (0,006 ms)</text>
+
+  <text x="28" y="401" class="row">Paralelo (fan-out)</text>
+  <text x="28" y="423" class="small">total 11,960 s</text>
+  <rect x="271" y="382" width="164" height="42" class="a"/>
+  <text x="286" y="408" class="label">A · 4,885 s</text>
+  <rect x="250" y="434" width="454" height="42" class="b"/>
+  <text x="270" y="460" class="label">B · 11,959 s; ventanas HTTP A/B se solapan</text>
+  <text x="280" y="496" class="small">El runner mostró -np 1: un solo slot de inferencia; el solapamiento cliente no equivale a generación simultánea.</text>
+
+  <rect x="55" y="535" width="1090" height="105" class="note"/>
+  <text x="80" y="566" class="label">Lectura del resultado</text>
+  <text x="80" y="591" class="small">La primera petición secuencial cargó el modelo. Las condiciones siguientes tuvieron modelo ya residente, así que los tiempos no son comparables.</text>
+  <text x="80" y="615" class="small">Una sola pasada ilustra orden, estados y colas; no es un benchmark ni prueba paralelismo de hardware.</text>
+
+  <rect x="250" y="655" width="22" height="14" class="a"/><text x="280" y="667" class="small">subtarea A</text>
+  <rect x="390" y="655" width="22" height="14" class="b"/><text x="420" y="667" class="small">subtarea B</text>
+  <circle cx="540" cy="662" r="7" class="c"/><text x="555" y="667" class="small">trabajo local del coordinador</text>
+</svg>

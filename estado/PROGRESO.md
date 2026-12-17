@@ -335,6 +335,7 @@ El tema 2 comenzó con un modelo local llamado mediante un runtime y un cliente 
 - Publicación: `b81b4d69bd8957234d40db3d31d718acbfab007b` en `Agentes-de-IA/main` (ejercicio, datos, resultados, figuras, índice README y mapa); `12bb3e57719179b7f1a58eb6f379478f653c62c5` en `Agentes-de-IA.wiki/master` (sección 6.1 y figura), seguido de `63eff9b6d627edbeae7ed4e5625666d67ebe4988` para corregir la URL pública del SVG. `ls-remote` confirmó ambos HEADs; el HTML muestra la URL raw correcta y la imagen responde HTTP 200. La explicación ampliada de comunicación, recorrido del código, criterios de validación y resultados se publicó en Wiki con `a35a2d304aa66443cfd200ded4457034fada91cf`; rama confirmada y página pública HTTP 200 con las nuevas secciones.
 - El subapartado 6.1 está terminado y publicado. La primera versión reorganizada del apartado 6 sigue pendiente de revisión/aceptación; el siguiente subapartado práctico es 6.2.
 
+
 ## Unidad práctica completada — 6.2. Estructuras de coordinación y control
 
 - Se añadieron `2_simular_topologias.py`, `2_caso_topologias.json` y `2_resultados_topologias.json`, además del diagrama `2_Comparativa_Topologias.svg` y las instrucciones del ejercicio. Un mismo caso sintético se recorre como coordinador con especialista, handoff y revisión entre pares con cierre designado.
@@ -342,3 +343,13 @@ El tema 2 comenzó con un modelo local llamado mediante un runtime y un cliente 
 - La simulación es determinista, sin llamadas a modelo, red ni procesos separados. Enseña mensajes y propiedad del control; no evalúa inteligencia, calidad ni rendimiento de agentes autónomos. La ejecución es secuencial; paralelismo y trabajo asíncrono corresponden al 6.3.
 - Validación: `py_compile`, `--help`, `--self-check`, JSON, dos ejecuciones con resultados idénticos, SVG/XML, identidad de figuras repo/Wiki y `git diff --check`; fuentes oficiales de OpenAI y A2A consultadas.
 - Publicación verificada: `63f9fb3cdd32927d6e2b2dff545b1b94c06ad653` en `Agentes-de-IA/main`; `05a4b5e` en `Agentes-de-IA.wiki/master`. Push confirmado; página, SVG, código y resultados dieron HTTP 200 y el HTML contiene la sección y figura. La ampliación Wiki `004583a` añade validación del JSON, criterio de decisión, los 12 eventos y el detalle del `--self-check`. 6.3 queda pendiente de acordar diseño; la primera versión reorganizada de la sección 6 sigue pendiente de revisión/aceptación.
+
+
+## Unidad práctica completada — 6.3. Ejecución secuencial, asíncrona y paralela
+
+- Se añadieron `3_ejecutar_patrones.py`, el caso A/B/C, las trazas live y la figura de línea temporal, junto con instrucciones de self-check y ejecución local. El mismo caso se recorre en tres políticas: esperar A y luego B; lanzar B en segundo plano mientras se hace la comprobación local C; y lanzar A y B con solicitudes concurrentes.
+- El self-check usa workers simulados y cubre orden, solapamiento, timeout, fallo y validación de metadatos. La prueba live empleó Qwen3.5:0.8b en Ollama 0.40.21/CPU, seis peticiones en total, máximo dos concurrentes, 96 tokens por respuesta y timeout 45 s. No descargó modelos y Ollama quedó detenido al finalizar.
+- Tiempos de una pasada: secuencial 20,247 s, segundo plano 9,038 s y paralelo 11,960 s. La primera llamada secuencial incluyó 6,717 s de carga del modelo. El paso C fue local y tomó 0,006 ms, por lo que no demuestra una mejora práctica de latencia. Aunque las solicitudes HTTP de A/B se solaparon en paralelo, el log del runner indicó `-np 1`; no se demostró generación simultánea en el modelo.
+- Qwen devolvió JSON parseable y acertó los valores/evidencias de A y B, pero escribió metadatos incorrectos (`task_id` y tipo de `check`). La validación estricta dejó las respuestas en `needs_review` y la síntesis en `HOLD` en las tres políticas. Las duraciones son una única muestra por patrón y no constituyen benchmark.
+- Validación: `--self-check`, `py_compile`, JSON, SVG/XML, identidad de copias repo/Wiki y `git diff --check`. No había renderizador gráfico disponible; se validó la estructura XML del SVG y se revisó el contenido fuente.
+- Publicación en preparación: el siguiente subapartado práctico es 6.4, pendiente de acordar su diseño. La primera versión reorganizada del apartado 6 sigue pendiente de revisión/aceptación.

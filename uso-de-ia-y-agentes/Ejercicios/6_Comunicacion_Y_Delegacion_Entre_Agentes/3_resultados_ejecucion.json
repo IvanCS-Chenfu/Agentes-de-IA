@@ -1,0 +1,804 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-17T15:38:42.946396+00:00",
+  "experiment": "secuencial, segundo plano y fan-out paralelo en Ollama local",
+  "case_id": "FARO-EJEC-03",
+  "runtime": {
+    "version": "0.40.21",
+    "model": "qwen3.5:0.8b"
+  },
+  "model_requested": "qwen3.5:0.8b",
+  "settings": {
+    "temperature": 0,
+    "seed": 61,
+    "num_ctx": 2048,
+    "num_predict": 96,
+    "think": false,
+    "timeout_seconds": 45.0,
+    "max_concurrent_model_requests": 2,
+    "repetitions_per_pattern": 1,
+    "requests_per_pattern": 2
+  },
+  "patterns": [
+    {
+      "pattern": "sequential",
+      "duration_ms": 20247.377,
+      "task_intervals": [
+        {
+          "task_id": "A",
+          "started_ms": 0.035,
+          "finished_ms": 13160.182
+        },
+        {
+          "task_id": "B",
+          "started_ms": 13160.196,
+          "finished_ms": 20247.317
+        }
+      ],
+      "client_request_intervals": [
+        {
+          "task_id": "A",
+          "started_ms": 0.211,
+          "finished_ms": 13159.867
+        },
+        {
+          "task_id": "B",
+          "started_ms": 13160.326,
+          "finished_ms": 20247.002
+        }
+      ],
+      "request_windows_overlap_at_client": false,
+      "local_work_interval": {
+        "started_ms": 20247.333,
+        "finished_ms": 20247.342
+      },
+      "task_states": {
+        "A": "completed",
+        "B": "completed"
+      },
+      "local_coordinator_result": {
+        "required_checks": [
+          "backup_verified",
+          "checksum_recorded"
+        ],
+        "missing_evidence_for": [],
+        "ready_to_synthesize": true
+      },
+      "tasks": {
+        "A": {
+          "task_id": "A",
+          "state": "completed",
+          "started_ms": 0.035,
+          "finished_ms": 13160.182,
+          "response": {
+            "request": {
+              "system": "Eres un revisor que recibe una subtarea acotada. Usa únicamente el contexto. Devuelve un único objeto JSON sin Markdown con las claves task_id, check, value (booleano JSON) y evidence_id. No añadas explicación ni campos adicionales.",
+              "user": "TAREA GENERAL: Revisar si la publicación ficticia de Faro satisface todos los controles obligatorios.\nSUBTAREA A: Comprueba únicamente backup_verified y devuelve su valor y el ID de evidencia que lo respalda.\nCONTEXTO:\n{\n  \"project\": \"Faro\",\n  \"release\": \"REL-03\",\n  \"evidence\": [\n    {\n      \"id\": \"E1\",\n      \"check\": \"backup_verified\",\n      \"value\": true,\n      \"detail\": \"La copia de seguridad de staging figura como verificada.\"\n    },\n    {\n      \"id\": \"E2\",\n      \"check\": \"checksum_recorded\",\n      \"value\": false,\n      \"detail\": \"No hay un checksum registrado para el paquete de publicación.\"\n    }\n  ]\n}\nDevuelve exactamente las cuatro claves indicadas en el mensaje system."
+            },
+            "content": "{\n  \"task_id\": \"1\",\n  \"check\": \"backup_verified\",\n  \"value\": true,\n  \"evidence_id\": \"E1\"\n}",
+            "model_reported": "qwen3.5:0.8b",
+            "client_started_ms": 0.211,
+            "client_finished_ms": 13159.867,
+            "wall_ms": 13159.656,
+            "total_duration_ns": 13157357364,
+            "load_duration_ns": 6717204702,
+            "prompt_eval_count": 268,
+            "eval_count": 40
+          },
+          "validation": {
+            "valid_json": true,
+            "exact_keys": true,
+            "boolean_value": true,
+            "core_fields_match": true,
+            "task_metadata_match": false,
+            "matches_case": false,
+            "expected": {
+              "task_id": "A",
+              "check": "backup_verified",
+              "value": true,
+              "evidence_id": "E1"
+            },
+            "observed": {
+              "task_id": "1",
+              "check": "backup_verified",
+              "value": true,
+              "evidence_id": "E1"
+            }
+          },
+          "interpretation_note": "La decisión booleana y el ID de evidencia coinciden; los metadatos de tarea no respetan el contrato exacto."
+        },
+        "B": {
+          "task_id": "B",
+          "state": "completed",
+          "started_ms": 13160.196,
+          "finished_ms": 20247.317,
+          "response": {
+            "request": {
+              "system": "Eres un revisor que recibe una subtarea acotada. Usa únicamente el contexto. Devuelve un único objeto JSON sin Markdown con las claves task_id, check, value (booleano JSON) y evidence_id. No añadas explicación ni campos adicionales.",
+              "user": "TAREA GENERAL: Revisar si la publicación ficticia de Faro satisface todos los controles obligatorios.\nSUBTAREA B: Comprueba únicamente checksum_recorded y devuelve su valor y el ID de evidencia que lo respalda.\nCONTEXTO:\n{\n  \"project\": \"Faro\",\n  \"release\": \"REL-03\",\n  \"evidence\": [\n    {\n      \"id\": \"E1\",\n      \"check\": \"backup_verified\",\n      \"value\": true,\n      \"detail\": \"La copia de seguridad de staging figura como verificada.\"\n    },\n    {\n      \"id\": \"E2\",\n      \"check\": \"checksum_recorded\",\n      \"value\": false,\n      \"detail\": \"No hay un checksum registrado para el paquete de publicación.\"\n    }\n  ]\n}\nDevuelve exactamente las cuatro claves indicadas en el mensaje system."
+            },
+            "content": "{\n  \"task_id\": \"1\",\n  \"check\": true,\n  \"value\": false,\n  \"evidence_id\": \"E2\"\n}",
+            "model_reported": "qwen3.5:0.8b",
+            "client_started_ms": 13160.326,
+            "client_finished_ms": 20247.002,
+            "wall_ms": 7086.676,
+            "total_duration_ns": 7085204391,
+            "load_duration_ns": 1803595,
+            "prompt_eval_count": 269,
+            "eval_count": 38
+          },
+          "validation": {
+            "valid_json": true,
+            "exact_keys": true,
+            "boolean_value": true,
+            "core_fields_match": true,
+            "task_metadata_match": false,
+            "matches_case": false,
+            "expected": {
+              "task_id": "B",
+              "check": "checksum_recorded",
+              "value": false,
+              "evidence_id": "E2"
+            },
+            "observed": {
+              "task_id": "1",
+              "check": true,
+              "value": false,
+              "evidence_id": "E2"
+            }
+          },
+          "interpretation_note": "La decisión booleana y el ID de evidencia coinciden; los metadatos de tarea no respetan el contrato exacto."
+        }
+      },
+      "final_response": {
+        "status": "needs_review",
+        "recommendation": "HOLD",
+        "owner": "coordinator",
+        "task_states": {
+          "A": "completed",
+          "B": "completed"
+        },
+        "evidence_ids": [
+          "E1",
+          "E2"
+        ],
+        "failed_or_missing_tasks": [
+          "A",
+          "B"
+        ]
+      },
+      "events": [
+        {
+          "sequence": 1,
+          "at_ms": 0.012,
+          "event": "pattern_started",
+          "pattern": "sequential",
+          "task_states": {
+            "A": "pending",
+            "B": "pending"
+          }
+        },
+        {
+          "sequence": 2,
+          "at_ms": 0.033,
+          "event": "task_started",
+          "task_id": "A",
+          "state": "running"
+        },
+        {
+          "sequence": 3,
+          "at_ms": 13160.187,
+          "event": "task_completed",
+          "task_id": "A",
+          "state": "completed",
+          "output_valid": false
+        },
+        {
+          "sequence": 4,
+          "at_ms": 13160.195,
+          "event": "task_started",
+          "task_id": "B",
+          "state": "running"
+        },
+        {
+          "sequence": 5,
+          "at_ms": 20247.326,
+          "event": "task_completed",
+          "task_id": "B",
+          "state": "completed",
+          "output_valid": false
+        },
+        {
+          "sequence": 6,
+          "at_ms": 20247.335,
+          "event": "coordinator_work_started",
+          "work": "Comprobar que cada control obligatorio tiene evidencia antes de sintetizar las dos respuestas."
+        },
+        {
+          "sequence": 7,
+          "at_ms": 20247.344,
+          "event": "coordinator_work_completed",
+          "result": {
+            "required_checks": [
+              "backup_verified",
+              "checksum_recorded"
+            ],
+            "missing_evidence_for": [],
+            "ready_to_synthesize": true
+          }
+        },
+        {
+          "sequence": 8,
+          "at_ms": 20247.347,
+          "event": "synthesis_started",
+          "task_states": {
+            "A": "completed",
+            "B": "completed"
+          }
+        },
+        {
+          "sequence": 9,
+          "at_ms": 20247.36,
+          "event": "final_synthesis",
+          "result": {
+            "status": "partial_or_failed",
+            "recommendation": "HOLD",
+            "owner": "coordinator",
+            "task_states": {
+              "A": "completed",
+              "B": "completed"
+            },
+            "evidence_ids": [
+              "E1",
+              "E2"
+            ],
+            "failed_or_missing_tasks": [
+              "A",
+              "B"
+            ]
+          }
+        },
+        {
+          "sequence": 10,
+          "at_ms": 20247.375,
+          "event": "pattern_finished",
+          "pattern": "sequential",
+          "recommendation": "HOLD",
+          "request_windows_overlap": false
+        }
+      ]
+    },
+    {
+      "pattern": "background",
+      "duration_ms": 9038.028,
+      "task_intervals": [
+        {
+          "task_id": "A",
+          "started_ms": 0.01,
+          "finished_ms": 4391.172
+        },
+        {
+          "task_id": "B",
+          "started_ms": 4391.21,
+          "finished_ms": 9037.977
+        }
+      ],
+      "client_request_intervals": [
+        {
+          "task_id": "A",
+          "started_ms": 0.208,
+          "finished_ms": 4390.895
+        },
+        {
+          "task_id": "B",
+          "started_ms": 4391.296,
+          "finished_ms": 9037.704
+        }
+      ],
+      "request_windows_overlap_at_client": false,
+      "local_work_interval": {
+        "started_ms": 4391.266,
+        "finished_ms": 4391.272
+      },
+      "task_states": {
+        "A": "completed",
+        "B": "completed"
+      },
+      "local_coordinator_result": {
+        "required_checks": [
+          "backup_verified",
+          "checksum_recorded"
+        ],
+        "missing_evidence_for": [],
+        "ready_to_synthesize": true
+      },
+      "tasks": {
+        "A": {
+          "task_id": "A",
+          "state": "completed",
+          "started_ms": 0.01,
+          "finished_ms": 4391.172,
+          "response": {
+            "request": {
+              "system": "Eres un revisor que recibe una subtarea acotada. Usa únicamente el contexto. Devuelve un único objeto JSON sin Markdown con las claves task_id, check, value (booleano JSON) y evidence_id. No añadas explicación ni campos adicionales.",
+              "user": "TAREA GENERAL: Revisar si la publicación ficticia de Faro satisface todos los controles obligatorios.\nSUBTAREA A: Comprueba únicamente backup_verified y devuelve su valor y el ID de evidencia que lo respalda.\nCONTEXTO:\n{\n  \"project\": \"Faro\",\n  \"release\": \"REL-03\",\n  \"evidence\": [\n    {\n      \"id\": \"E1\",\n      \"check\": \"backup_verified\",\n      \"value\": true,\n      \"detail\": \"La copia de seguridad de staging figura como verificada.\"\n    },\n    {\n      \"id\": \"E2\",\n      \"check\": \"checksum_recorded\",\n      \"value\": false,\n      \"detail\": \"No hay un checksum registrado para el paquete de publicación.\"\n    }\n  ]\n}\nDevuelve exactamente las cuatro claves indicadas en el mensaje system."
+            },
+            "content": "{\n  \"task_id\": \"1\",\n  \"check\": \"backup_verified\",\n  \"value\": true,\n  \"evidence_id\": \"E1\"\n}",
+            "model_reported": "qwen3.5:0.8b",
+            "client_started_ms": 0.208,
+            "client_finished_ms": 4390.895,
+            "wall_ms": 4390.687,
+            "total_duration_ns": 4389463550,
+            "load_duration_ns": 1030734,
+            "prompt_eval_count": 268,
+            "eval_count": 40
+          },
+          "validation": {
+            "valid_json": true,
+            "exact_keys": true,
+            "boolean_value": true,
+            "core_fields_match": true,
+            "task_metadata_match": false,
+            "matches_case": false,
+            "expected": {
+              "task_id": "A",
+              "check": "backup_verified",
+              "value": true,
+              "evidence_id": "E1"
+            },
+            "observed": {
+              "task_id": "1",
+              "check": "backup_verified",
+              "value": true,
+              "evidence_id": "E1"
+            }
+          },
+          "interpretation_note": "La decisión booleana y el ID de evidencia coinciden; los metadatos de tarea no respetan el contrato exacto."
+        },
+        "B": {
+          "task_id": "B",
+          "state": "completed",
+          "started_ms": 4391.21,
+          "finished_ms": 9037.977,
+          "response": {
+            "request": {
+              "system": "Eres un revisor que recibe una subtarea acotada. Usa únicamente el contexto. Devuelve un único objeto JSON sin Markdown con las claves task_id, check, value (booleano JSON) y evidence_id. No añadas explicación ni campos adicionales.",
+              "user": "TAREA GENERAL: Revisar si la publicación ficticia de Faro satisface todos los controles obligatorios.\nSUBTAREA B: Comprueba únicamente checksum_recorded y devuelve su valor y el ID de evidencia que lo respalda.\nCONTEXTO:\n{\n  \"project\": \"Faro\",\n  \"release\": \"REL-03\",\n  \"evidence\": [\n    {\n      \"id\": \"E1\",\n      \"check\": \"backup_verified\",\n      \"value\": true,\n      \"detail\": \"La copia de seguridad de staging figura como verificada.\"\n    },\n    {\n      \"id\": \"E2\",\n      \"check\": \"checksum_recorded\",\n      \"value\": false,\n      \"detail\": \"No hay un checksum registrado para el paquete de publicación.\"\n    }\n  ]\n}\nDevuelve exactamente las cuatro claves indicadas en el mensaje system."
+            },
+            "content": "{\n  \"task_id\": \"1\",\n  \"check\": true,\n  \"value\": false,\n  \"evidence_id\": \"E2\"\n}",
+            "model_reported": "qwen3.5:0.8b",
+            "client_started_ms": 4391.296,
+            "client_finished_ms": 9037.704,
+            "wall_ms": 4646.408,
+            "total_duration_ns": 4645231362,
+            "load_duration_ns": 1843319,
+            "prompt_eval_count": 269,
+            "eval_count": 38
+          },
+          "validation": {
+            "valid_json": true,
+            "exact_keys": true,
+            "boolean_value": true,
+            "core_fields_match": true,
+            "task_metadata_match": false,
+            "matches_case": false,
+            "expected": {
+              "task_id": "B",
+              "check": "checksum_recorded",
+              "value": false,
+              "evidence_id": "E2"
+            },
+            "observed": {
+              "task_id": "1",
+              "check": true,
+              "value": false,
+              "evidence_id": "E2"
+            }
+          },
+          "interpretation_note": "La decisión booleana y el ID de evidencia coinciden; los metadatos de tarea no respetan el contrato exacto."
+        }
+      },
+      "final_response": {
+        "status": "needs_review",
+        "recommendation": "HOLD",
+        "owner": "coordinator",
+        "task_states": {
+          "A": "completed",
+          "B": "completed"
+        },
+        "evidence_ids": [
+          "E1",
+          "E2"
+        ],
+        "failed_or_missing_tasks": [
+          "A",
+          "B"
+        ]
+      },
+      "events": [
+        {
+          "sequence": 1,
+          "at_ms": 0.004,
+          "event": "pattern_started",
+          "pattern": "background",
+          "task_states": {
+            "A": "pending",
+            "B": "pending"
+          }
+        },
+        {
+          "sequence": 2,
+          "at_ms": 0.009,
+          "event": "task_started",
+          "task_id": "A",
+          "state": "running"
+        },
+        {
+          "sequence": 3,
+          "at_ms": 4391.176,
+          "event": "task_completed",
+          "task_id": "A",
+          "state": "completed",
+          "output_valid": false
+        },
+        {
+          "sequence": 4,
+          "at_ms": 4391.18,
+          "event": "background_task_created",
+          "task_id": "B",
+          "state": "pending"
+        },
+        {
+          "sequence": 5,
+          "at_ms": 4391.208,
+          "event": "task_started",
+          "task_id": "B",
+          "state": "running"
+        },
+        {
+          "sequence": 6,
+          "at_ms": 4391.268,
+          "event": "coordinator_work_started",
+          "work": "Comprobar que cada control obligatorio tiene evidencia antes de sintetizar las dos respuestas."
+        },
+        {
+          "sequence": 7,
+          "at_ms": 4391.273,
+          "event": "coordinator_work_completed",
+          "result": {
+            "required_checks": [
+              "backup_verified",
+              "checksum_recorded"
+            ],
+            "missing_evidence_for": [],
+            "ready_to_synthesize": true
+          }
+        },
+        {
+          "sequence": 8,
+          "at_ms": 9037.982,
+          "event": "task_completed",
+          "task_id": "B",
+          "state": "completed",
+          "output_valid": false
+        },
+        {
+          "sequence": 9,
+          "at_ms": 9038.001,
+          "event": "background_result_collected",
+          "task_id": "B",
+          "state": "completed"
+        },
+        {
+          "sequence": 10,
+          "at_ms": 9038.004,
+          "event": "synthesis_started",
+          "task_states": {
+            "A": "completed",
+            "B": "completed"
+          }
+        },
+        {
+          "sequence": 11,
+          "at_ms": 9038.015,
+          "event": "final_synthesis",
+          "result": {
+            "status": "partial_or_failed",
+            "recommendation": "HOLD",
+            "owner": "coordinator",
+            "task_states": {
+              "A": "completed",
+              "B": "completed"
+            },
+            "evidence_ids": [
+              "E1",
+              "E2"
+            ],
+            "failed_or_missing_tasks": [
+              "A",
+              "B"
+            ]
+          }
+        },
+        {
+          "sequence": 12,
+          "at_ms": 9038.026,
+          "event": "pattern_finished",
+          "pattern": "background",
+          "recommendation": "HOLD",
+          "request_windows_overlap": false
+        }
+      ]
+    },
+    {
+      "pattern": "parallel",
+      "duration_ms": 11960.185,
+      "task_intervals": [
+        {
+          "task_id": "A",
+          "started_ms": 0.069,
+          "finished_ms": 4888.003
+        },
+        {
+          "task_id": "B",
+          "started_ms": 0.159,
+          "finished_ms": 11960.092
+        }
+      ],
+      "client_request_intervals": [
+        {
+          "task_id": "A",
+          "started_ms": 0.562,
+          "finished_ms": 4885.641
+        },
+        {
+          "task_id": "B",
+          "started_ms": 1.01,
+          "finished_ms": 11959.833
+        }
+      ],
+      "request_windows_overlap_at_client": true,
+      "local_work_interval": {
+        "started_ms": 0.925,
+        "finished_ms": 0.941
+      },
+      "task_states": {
+        "A": "completed",
+        "B": "completed"
+      },
+      "local_coordinator_result": {
+        "required_checks": [
+          "backup_verified",
+          "checksum_recorded"
+        ],
+        "missing_evidence_for": [],
+        "ready_to_synthesize": true
+      },
+      "tasks": {
+        "A": {
+          "task_id": "A",
+          "state": "completed",
+          "started_ms": 0.069,
+          "finished_ms": 4888.003,
+          "response": {
+            "request": {
+              "system": "Eres un revisor que recibe una subtarea acotada. Usa únicamente el contexto. Devuelve un único objeto JSON sin Markdown con las claves task_id, check, value (booleano JSON) y evidence_id. No añadas explicación ni campos adicionales.",
+              "user": "TAREA GENERAL: Revisar si la publicación ficticia de Faro satisface todos los controles obligatorios.\nSUBTAREA A: Comprueba únicamente backup_verified y devuelve su valor y el ID de evidencia que lo respalda.\nCONTEXTO:\n{\n  \"project\": \"Faro\",\n  \"release\": \"REL-03\",\n  \"evidence\": [\n    {\n      \"id\": \"E1\",\n      \"check\": \"backup_verified\",\n      \"value\": true,\n      \"detail\": \"La copia de seguridad de staging figura como verificada.\"\n    },\n    {\n      \"id\": \"E2\",\n      \"check\": \"checksum_recorded\",\n      \"value\": false,\n      \"detail\": \"No hay un checksum registrado para el paquete de publicación.\"\n    }\n  ]\n}\nDevuelve exactamente las cuatro claves indicadas en el mensaje system."
+            },
+            "content": "{\n  \"task_id\": \"1\",\n  \"check\": \"backup_verified\",\n  \"value\": true,\n  \"evidence_id\": \"E1\"\n}",
+            "model_reported": "qwen3.5:0.8b",
+            "client_started_ms": 0.562,
+            "client_finished_ms": 4885.641,
+            "wall_ms": 4885.079,
+            "total_duration_ns": 4880358557,
+            "load_duration_ns": 1299448,
+            "prompt_eval_count": 268,
+            "eval_count": 40
+          },
+          "validation": {
+            "valid_json": true,
+            "exact_keys": true,
+            "boolean_value": true,
+            "core_fields_match": true,
+            "task_metadata_match": false,
+            "matches_case": false,
+            "expected": {
+              "task_id": "A",
+              "check": "backup_verified",
+              "value": true,
+              "evidence_id": "E1"
+            },
+            "observed": {
+              "task_id": "1",
+              "check": "backup_verified",
+              "value": true,
+              "evidence_id": "E1"
+            }
+          },
+          "interpretation_note": "La decisión booleana y el ID de evidencia coinciden; los metadatos de tarea no respetan el contrato exacto."
+        },
+        "B": {
+          "task_id": "B",
+          "state": "completed",
+          "started_ms": 0.159,
+          "finished_ms": 11960.092,
+          "response": {
+            "request": {
+              "system": "Eres un revisor que recibe una subtarea acotada. Usa únicamente el contexto. Devuelve un único objeto JSON sin Markdown con las claves task_id, check, value (booleano JSON) y evidence_id. No añadas explicación ni campos adicionales.",
+              "user": "TAREA GENERAL: Revisar si la publicación ficticia de Faro satisface todos los controles obligatorios.\nSUBTAREA B: Comprueba únicamente checksum_recorded y devuelve su valor y el ID de evidencia que lo respalda.\nCONTEXTO:\n{\n  \"project\": \"Faro\",\n  \"release\": \"REL-03\",\n  \"evidence\": [\n    {\n      \"id\": \"E1\",\n      \"check\": \"backup_verified\",\n      \"value\": true,\n      \"detail\": \"La copia de seguridad de staging figura como verificada.\"\n    },\n    {\n      \"id\": \"E2\",\n      \"check\": \"checksum_recorded\",\n      \"value\": false,\n      \"detail\": \"No hay un checksum registrado para el paquete de publicación.\"\n    }\n  ]\n}\nDevuelve exactamente las cuatro claves indicadas en el mensaje system."
+            },
+            "content": "{\n  \"task_id\": \"1\",\n  \"check\": true,\n  \"value\": false,\n  \"evidence_id\": \"E2\"\n}",
+            "model_reported": "qwen3.5:0.8b",
+            "client_started_ms": 1.01,
+            "client_finished_ms": 11959.833,
+            "wall_ms": 11958.823,
+            "total_duration_ns": 11954198396,
+            "load_duration_ns": 3899206,
+            "prompt_eval_count": 269,
+            "eval_count": 38
+          },
+          "validation": {
+            "valid_json": true,
+            "exact_keys": true,
+            "boolean_value": true,
+            "core_fields_match": true,
+            "task_metadata_match": false,
+            "matches_case": false,
+            "expected": {
+              "task_id": "B",
+              "check": "checksum_recorded",
+              "value": false,
+              "evidence_id": "E2"
+            },
+            "observed": {
+              "task_id": "1",
+              "check": true,
+              "value": false,
+              "evidence_id": "E2"
+            }
+          },
+          "interpretation_note": "La decisión booleana y el ID de evidencia coinciden; los metadatos de tarea no respetan el contrato exacto."
+        }
+      },
+      "final_response": {
+        "status": "needs_review",
+        "recommendation": "HOLD",
+        "owner": "coordinator",
+        "task_states": {
+          "A": "completed",
+          "B": "completed"
+        },
+        "evidence_ids": [
+          "E1",
+          "E2"
+        ],
+        "failed_or_missing_tasks": [
+          "A",
+          "B"
+        ]
+      },
+      "events": [
+        {
+          "sequence": 1,
+          "at_ms": 0.023,
+          "event": "pattern_started",
+          "pattern": "parallel",
+          "task_states": {
+            "A": "pending",
+            "B": "pending"
+          }
+        },
+        {
+          "sequence": 2,
+          "at_ms": 0.067,
+          "event": "task_started",
+          "task_id": "A",
+          "state": "running"
+        },
+        {
+          "sequence": 3,
+          "at_ms": 0.157,
+          "event": "task_started",
+          "task_id": "B",
+          "state": "running"
+        },
+        {
+          "sequence": 4,
+          "at_ms": 0.934,
+          "event": "coordinator_work_started",
+          "work": "Comprobar que cada control obligatorio tiene evidencia antes de sintetizar las dos respuestas."
+        },
+        {
+          "sequence": 5,
+          "at_ms": 0.943,
+          "event": "coordinator_work_completed",
+          "result": {
+            "required_checks": [
+              "backup_verified",
+              "checksum_recorded"
+            ],
+            "missing_evidence_for": [],
+            "ready_to_synthesize": true
+          }
+        },
+        {
+          "sequence": 6,
+          "at_ms": 4888.03,
+          "event": "task_completed",
+          "task_id": "A",
+          "state": "completed",
+          "output_valid": false
+        },
+        {
+          "sequence": 7,
+          "at_ms": 11960.098,
+          "event": "task_completed",
+          "task_id": "B",
+          "state": "completed",
+          "output_valid": false
+        },
+        {
+          "sequence": 8,
+          "at_ms": 11960.157,
+          "event": "fan_in_completed",
+          "task_ids": [
+            "A",
+            "B"
+          ]
+        },
+        {
+          "sequence": 9,
+          "at_ms": 11960.16,
+          "event": "synthesis_started",
+          "task_states": {
+            "A": "completed",
+            "B": "completed"
+          }
+        },
+        {
+          "sequence": 10,
+          "at_ms": 11960.172,
+          "event": "final_synthesis",
+          "result": {
+            "status": "partial_or_failed",
+            "recommendation": "HOLD",
+            "owner": "coordinator",
+            "task_states": {
+              "A": "completed",
+              "B": "completed"
+            },
+            "evidence_ids": [
+              "E1",
+              "E2"
+            ],
+            "failed_or_missing_tasks": [
+              "A",
+              "B"
+            ]
+          }
+        },
+        {
+          "sequence": 11,
+          "at_ms": 11960.183,
+          "event": "pattern_finished",
+          "pattern": "parallel",
+          "recommendation": "HOLD",
+          "request_windows_overlap": true
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "Una ejecución por patrón es una observación, no un benchmark.",
+    "Las ventanas de petición se miden en el cliente; el runtime puede ejecutar inferencias simultáneamente o encolarlas.",
+    "Una salida correcta en este caso sintético no mide la calidad general del modelo.",
+    "El modo live envía hasta dos peticiones concurrentes solo al Ollama de loopback y no descarga modelos."
+  ],
+  "runtime_observation": {
+    "inference_device": "cpu",
+    "llama_server_parallel_slots": 1,
+    "source": "Ollama 0.40.21 server startup log: llama-server invoked with -np 1.",
+    "interpretation": "Las ventanas HTTP de A y B se solapan en la política parallel, pero el runner local informó un solo slot de inferencia; en esta ejecución las peticiones concurrentes se atendieron en cola/serie dentro del runner."
+  },
+  "analysis_note": "Las tres llamadas a cada patrón usan la misma evidencia. El modelo devuelve valores y evidencias correctos, pero inventa task_id=\"1\" y en B también cambia check a booleano true; la validación estricta marca las tareas needs_review y la síntesis mantiene HOLD."
+}

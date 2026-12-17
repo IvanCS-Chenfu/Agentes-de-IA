@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "case_id": "FARO-EJEC-03",
+  "task": "Revisar si la publicación ficticia de Faro satisface todos los controles obligatorios.",
+  "required_checks": ["backup_verified", "checksum_recorded"],
+  "context": {
+    "project": "Faro",
+    "release": "REL-03",
+    "evidence": [
+      {
+        "id": "E1",
+        "check": "backup_verified",
+        "value": true,
+        "detail": "La copia de seguridad de staging figura como verificada."
+      },
+      {
+        "id": "E2",
+        "check": "checksum_recorded",
+        "value": false,
+        "detail": "No hay un checksum registrado para el paquete de publicación."
+      }
+    ]
+  },
+  "subtasks": [
+    {
+      "id": "A",
+      "check": "backup_verified",
+      "instruction": "Comprueba únicamente backup_verified y devuelve su valor y el ID de evidencia que lo respalda."
+    },
+    {
+      "id": "B",
+      "check": "checksum_recorded",
+      "instruction": "Comprueba únicamente checksum_recorded y devuelve su valor y el ID de evidencia que lo respalda."
+    }
+  ],
+  "local_coordinator_work": "Comprobar que cada control obligatorio tiene evidencia antes de sintetizar las dos respuestas.",
+  "acceptance_rule": "La publicación queda GO solo si ambas subtareas devuelven un booleano correcto y verdadero; en cualquier otro caso queda HOLD."
+}

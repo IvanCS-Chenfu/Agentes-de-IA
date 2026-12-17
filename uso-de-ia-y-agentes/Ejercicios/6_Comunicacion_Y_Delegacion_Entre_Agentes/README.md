@@ -75,3 +75,39 @@ python3 uso-de-ia-y-agentes/Ejercicios/6_Comunicacion_Y_Delegacion_Entre_Agentes
 ```
 
 El primer comando verifica los invariantes sin escribir resultados; el segundo crea o reemplaza el JSON de trazas junto al programa. En el patrón entre pares, el revisor operativo recomienda `GO` dentro de su alcance y el revisor de integridad observa que falta el checksum. La regla común exige que ambos controles pasen, por lo que la decisión final es `HOLD` y conserva el desacuerdo original.
+
+## 6.3. Comparar cuándo se espera y cuándo se continúa
+
+`3_ejecutar_patrones.py` compara dos subtareas independientes sobre la misma evidencia: A comprueba la copia de seguridad y B el checksum. En las tres políticas se realiza además el mismo paso local del coordinador: comprobar que cada control tiene evidencia antes de sintetizar.
+
+### Self-check sin modelo
+
+Desde la raíz de `repo/`, compila y comprueba el programa sin iniciar Ollama:
+
+```bash
+python3 uso-de-ia-y-agentes/Ejercicios/6_Comunicacion_Y_Delegacion_Entre_Agentes/3_ejecutar_patrones.py --self-check
+```
+
+Usa workers simulados para comprobar orden secuencial, solapamiento de trabajo local con B en segundo plano, solapamiento de A y B, fallo de una subtarea, timeout y rechazo de una respuesta cuyo `task_id` no coincide.
+
+### Prueba live limitada
+
+Requiere Python 3.10 o posterior, Ollama local y `qwen3.5:0.8b` ya disponible. No descarga modelos. En una terminal, desde la raíz de `repo/`, inicia Ollama con el almacén del proyecto:
+
+```bash
+OLLAMA_MODELS="$PWD/modelos/almacen" OLLAMA_HOST=127.0.0.1:11434 ollama serve
+```
+
+En otra terminal, desde esa misma raíz, ejecuta la muestra:
+
+```bash
+python3 uso-de-ia-y-agentes/Ejercicios/6_Comunicacion_Y_Delegacion_Entre_Agentes/3_ejecutar_patrones.py --live --timeout 45
+```
+
+El modo live se restringe a `127.0.0.1`, realiza seis peticiones en total (dos por política), admite como máximo dos solicitudes simultáneas y limita la respuesta a 96 tokens con contexto 2048. Guarda cada petición/respuesta, validación, tiempos, métricas que devuelve Ollama y eventos en `3_resultados_ejecucion.json`. Al terminar, detén el servidor con `Ctrl+C` en la primera terminal.
+
+### Resultado de esta ejecución
+
+Se usó Qwen3.5:0.8b, Ollama 0.40.21 y CPU, una pasada por política. Las ventanas de A y B no se solaparon en la condición secuencial ni en la de segundo plano; en la política paralela se solaparon en el cliente. El log de arranque del runner mostró `-np 1`, un solo slot de inferencia, por lo que ese solapamiento HTTP no implica cómputo simultáneo dentro del modelo.
+
+Los tres patrones acabaron en `HOLD` y `needs_review`. Qwen devolvió JSON parseable y acertó el booleano y el ID de evidencia en A y B, pero escribió `task_id: "1"` en vez de `A`/`B`; en B además puso `check: true` en vez de `checksum_recorded`. La validación estricta rechazó los metadatos, así que el coordinador retuvo el resultado. Los tiempos (20,247 s, 9,038 s y 11,960 s) describen una sola muestra; la primera llamada incluyó 6,717 s de carga del modelo y no deben compararse como benchmark.
