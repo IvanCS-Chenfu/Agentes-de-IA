@@ -1,0 +1,189 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-17T17:08:35.390406+00:00",
+  "experiment": "mensajes JSON y artefactos compartidos en un arnés y entre procesos locales",
+  "case_id": "6.4-resumen-de-incidencia-sintetica",
+  "worker": "determinista; no usa modelo de IA",
+  "network_scope": "solo 127.0.0.1; puertos efímeros",
+  "case_results": [
+    {
+      "architecture": "same_process_same_harness",
+      "channel": "message",
+      "transport": {
+        "request": {
+          "task_id": "task-6-4-001",
+          "task": "Comprobar el estado del respaldo a partir de la evidencia asignada.",
+          "evidence": {
+            "evidence_id": "E-BACKUP-01",
+            "check": "backup_verified",
+            "value": true
+          }
+        },
+        "response": {
+          "task_id": "task-6-4-001",
+          "state": "completed",
+          "value": true,
+          "evidence_id": "E-BACKUP-01"
+        }
+      },
+      "result": {
+        "task_id": "task-6-4-001",
+        "state": "completed",
+        "value": true,
+        "evidence_id": "E-BACKUP-01"
+      },
+      "state_after_worker_restart": "not_applicable_same_process",
+      "access_control": "prueba de ACL de aplicación incluida en self-check",
+      "negative_checks": {
+        "malformed_schema_rejected": true,
+        "unauthorized_artifact_rejected": true
+      },
+      "elapsed_ms": 0.107,
+      "result_matches_expected": true
+    },
+    {
+      "architecture": "same_process_same_harness",
+      "channel": "artifact",
+      "transport": {
+        "request": {
+          "artifact_id": "task-6-4-001"
+        },
+        "response": {
+          "task_id": "task-6-4-001",
+          "result_artifact_id": "result-task-6-4-001"
+        },
+        "result_read_by_coordinator": {
+          "task_id": "task-6-4-001",
+          "state": "completed",
+          "value": true,
+          "evidence_id": "E-BACKUP-01"
+        }
+      },
+      "result": {
+        "task_id": "task-6-4-001",
+        "state": "completed",
+        "value": true,
+        "evidence_id": "E-BACKUP-01"
+      },
+      "state_after_worker_restart": "not_applicable_same_process",
+      "access_control": "prueba de ACL de aplicación incluida en self-check",
+      "negative_checks": {
+        "malformed_schema_rejected": true,
+        "unauthorized_artifact_rejected": true
+      },
+      "elapsed_ms": 1.459,
+      "result_matches_expected": true
+    },
+    {
+      "architecture": "separate_processes_http_loopback",
+      "channel": "message",
+      "transport": {
+        "request": {
+          "task_id": "task-6-4-001",
+          "task": "Comprobar el estado del respaldo a partir de la evidencia asignada.",
+          "evidence": {
+            "evidence_id": "E-BACKUP-01",
+            "check": "backup_verified",
+            "value": true
+          }
+        },
+        "response": {
+          "http_status": 200,
+          "task_id": "task-6-4-001",
+          "state": "completed",
+          "value": true,
+          "evidence_id": "E-BACKUP-01"
+        }
+      },
+      "result": {
+        "task_id": "task-6-4-001",
+        "state": "completed",
+        "value": true,
+        "evidence_id": "E-BACKUP-01"
+      },
+      "worker_state_before_restart": {
+        "http_status": 200,
+        "source": "process_memory",
+        "result": {
+          "task_id": "task-6-4-001",
+          "state": "completed",
+          "value": true,
+          "evidence_id": "E-BACKUP-01"
+        }
+      },
+      "worker_state_after_restart": {
+        "http_status": 404,
+        "error": "estado_no_disponible"
+      },
+      "state_after_worker_restart": "lost_from_worker_memory",
+      "access_control": "el trabajador no lee archivos en el canal de mensaje",
+      "negative_checks": {
+        "malformed_schema_http_status": 400,
+        "unauthorized_artifact_http_status": 403
+      },
+      "elapsed_ms": 294.373,
+      "result_matches_expected": true
+    },
+    {
+      "architecture": "separate_processes_http_loopback",
+      "channel": "artifact",
+      "transport": {
+        "request": {
+          "artifact_id": "task-6-4-001"
+        },
+        "response": {
+          "http_status": 200,
+          "task_id": "task-6-4-001",
+          "result_artifact_id": "result-task-6-4-001"
+        },
+        "result_read_by_coordinator": {
+          "task_id": "task-6-4-001",
+          "state": "completed",
+          "value": true,
+          "evidence_id": "E-BACKUP-01"
+        }
+      },
+      "result": {
+        "task_id": "task-6-4-001",
+        "state": "completed",
+        "value": true,
+        "evidence_id": "E-BACKUP-01"
+      },
+      "worker_state_before_restart": {
+        "http_status": 200,
+        "source": "process_memory",
+        "result": {
+          "task_id": "task-6-4-001",
+          "state": "completed",
+          "value": true,
+          "evidence_id": "E-BACKUP-01"
+        }
+      },
+      "worker_state_after_restart": {
+        "http_status": 200,
+        "source": "shared_artifact",
+        "result": {
+          "task_id": "task-6-4-001",
+          "state": "completed",
+          "value": true,
+          "evidence_id": "E-BACKUP-01"
+        }
+      },
+      "state_after_worker_restart": "shared_artifact",
+      "access_control": "worker lee tarea permitida y coordinador lee resultado permitido desde almacén compartido",
+      "negative_checks": {
+        "malformed_schema_http_status": 400,
+        "unauthorized_artifact_http_status": 403
+      },
+      "elapsed_ms": 233.6,
+      "result_matches_expected": true
+    }
+  ],
+  "limitations": [
+    "El prototipo compara rutas de datos y persistencia, no la calidad de agentes autónomos.",
+    "La ACL es una comprobación de aplicación, no aislamiento del sistema operativo ni autenticación HTTP.",
+    "El directorio compartido entre procesos simula un almacenamiento común local; no es una base de datos transaccional.",
+    "Los tiempos solo describen esta ejecución local y no son una comparación de rendimiento.",
+    "No implementa el protocolo A2A; lo usa la Wiki como referencia conceptual de interoperabilidad."
+  ]
+}

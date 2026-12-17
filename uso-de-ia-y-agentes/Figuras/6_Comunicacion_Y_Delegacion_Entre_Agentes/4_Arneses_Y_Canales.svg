@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="760" viewBox="0 0 1180 760" role="img" aria-labelledby="title desc">
+  <title id="title">Comparación de arneses y canales de comunicación</title>
+  <desc id="desc">Matriz de cuatro variantes: mismo proceso o procesos HTTP separados, con mensajes JSON o con referencias a artefactos compartidos. El mensaje queda en memoria del worker y el artefacto sobrevive al reinicio.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#34495e"/>
+    </marker>
+    <style>
+      text { font-family: Inter, ui-sans-serif, system-ui, sans-serif; fill: #17212b; }
+      .title { font-size: 27px; font-weight: 700; }
+      .col { font-size: 17px; font-weight: 700; }
+      .row { font-size: 17px; font-weight: 700; }
+      .head { font-size: 15px; font-weight: 700; }
+      .body { font-size: 13px; }
+      .small { font-size: 12px; fill: #415466; }
+      .panel { fill: #ffffff; stroke: #b7c4d0; stroke-width: 1.5; rx: 14; }
+      .node { fill: #edf4fa; stroke: #52718d; stroke-width: 1.4; rx: 9; }
+      .store { fill: #fff3d6; stroke: #c28a22; stroke-width: 1.4; rx: 9; }
+      .boundary { fill: none; stroke: #788b9b; stroke-width: 1.4; stroke-dasharray: 7 5; rx: 12; }
+      .line { fill: none; stroke: #34495e; stroke-width: 1.7; marker-end: url(#arrow); }
+      .back { fill: none; stroke: #4a7c59; stroke-width: 1.7; marker-end: url(#arrow); }
+      .note { fill: #f1f5f8; stroke: #d3dde5; stroke-width: 1; rx: 7; }
+    </style>
+  </defs>
+
+  <rect width="1180" height="760" fill="#f7f9fb"/>
+  <text x="590" y="42" text-anchor="middle" class="title">Arnés, proceso y canal cambian por separado</text>
+
+  <text x="440" y="82" text-anchor="middle" class="col">Mensaje JSON explícito</text>
+  <text x="930" y="82" text-anchor="middle" class="col">Referencia a artefacto compartido</text>
+
+  <text x="26" y="183" class="row">Mismo</text>
+  <text x="26" y="207" class="row">proceso</text>
+  <text x="26" y="231" class="small">Un arnés</text>
+  <text x="26" y="470" class="row">Procesos</text>
+  <text x="26" y="494" class="row">separados</text>
+  <text x="26" y="518" class="small">HTTP local</text>
+
+  <!-- Same process + message -->
+  <rect x="160" y="105" width="530" height="210" class="panel"/>
+  <rect x="187" y="142" width="476" height="143" class="boundary"/>
+  <text x="205" y="164" class="small">Un proceso / arnés</text>
+  <rect x="220" y="190" width="145" height="54" class="node"/>
+  <text x="292" y="212" text-anchor="middle" class="head">Coordinador</text>
+  <text x="292" y="231" text-anchor="middle" class="small">construye mensaje</text>
+  <rect x="490" y="190" width="140" height="54" class="node"/>
+  <text x="560" y="212" text-anchor="middle" class="head">Trabajador</text>
+  <text x="560" y="231" text-anchor="middle" class="small">función local</text>
+  <path d="M365 203 H483" class="line"/>
+  <text x="424" y="194" text-anchor="middle" class="small">JSON tarea</text>
+  <path d="M490 234 H372" class="back"/>
+  <text x="430" y="258" text-anchor="middle" class="small">JSON resultado</text>
+
+  <!-- Same process + artifacts -->
+  <rect x="710" y="105" width="450" height="210" class="panel"/>
+  <rect x="730" y="142" width="410" height="143" class="boundary"/>
+  <text x="748" y="164" class="small">Un proceso / arnés</text>
+  <rect x="755" y="190" width="120" height="54" class="node"/>
+  <text x="815" y="212" text-anchor="middle" class="head">Coordinador</text>
+  <text x="815" y="231" text-anchor="middle" class="small">escribe y lee</text>
+  <rect x="910" y="181" width="120" height="72" class="store"/>
+  <text x="970" y="204" text-anchor="middle" class="head">Almacén</text>
+  <text x="970" y="223" text-anchor="middle" class="small">tarea.json</text>
+  <text x="970" y="240" text-anchor="middle" class="small">resultado.json</text>
+  <rect x="1055" y="190" width="72" height="54" class="node"/>
+  <text x="1091" y="212" text-anchor="middle" class="head">Agente</text>
+  <text x="1091" y="231" text-anchor="middle" class="small">lee</text>
+  <path d="M875 205 H902" class="line"/>
+  <text x="888" y="194" text-anchor="middle" class="small">ID</text>
+  <path d="M1030 230 H1048" class="line"/>
+  <text x="1038" y="260" text-anchor="middle" class="small">ID</text>
+
+  <!-- Separate processes + message -->
+  <rect x="160" y="355" width="530" height="230" class="panel"/>
+  <rect x="190" y="398" width="190" height="86" class="node"/>
+  <text x="285" y="424" text-anchor="middle" class="head">Proceso coordinador</text>
+  <text x="285" y="448" text-anchor="middle" class="small">conserva respuesta</text>
+  <rect x="480" y="398" width="180" height="86" class="node"/>
+  <text x="570" y="424" text-anchor="middle" class="head">Proceso trabajador</text>
+  <text x="570" y="448" text-anchor="middle" class="small">estado en memoria</text>
+  <path d="M380 420 H472" class="line"/>
+  <text x="426" y="410" text-anchor="middle" class="small">POST JSON</text>
+  <path d="M480 460 H388" class="back"/>
+  <text x="434" y="482" text-anchor="middle" class="small">respuesta JSON</text>
+  <rect x="210" y="515" width="430" height="42" class="note"/>
+  <text x="425" y="541" text-anchor="middle" class="small">Al reiniciar el trabajador, su registro en memoria desaparece.</text>
+
+  <!-- Separate processes + artifacts -->
+  <rect x="710" y="355" width="450" height="230" class="panel"/>
+  <rect x="730" y="398" width="125" height="68" class="node"/>
+  <text x="792" y="421" text-anchor="middle" class="head">Coordinador</text>
+  <text x="792" y="443" text-anchor="middle" class="small">HTTP + archivos</text>
+  <rect x="875" y="397" width="126" height="70" class="store"/>
+  <text x="938" y="420" text-anchor="middle" class="head">Almacén</text>
+  <text x="938" y="440" text-anchor="middle" class="small">JSON persistente</text>
+  <rect x="1020" y="398" width="120" height="68" class="node"/>
+  <text x="1080" y="421" text-anchor="middle" class="head">Trabajador</text>
+  <text x="1080" y="443" text-anchor="middle" class="small">HTTP local</text>
+  <path d="M855 414 H867" class="line"/>
+  <text x="861" y="404" text-anchor="middle" class="small">guarda</text>
+  <path d="M1001 446 H1012" class="line"/>
+  <text x="1005" y="465" text-anchor="middle" class="small">ID</text>
+  <path d="M1020 457 H1009" class="back"/>
+  <text x="1060" y="485" text-anchor="middle" class="small">escribe resultado</text>
+  <rect x="750" y="515" width="370" height="42" class="note"/>
+  <text x="935" y="541" text-anchor="middle" class="small">Tras reiniciar, el resultado se recupera del artefacto.</text>
+
+  <rect x="160" y="615" width="1000" height="86" class="note"/>
+  <text x="183" y="643" class="head">En esta demostración</text>
+  <text x="183" y="668" class="body">Las cuatro variantes devuelven el mismo valor y la misma evidencia. El protocolo es HTTP/JSON local, no A2A.</text>
+  <text x="183" y="688" class="small">La ACL se comprueba dentro de la aplicación; no sustituye autenticación ni aislamiento del sistema operativo.</text>
+</svg>

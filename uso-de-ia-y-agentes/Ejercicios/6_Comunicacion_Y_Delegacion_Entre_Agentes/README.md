@@ -111,3 +111,31 @@ El modo live se restringe a `127.0.0.1`, realiza seis peticiones en total (dos p
 Se usó Qwen3.5:0.8b, Ollama 0.40.21 y CPU, una pasada por política. Las ventanas de A y B no se solaparon en la condición secuencial ni en la de segundo plano; en la política paralela se solaparon en el cliente. El log de arranque del runner mostró `-np 1`, un solo slot de inferencia, por lo que ese solapamiento HTTP no implica cómputo simultáneo dentro del modelo.
 
 Los tres patrones acabaron en `HOLD` y `needs_review`. Qwen devolvió JSON parseable y acertó el booleano y el ID de evidencia en A y B, pero escribió `task_id: "1"` en vez de `A`/`B`; en B además puso `check: true` en vez de `checksum_recorded`. La validación estricta rechazó los metadatos, así que el coordinador retuvo el resultado. Los tiempos (20,247 s, 9,038 s y 11,960 s) describen una sola muestra; la primera llamada incluyó 6,717 s de carga del modelo y no deben compararse como benchmark.
+
+## 6.4. Comparar arneses, mensajes y artefactos
+
+`4_comparar_canales.py` ejecuta el mismo encargo sintético en cuatro variantes:
+
+1. Un arnés/proceso, con el encargo y la respuesta como objetos JSON.
+2. Un arnés/proceso, con el encargo guardado como artefacto y su ID como referencia.
+3. Coordinador y trabajador en procesos separados por HTTP de loopback, con JSON explícito.
+4. Procesos separados, con un almacén temporal de artefactos y referencias por ID.
+
+El trabajador es determinista: extrae un valor y su ID de evidencia. No llama a Ollama ni a otro modelo. El resultado `4_resultados_canales.json` guarda peticiones, respuestas, lecturas de artefactos, estados antes/después de reiniciar el trabajador, comprobaciones negativas y tiempos observados. Los tiempos solo sirven para inspeccionar esta corrida, no para comparar rendimiento.
+
+Desde la raíz de `repo/`, compila y ejecuta las comprobaciones:
+
+```bash
+python3 -m py_compile uso-de-ia-y-agentes/Ejercicios/6_Comunicacion_Y_Delegacion_Entre_Agentes/4_comparar_canales.py
+python3 uso-de-ia-y-agentes/Ejercicios/6_Comunicacion_Y_Delegacion_Entre_Agentes/4_comparar_canales.py --self-check
+```
+
+El self-check compara los cuatro resultados con la respuesta esperada y entre canales, reinicia el proceso HTTP y comprueba la recuperación del resultado desde el almacén, rechaza esquema inválido y un artefacto no permitido, y verifica que un ID de ruta no pueda atravesar el directorio temporal. Para generar o reemplazar las trazas reproducibles:
+
+```bash
+python3 uso-de-ia-y-agentes/Ejercicios/6_Comunicacion_Y_Delegacion_Entre_Agentes/4_comparar_canales.py --run
+```
+
+El servidor acepta conexiones solo en `127.0.0.1`, usa un puerto efímero y los archivos temporales se eliminan al terminar. La lista de acceso del prototipo es una comprobación dentro de la aplicación; no reemplaza autenticación HTTP ni permisos/sandbox del sistema operativo y no debe usarse con datos sensibles.
+
+La referencia a un artefacto no copia el contenido en el mensaje: el receptor consulta el almacén con el ID autorizado. En la variante de mensaje, el trabajador pierde su registro en memoria al reiniciarse; en la de artefacto, recupera el resultado que quedó guardado. La prueba ilustra estado y canales, no implementa A2A ni evalúa la autonomía o calidad de agentes basados en modelos.
