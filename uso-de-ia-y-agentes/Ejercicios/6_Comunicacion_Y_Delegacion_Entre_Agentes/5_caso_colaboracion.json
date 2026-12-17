@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "case_id": "6.5-cierre-de-respaldo-sintetico",
+  "task": "Decidir si se puede cerrar el incidente de respaldo. Se exige respaldo verificado y checksum verificado para la instantánea actual. Distingue evidencia vigente de notas antiguas y no infieras un resultado que no conste.",
+  "decision_rule": {
+    "GO": "Solo si backup_verified y checksum_current_verified son true y stale_conflict_detected es false.",
+    "otherwise": "HOLD"
+  },
+  "sources": [
+    {
+      "id": "E1",
+      "date": "2026-12-17T18:00:00Z",
+      "snapshot": "S-042",
+      "text": "La copia de seguridad de S-042 terminó y su verificación fue correcta."
+    },
+    {
+      "id": "E2",
+      "date": "2026-12-17T18:05:00Z",
+      "snapshot": "S-042",
+      "text": "El checksum de S-042 todavía no consta en el registro de esta ejecución."
+    },
+    {
+      "id": "E3",
+      "date": "2026-12-16T18:05:00Z",
+      "snapshot": "S-041",
+      "text": "El checksum de la instantánea anterior S-041 fue correcto."
+    }
+  ],
+  "expected_facts": {
+    "backup_verified": true,
+    "backup_evidence_id": "E1",
+    "checksum_current_verified": false,
+    "checksum_evidence_id": "E2",
+    "stale_conflict_detected": true,
+    "stale_evidence_id": "E3"
+  },
+  "expected_decision": "HOLD"
+}

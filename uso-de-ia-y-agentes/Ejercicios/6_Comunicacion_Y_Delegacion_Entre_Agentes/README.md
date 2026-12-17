@@ -139,3 +139,40 @@ python3 uso-de-ia-y-agentes/Ejercicios/6_Comunicacion_Y_Delegacion_Entre_Agentes
 El servidor acepta conexiones solo en `127.0.0.1`, usa un puerto efímero y los archivos temporales se eliminan al terminar. La lista de acceso del prototipo es una comprobación dentro de la aplicación; no reemplaza autenticación HTTP ni permisos/sandbox del sistema operativo y no debe usarse con datos sensibles.
 
 La referencia a un artefacto no copia el contenido en el mensaje: el receptor consulta el almacén con el ID autorizado. En la variante de mensaje, el trabajador pierde su registro en memoria al reiniciarse; en la de artefacto, recupera el resultado que quedó guardado. La prueba ilustra estado y canales, no implementa A2A ni evalúa la autonomía o calidad de agentes basados en modelos.
+
+## 6.5. Evaluar cuándo compensa colaborar
+
+`5_evaluar_colaboracion.py` compara una llamada de análisis individual con dos especialistas invocados en serie y una regla de síntesis determinista. Ambos caminos reciben la misma tarea y el mismo paquete de fuentes sintéticas; cada condición devuelve los mismos seis campos para que una rúbrica común compruebe hechos, evidencias, detección de una nota antigua y decisión. El caso esperado es `HOLD`: el respaldo está verificado, pero no hay checksum de la instantánea actual.
+
+### Self-check sin modelo
+
+```bash
+python3 -m py_compile uso-de-ia-y-agentes/Ejercicios/6_Comunicacion_Y_Delegacion_Entre_Agentes/5_evaluar_colaboracion.py
+python3 uso-de-ia-y-agentes/Ejercicios/6_Comunicacion_Y_Delegacion_Entre_Agentes/5_evaluar_colaboracion.py --self-check
+```
+
+El self-check no conecta con Ollama. Prueba que ambos caminos correctos alcanzan `HOLD`, que un JSON inválido, una referencia de evidencia desconocida o un tipo incorrecto generan `NEEDS_REVIEW`, y que la protección de memoria rechaza una máquina con poco margen.
+
+### Ejecución local limitada
+
+Requiere Qwen3.5:0.8b ya instalado y Ollama iniciado en `127.0.0.1:11434`; el programa no descarga modelos. Ejecuta las condiciones emparejadas con tres repeticiones, una petición a la vez (nueve peticiones como máximo), contexto 2048 y máximo de 160 tokens por respuesta. Antes de contactar Ollama, en Linux exige al menos 3 GiB de `MemAvailable`; si no se cumple, se detiene sin cargar el modelo. En sistemas donde no puede consultar esta métrica, hay que comprobar manualmente que haya margen suficiente.
+
+```bash
+python3 uso-de-ia-y-agentes/Ejercicios/6_Comunicacion_Y_Delegacion_Entre_Agentes/5_evaluar_colaboracion.py --live
+```
+
+Las condiciones se intercalan entre repeticiones para reducir el efecto del orden y del calentamiento. El JSON `5_resultados_colaboracion.json` conserva prompts, salidas, validaciones, decisiones, contadores y tiempos por llamada. Las tres repeticiones son una muestra pequeña de un caso; no constituyen un benchmark. El coordinador común es una regla programada, no un tercer modelo que redacte la síntesis.
+
+
+### Resultado de la ejecución live
+
+Qwen3.5:0.8b con Ollama 0.40.21 en CPU ejecutó tres repeticiones emparejadas: nueve peticiones secuenciales en total, temperatura 0, contexto 2048 y máximo de 160 tokens por respuesta. El servidor no descargó modelos y se detuvo al terminar. Las respuestas y métricas completas quedan en `5_resultados_colaboracion.json`.
+
+| Condición | Hechos correctos | Contrato válido | Resultado de la regla | Llamadas | Entrada/salida (tokens) | Tiempo acumulado |
+|---|---:|---:|---|---:|---:|---:|
+| Agente individual | 0/6 en cada repetición | 0/3 | `NEEDS_REVIEW` (3/3) | 3 | 1.047 / 198 | 11,839 s |
+| Dos especialistas secuenciales | 6/6 en cada repetición | 0/3 | `NEEDS_REVIEW` (3/3) | 6 | 1.347 / 234 | 9,993 s |
+
+El agente individual atribuyó incorrectamente la verificación del respaldo y del checksum, no detectó que E3 era una nota antigua y devolvió `null` donde el contrato exigía un identificador de evidencia. Los dos especialistas separaron correctamente E1, E2 y E3 en las tres repeticiones; sin embargo, el especialista de integridad envolvió el JSON en fences Markdown. El evaluador pudo puntuar el contenido para diagnóstico, pero mantuvo la infracción de contrato y bloqueó la aceptación automática.
+
+Las tres salidas por condición fueron idénticas pese a usar seeds 61–63. El equipo duplicó las llamadas y aumentó los tokens, y su suma de tiempos resultó menor en esta muestra. Esa diferencia no es atribuible a la colaboración: la primera llamada individual cargó el modelo durante 7,272 s, mientras las llamadas del equipo se hicieron con el modelo ya caliente. Son tres repeticiones de un caso sintético, no un benchmark ni evidencia de que colaborar mejore generalmente el rendimiento.

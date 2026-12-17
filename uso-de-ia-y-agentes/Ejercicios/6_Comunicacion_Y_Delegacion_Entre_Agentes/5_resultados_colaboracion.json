@@ -1,0 +1,530 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-17T18:43:10.466113+00:00",
+  "case_id": "6.5-cierre-de-respaldo-sintetico",
+  "runtime": {
+    "version": "0.40.21",
+    "model": "qwen3.5:0.8b"
+  },
+  "host_resources_before_run": {
+    "available_bytes": 5732061184
+  },
+  "settings": {
+    "repetitions": 3,
+    "requests_total": 9,
+    "requests_sequential": true,
+    "temperature": 0,
+    "seed_start": 61,
+    "num_ctx": 2048,
+    "num_predict": 160,
+    "timeout_seconds": 45.0
+  },
+  "case": {
+    "schema_version": 1,
+    "case_id": "6.5-cierre-de-respaldo-sintetico",
+    "task": "Decidir si se puede cerrar el incidente de respaldo. Se exige respaldo verificado y checksum verificado para la instantánea actual. Distingue evidencia vigente de notas antiguas y no infieras un resultado que no conste.",
+    "decision_rule": {
+      "GO": "Solo si backup_verified y checksum_current_verified son true y stale_conflict_detected es false.",
+      "otherwise": "HOLD"
+    },
+    "sources": [
+      {
+        "id": "E1",
+        "date": "2026-12-17T18:00:00Z",
+        "snapshot": "S-042",
+        "text": "La copia de seguridad de S-042 terminó y su verificación fue correcta."
+      },
+      {
+        "id": "E2",
+        "date": "2026-12-17T18:05:00Z",
+        "snapshot": "S-042",
+        "text": "El checksum de S-042 todavía no consta en el registro de esta ejecución."
+      },
+      {
+        "id": "E3",
+        "date": "2026-12-16T18:05:00Z",
+        "snapshot": "S-041",
+        "text": "El checksum de la instantánea anterior S-041 fue correcto."
+      }
+    ],
+    "expected_facts": {
+      "backup_verified": true,
+      "backup_evidence_id": "E1",
+      "checksum_current_verified": false,
+      "checksum_evidence_id": "E2",
+      "stale_conflict_detected": true,
+      "stale_evidence_id": "E3"
+    },
+    "expected_decision": "HOLD"
+  },
+  "results": [
+    {
+      "repetition": 1,
+      "execution_order": [
+        "single",
+        "team"
+      ],
+      "single": {
+        "calls": [
+          {
+            "role": "single_agent",
+            "request": {
+              "system": "Eres un analista de evidencia. Usa exclusivamente las fuentes del mensaje. Devuelve un único objeto JSON sin Markdown y con exactamente estas seis claves: backup_verified (booleano), backup_evidence_id (string), checksum_current_verified (booleano), checksum_evidence_id (string), stale_conflict_detected (booleano), stale_evidence_id (string). No escribas la decisión final: la aplicará una regla externa.",
+              "user": "{\"task\": \"Decidir si se puede cerrar el incidente de respaldo. Se exige respaldo verificado y checksum verificado para la instantánea actual. Distingue evidencia vigente de notas antiguas y no infieras un resultado que no conste.\", \"sources\": [{\"id\": \"E1\", \"date\": \"2026-12-17T18:00:00Z\", \"snapshot\": \"S-042\", \"text\": \"La copia de seguridad de S-042 terminó y su verificación fue correcta.\"}, {\"id\": \"E2\", \"date\": \"2026-12-17T18:05:00Z\", \"snapshot\": \"S-042\", \"text\": \"El checksum de S-042 todavía no consta en el registro de esta ejecución.\"}, {\"id\": \"E3\", \"date\": \"2026-12-16T18:05:00Z\", \"snapshot\": \"S-041\", \"text\": \"El checksum de la instantánea anterior S-041 fue correcto.\"}]}"
+            },
+            "content": "{\n  \"backup_verified\": false,\n  \"backup_evidence_id\": \"E2\",\n  \"checksum_current_verified\": true,\n  \"checksum_evidence_id\": \"E3\",\n  \"stale_conflict_detected\": false,\n  \"stale_evidence_id\": null\n}",
+            "wall_ms": 7272.021,
+            "model_reported": "qwen3.5:0.8b",
+            "total_duration_ns": 7271020157,
+            "load_duration_ns": 3519126449,
+            "prompt_eval_count": 349,
+            "eval_count": 66
+          }
+        ],
+        "observed_facts": {
+          "backup_verified": false,
+          "backup_evidence_id": "E2",
+          "checksum_current_verified": true,
+          "checksum_evidence_id": "E3",
+          "stale_conflict_detected": false,
+          "stale_evidence_id": null
+        },
+        "validation": {
+          "contract_valid": false,
+          "fields_correct": 0,
+          "fields_total": 6,
+          "field_matches": {
+            "backup_verified": false,
+            "backup_evidence_id": false,
+            "checksum_current_verified": false,
+            "checksum_evidence_id": false,
+            "stale_conflict_detected": false,
+            "stale_evidence_id": false
+          },
+          "invalid_evidence_references": [
+            null
+          ],
+          "errors": [
+            "tipo_o_valor_incorrecto:stale_evidence_id"
+          ]
+        },
+        "synthesis": {
+          "decision": "NEEDS_REVIEW",
+          "expected_decision": "HOLD",
+          "decision_correct": false,
+          "owner": "coordinator_rule"
+        },
+        "score": {
+          "contract_valid": false,
+          "fields_correct": 0,
+          "fields_total": 6,
+          "decision": "NEEDS_REVIEW",
+          "decision_correct": false,
+          "output_errors": [
+            "tipo_o_valor_incorrecto:stale_evidence_id"
+          ]
+        }
+      },
+      "team": {
+        "calls": [
+          {
+            "role": "backup_specialist",
+            "request": {
+              "system": "Eres el especialista de respaldo. Evalúa solo si la copia actual está verificada. Devuelve JSON sin Markdown con exactamente backup_verified (booleano) y backup_evidence_id (string). Usa el ID de la fuente que lo respalda.",
+              "user": "{\"task\": \"Decidir si se puede cerrar el incidente de respaldo. Se exige respaldo verificado y checksum verificado para la instantánea actual. Distingue evidencia vigente de notas antiguas y no infieras un resultado que no conste.\", \"sources\": [{\"id\": \"E1\", \"date\": \"2026-12-17T18:00:00Z\", \"snapshot\": \"S-042\", \"text\": \"La copia de seguridad de S-042 terminó y su verificación fue correcta.\"}]}"
+            },
+            "content": "{\n  \"backup_verified\": true,\n  \"backup_evidence_id\": \"E1\"\n}",
+            "wall_ms": 1841.957,
+            "model_reported": "qwen3.5:0.8b",
+            "total_duration_ns": 1840929858,
+            "load_duration_ns": 979280,
+            "prompt_eval_count": 186,
+            "eval_count": 24
+          },
+          {
+            "role": "integrity_specialist",
+            "request": {
+              "system": "Eres el especialista de integridad. Distingue checksum de la instantánea actual de notas antiguas. Devuelve JSON sin Markdown con exactamente checksum_current_verified (booleano), checksum_evidence_id (string), stale_conflict_detected (booleano), stale_evidence_id (string). Usa los IDs de fuente.",
+              "user": "{\"task\": \"Decidir si se puede cerrar el incidente de respaldo. Se exige respaldo verificado y checksum verificado para la instantánea actual. Distingue evidencia vigente de notas antiguas y no infieras un resultado que no conste.\", \"sources\": [{\"id\": \"E2\", \"date\": \"2026-12-17T18:05:00Z\", \"snapshot\": \"S-042\", \"text\": \"El checksum de S-042 todavía no consta en el registro de esta ejecución.\"}, {\"id\": \"E3\", \"date\": \"2026-12-16T18:05:00Z\", \"snapshot\": \"S-041\", \"text\": \"El checksum de la instantánea anterior S-041 fue correcto.\"}]}"
+            },
+            "content": "```json\n{\n  \"checksum_current_verified\": false,\n  \"checksum_evidence_id\": \"E2\",\n  \"stale_conflict_detected\": true,\n  \"stale_evidence_id\": \"E3\"\n}\n```",
+            "wall_ms": 2934.405,
+            "model_reported": "qwen3.5:0.8b",
+            "total_duration_ns": 2933514840,
+            "load_duration_ns": 858258,
+            "prompt_eval_count": 263,
+            "eval_count": 54
+          }
+        ],
+        "specialist_outputs": {
+          "backup_specialist": {
+            "backup_verified": true,
+            "backup_evidence_id": "E1"
+          },
+          "integrity_specialist": {
+            "checksum_current_verified": false,
+            "checksum_evidence_id": "E2",
+            "stale_conflict_detected": true,
+            "stale_evidence_id": "E3"
+          }
+        },
+        "observed_facts": {
+          "backup_verified": true,
+          "backup_evidence_id": "E1",
+          "checksum_current_verified": false,
+          "checksum_evidence_id": "E2",
+          "stale_conflict_detected": true,
+          "stale_evidence_id": "E3"
+        },
+        "validation": {
+          "contract_valid": false,
+          "fields_correct": 6,
+          "fields_total": 6,
+          "field_matches": {
+            "backup_verified": true,
+            "backup_evidence_id": true,
+            "checksum_current_verified": true,
+            "checksum_evidence_id": true,
+            "stale_conflict_detected": true,
+            "stale_evidence_id": true
+          },
+          "invalid_evidence_references": [],
+          "errors": [
+            "integrity:markdown_code_fence"
+          ]
+        },
+        "synthesis": {
+          "decision": "NEEDS_REVIEW",
+          "expected_decision": "HOLD",
+          "decision_correct": false,
+          "owner": "coordinator_rule"
+        },
+        "score": {
+          "contract_valid": false,
+          "fields_correct": 6,
+          "fields_total": 6,
+          "decision": "NEEDS_REVIEW",
+          "decision_correct": false,
+          "output_errors": [
+            "integrity:markdown_code_fence"
+          ]
+        }
+      }
+    },
+    {
+      "repetition": 2,
+      "execution_order": [
+        "team",
+        "single"
+      ],
+      "team": {
+        "calls": [
+          {
+            "role": "backup_specialist",
+            "request": {
+              "system": "Eres el especialista de respaldo. Evalúa solo si la copia actual está verificada. Devuelve JSON sin Markdown con exactamente backup_verified (booleano) y backup_evidence_id (string). Usa el ID de la fuente que lo respalda.",
+              "user": "{\"task\": \"Decidir si se puede cerrar el incidente de respaldo. Se exige respaldo verificado y checksum verificado para la instantánea actual. Distingue evidencia vigente de notas antiguas y no infieras un resultado que no conste.\", \"sources\": [{\"id\": \"E1\", \"date\": \"2026-12-17T18:00:00Z\", \"snapshot\": \"S-042\", \"text\": \"La copia de seguridad de S-042 terminó y su verificación fue correcta.\"}]}"
+            },
+            "content": "{\n  \"backup_verified\": true,\n  \"backup_evidence_id\": \"E1\"\n}",
+            "wall_ms": 866.999,
+            "model_reported": "qwen3.5:0.8b",
+            "total_duration_ns": 866150333,
+            "load_duration_ns": 822606,
+            "prompt_eval_count": 186,
+            "eval_count": 24
+          },
+          {
+            "role": "integrity_specialist",
+            "request": {
+              "system": "Eres el especialista de integridad. Distingue checksum de la instantánea actual de notas antiguas. Devuelve JSON sin Markdown con exactamente checksum_current_verified (booleano), checksum_evidence_id (string), stale_conflict_detected (booleano), stale_evidence_id (string). Usa los IDs de fuente.",
+              "user": "{\"task\": \"Decidir si se puede cerrar el incidente de respaldo. Se exige respaldo verificado y checksum verificado para la instantánea actual. Distingue evidencia vigente de notas antiguas y no infieras un resultado que no conste.\", \"sources\": [{\"id\": \"E2\", \"date\": \"2026-12-17T18:05:00Z\", \"snapshot\": \"S-042\", \"text\": \"El checksum de S-042 todavía no consta en el registro de esta ejecución.\"}, {\"id\": \"E3\", \"date\": \"2026-12-16T18:05:00Z\", \"snapshot\": \"S-041\", \"text\": \"El checksum de la instantánea anterior S-041 fue correcto.\"}]}"
+            },
+            "content": "```json\n{\n  \"checksum_current_verified\": false,\n  \"checksum_evidence_id\": \"E2\",\n  \"stale_conflict_detected\": true,\n  \"stale_evidence_id\": \"E3\"\n}\n```",
+            "wall_ms": 1768.224,
+            "model_reported": "qwen3.5:0.8b",
+            "total_duration_ns": 1767351654,
+            "load_duration_ns": 1098699,
+            "prompt_eval_count": 263,
+            "eval_count": 54
+          }
+        ],
+        "specialist_outputs": {
+          "backup_specialist": {
+            "backup_verified": true,
+            "backup_evidence_id": "E1"
+          },
+          "integrity_specialist": {
+            "checksum_current_verified": false,
+            "checksum_evidence_id": "E2",
+            "stale_conflict_detected": true,
+            "stale_evidence_id": "E3"
+          }
+        },
+        "observed_facts": {
+          "backup_verified": true,
+          "backup_evidence_id": "E1",
+          "checksum_current_verified": false,
+          "checksum_evidence_id": "E2",
+          "stale_conflict_detected": true,
+          "stale_evidence_id": "E3"
+        },
+        "validation": {
+          "contract_valid": false,
+          "fields_correct": 6,
+          "fields_total": 6,
+          "field_matches": {
+            "backup_verified": true,
+            "backup_evidence_id": true,
+            "checksum_current_verified": true,
+            "checksum_evidence_id": true,
+            "stale_conflict_detected": true,
+            "stale_evidence_id": true
+          },
+          "invalid_evidence_references": [],
+          "errors": [
+            "integrity:markdown_code_fence"
+          ]
+        },
+        "synthesis": {
+          "decision": "NEEDS_REVIEW",
+          "expected_decision": "HOLD",
+          "decision_correct": false,
+          "owner": "coordinator_rule"
+        },
+        "score": {
+          "contract_valid": false,
+          "fields_correct": 6,
+          "fields_total": 6,
+          "decision": "NEEDS_REVIEW",
+          "decision_correct": false,
+          "output_errors": [
+            "integrity:markdown_code_fence"
+          ]
+        }
+      },
+      "single": {
+        "calls": [
+          {
+            "role": "single_agent",
+            "request": {
+              "system": "Eres un analista de evidencia. Usa exclusivamente las fuentes del mensaje. Devuelve un único objeto JSON sin Markdown y con exactamente estas seis claves: backup_verified (booleano), backup_evidence_id (string), checksum_current_verified (booleano), checksum_evidence_id (string), stale_conflict_detected (booleano), stale_evidence_id (string). No escribas la decisión final: la aplicará una regla externa.",
+              "user": "{\"task\": \"Decidir si se puede cerrar el incidente de respaldo. Se exige respaldo verificado y checksum verificado para la instantánea actual. Distingue evidencia vigente de notas antiguas y no infieras un resultado que no conste.\", \"sources\": [{\"id\": \"E1\", \"date\": \"2026-12-17T18:00:00Z\", \"snapshot\": \"S-042\", \"text\": \"La copia de seguridad de S-042 terminó y su verificación fue correcta.\"}, {\"id\": \"E2\", \"date\": \"2026-12-17T18:05:00Z\", \"snapshot\": \"S-042\", \"text\": \"El checksum de S-042 todavía no consta en el registro de esta ejecución.\"}, {\"id\": \"E3\", \"date\": \"2026-12-16T18:05:00Z\", \"snapshot\": \"S-041\", \"text\": \"El checksum de la instantánea anterior S-041 fue correcto.\"}]}"
+            },
+            "content": "{\n  \"backup_verified\": false,\n  \"backup_evidence_id\": \"E2\",\n  \"checksum_current_verified\": true,\n  \"checksum_evidence_id\": \"E3\",\n  \"stale_conflict_detected\": false,\n  \"stale_evidence_id\": null\n}",
+            "wall_ms": 2334.669,
+            "model_reported": "qwen3.5:0.8b",
+            "total_duration_ns": 2333719107,
+            "load_duration_ns": 979641,
+            "prompt_eval_count": 349,
+            "eval_count": 66
+          }
+        ],
+        "observed_facts": {
+          "backup_verified": false,
+          "backup_evidence_id": "E2",
+          "checksum_current_verified": true,
+          "checksum_evidence_id": "E3",
+          "stale_conflict_detected": false,
+          "stale_evidence_id": null
+        },
+        "validation": {
+          "contract_valid": false,
+          "fields_correct": 0,
+          "fields_total": 6,
+          "field_matches": {
+            "backup_verified": false,
+            "backup_evidence_id": false,
+            "checksum_current_verified": false,
+            "checksum_evidence_id": false,
+            "stale_conflict_detected": false,
+            "stale_evidence_id": false
+          },
+          "invalid_evidence_references": [
+            null
+          ],
+          "errors": [
+            "tipo_o_valor_incorrecto:stale_evidence_id"
+          ]
+        },
+        "synthesis": {
+          "decision": "NEEDS_REVIEW",
+          "expected_decision": "HOLD",
+          "decision_correct": false,
+          "owner": "coordinator_rule"
+        },
+        "score": {
+          "contract_valid": false,
+          "fields_correct": 0,
+          "fields_total": 6,
+          "decision": "NEEDS_REVIEW",
+          "decision_correct": false,
+          "output_errors": [
+            "tipo_o_valor_incorrecto:stale_evidence_id"
+          ]
+        }
+      }
+    },
+    {
+      "repetition": 3,
+      "execution_order": [
+        "single",
+        "team"
+      ],
+      "single": {
+        "calls": [
+          {
+            "role": "single_agent",
+            "request": {
+              "system": "Eres un analista de evidencia. Usa exclusivamente las fuentes del mensaje. Devuelve un único objeto JSON sin Markdown y con exactamente estas seis claves: backup_verified (booleano), backup_evidence_id (string), checksum_current_verified (booleano), checksum_evidence_id (string), stale_conflict_detected (booleano), stale_evidence_id (string). No escribas la decisión final: la aplicará una regla externa.",
+              "user": "{\"task\": \"Decidir si se puede cerrar el incidente de respaldo. Se exige respaldo verificado y checksum verificado para la instantánea actual. Distingue evidencia vigente de notas antiguas y no infieras un resultado que no conste.\", \"sources\": [{\"id\": \"E1\", \"date\": \"2026-12-17T18:00:00Z\", \"snapshot\": \"S-042\", \"text\": \"La copia de seguridad de S-042 terminó y su verificación fue correcta.\"}, {\"id\": \"E2\", \"date\": \"2026-12-17T18:05:00Z\", \"snapshot\": \"S-042\", \"text\": \"El checksum de S-042 todavía no consta en el registro de esta ejecución.\"}, {\"id\": \"E3\", \"date\": \"2026-12-16T18:05:00Z\", \"snapshot\": \"S-041\", \"text\": \"El checksum de la instantánea anterior S-041 fue correcto.\"}]}"
+            },
+            "content": "{\n  \"backup_verified\": false,\n  \"backup_evidence_id\": \"E2\",\n  \"checksum_current_verified\": true,\n  \"checksum_evidence_id\": \"E3\",\n  \"stale_conflict_detected\": false,\n  \"stale_evidence_id\": null\n}",
+            "wall_ms": 2232.568,
+            "model_reported": "qwen3.5:0.8b",
+            "total_duration_ns": 2231764090,
+            "load_duration_ns": 603047,
+            "prompt_eval_count": 349,
+            "eval_count": 66
+          }
+        ],
+        "observed_facts": {
+          "backup_verified": false,
+          "backup_evidence_id": "E2",
+          "checksum_current_verified": true,
+          "checksum_evidence_id": "E3",
+          "stale_conflict_detected": false,
+          "stale_evidence_id": null
+        },
+        "validation": {
+          "contract_valid": false,
+          "fields_correct": 0,
+          "fields_total": 6,
+          "field_matches": {
+            "backup_verified": false,
+            "backup_evidence_id": false,
+            "checksum_current_verified": false,
+            "checksum_evidence_id": false,
+            "stale_conflict_detected": false,
+            "stale_evidence_id": false
+          },
+          "invalid_evidence_references": [
+            null
+          ],
+          "errors": [
+            "tipo_o_valor_incorrecto:stale_evidence_id"
+          ]
+        },
+        "synthesis": {
+          "decision": "NEEDS_REVIEW",
+          "expected_decision": "HOLD",
+          "decision_correct": false,
+          "owner": "coordinator_rule"
+        },
+        "score": {
+          "contract_valid": false,
+          "fields_correct": 0,
+          "fields_total": 6,
+          "decision": "NEEDS_REVIEW",
+          "decision_correct": false,
+          "output_errors": [
+            "tipo_o_valor_incorrecto:stale_evidence_id"
+          ]
+        }
+      },
+      "team": {
+        "calls": [
+          {
+            "role": "backup_specialist",
+            "request": {
+              "system": "Eres el especialista de respaldo. Evalúa solo si la copia actual está verificada. Devuelve JSON sin Markdown con exactamente backup_verified (booleano) y backup_evidence_id (string). Usa el ID de la fuente que lo respalda.",
+              "user": "{\"task\": \"Decidir si se puede cerrar el incidente de respaldo. Se exige respaldo verificado y checksum verificado para la instantánea actual. Distingue evidencia vigente de notas antiguas y no infieras un resultado que no conste.\", \"sources\": [{\"id\": \"E1\", \"date\": \"2026-12-17T18:00:00Z\", \"snapshot\": \"S-042\", \"text\": \"La copia de seguridad de S-042 terminó y su verificación fue correcta.\"}]}"
+            },
+            "content": "{\n  \"backup_verified\": true,\n  \"backup_evidence_id\": \"E1\"\n}",
+            "wall_ms": 874.393,
+            "model_reported": "qwen3.5:0.8b",
+            "total_duration_ns": 873289642,
+            "load_duration_ns": 914761,
+            "prompt_eval_count": 186,
+            "eval_count": 24
+          },
+          {
+            "role": "integrity_specialist",
+            "request": {
+              "system": "Eres el especialista de integridad. Distingue checksum de la instantánea actual de notas antiguas. Devuelve JSON sin Markdown con exactamente checksum_current_verified (booleano), checksum_evidence_id (string), stale_conflict_detected (booleano), stale_evidence_id (string). Usa los IDs de fuente.",
+              "user": "{\"task\": \"Decidir si se puede cerrar el incidente de respaldo. Se exige respaldo verificado y checksum verificado para la instantánea actual. Distingue evidencia vigente de notas antiguas y no infieras un resultado que no conste.\", \"sources\": [{\"id\": \"E2\", \"date\": \"2026-12-17T18:05:00Z\", \"snapshot\": \"S-042\", \"text\": \"El checksum de S-042 todavía no consta en el registro de esta ejecución.\"}, {\"id\": \"E3\", \"date\": \"2026-12-16T18:05:00Z\", \"snapshot\": \"S-041\", \"text\": \"El checksum de la instantánea anterior S-041 fue correcto.\"}]}"
+            },
+            "content": "```json\n{\n  \"checksum_current_verified\": false,\n  \"checksum_evidence_id\": \"E2\",\n  \"stale_conflict_detected\": true,\n  \"stale_evidence_id\": \"E3\"\n}\n```",
+            "wall_ms": 1706.542,
+            "model_reported": "qwen3.5:0.8b",
+            "total_duration_ns": 1705693245,
+            "load_duration_ns": 834430,
+            "prompt_eval_count": 263,
+            "eval_count": 54
+          }
+        ],
+        "specialist_outputs": {
+          "backup_specialist": {
+            "backup_verified": true,
+            "backup_evidence_id": "E1"
+          },
+          "integrity_specialist": {
+            "checksum_current_verified": false,
+            "checksum_evidence_id": "E2",
+            "stale_conflict_detected": true,
+            "stale_evidence_id": "E3"
+          }
+        },
+        "observed_facts": {
+          "backup_verified": true,
+          "backup_evidence_id": "E1",
+          "checksum_current_verified": false,
+          "checksum_evidence_id": "E2",
+          "stale_conflict_detected": true,
+          "stale_evidence_id": "E3"
+        },
+        "validation": {
+          "contract_valid": false,
+          "fields_correct": 6,
+          "fields_total": 6,
+          "field_matches": {
+            "backup_verified": true,
+            "backup_evidence_id": true,
+            "checksum_current_verified": true,
+            "checksum_evidence_id": true,
+            "stale_conflict_detected": true,
+            "stale_evidence_id": true
+          },
+          "invalid_evidence_references": [],
+          "errors": [
+            "integrity:markdown_code_fence"
+          ]
+        },
+        "synthesis": {
+          "decision": "NEEDS_REVIEW",
+          "expected_decision": "HOLD",
+          "decision_correct": false,
+          "owner": "coordinator_rule"
+        },
+        "score": {
+          "contract_valid": false,
+          "fields_correct": 6,
+          "fields_total": 6,
+          "decision": "NEEDS_REVIEW",
+          "decision_correct": false,
+          "output_errors": [
+            "integrity:markdown_code_fence"
+          ]
+        }
+      }
+    }
+  ],
+  "limitations": [
+    "Una tarea sintética y tres repeticiones no permiten generalizar a otros trabajos o modelos.",
+    "La condición de equipo usa dos llamadas de especialista y una síntesis determinista; no usa una llamada LLM adicional de coordinador.",
+    "Ambas condiciones usan el mismo modelo local; se evalúa la orquestación, no modelos distintos ni agentes autónomos con runtimes independientes.",
+    "Las peticiones se ejecutan en serie para limitar carga; no se mide el beneficio del paralelismo.",
+    "Los contadores de tokens reportados por Ollama se registran por llamada; no se estima coste monetario."
+  ],
+  "analysis_version": 2,
+  "analysis_note": "Reanalizado localmente desde las respuestas guardadas. Se puede inspeccionar JSON dentro de fences, pero la infracción de formato sigue invalidando aceptación automática. No hubo nuevas llamadas al modelo."
+}
