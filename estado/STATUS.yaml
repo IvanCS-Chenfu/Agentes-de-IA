@@ -2,7 +2,7 @@ version: 1
 estado_general: en-revision
 fase_actual: revision-apartado-6
 publicacion: completada
-ultima_publicacion: "Apartado 6 reorganizado publicado en Agentes-de-IA.wiki/master: 4c828f2519370c170a340b25af39d70050d6f4d7 y be6e9838ab14a2d31d3446177eac281bd47c5fb6. HEAD remoto confirmado; HTML público verificó los cinco encabezados y anclas del índice."
+ultima_publicacion: "Apartado 6 reorganizado publicado en Agentes-de-IA/main (606c3ee, mapa y estado) y Agentes-de-IA.wiki/master (4c828f2, be6e983). HEADs remotos confirmados; HTML público verificó los cinco encabezados y anclas del índice."
 repositorio_principal: publicado
 wiki_github: publicada
 unidad_actual: "Primera versión reorganizada del apartado 6 — publicada, pendiente de revisión del usuario; siguiente unidad práctica 6.1"
@@ -31,7 +31,7 @@ temas:
     fecha_aceptacion_reorganizacion_apartado_6: "2026-12-17"
     reorganizacion_apartado_6: "Plan aceptado: 6.1 roles/contratos; 6.2 estructuras de coordinación; 6.3 ejecución secuencial, asíncrona y paralela; 6.4 estado, arneses y canales; 6.5 implementación y evaluación. Cada patrón tendrá prueba explícita; el código se desarrollará tras acordarlo por subapartado."
     revision_6_validacion: "Markdown: git diff --check limpio, YAML STATUS parseado, cinco encabezados/entradas del índice y anclas comprobados; fuentes oficiales consultadas. Clon limpio de la Wiki, tres páginas limitadas al apartado 6 y navegación. HTML público comprobó los cinco IDs renderizados, href del índice y ausencia de los dos href antiguos. No se ejecutó código multiagente porque los recursos siguen pendientes de acuerdo."
-    revision_6_publicacion: "Agentes-de-IA.wiki/master: 4c828f2519370c170a340b25af39d70050d6f4d7 (sección 6 y referencias cruzadas) y be6e9838ab14a2d31d3446177eac281bd47c5fb6 (índice local de la hoja). ls-remote confirmó el HEAD final be6e9838ab14a2d31d3446177eac281bd47c5fb6. La planificación y el estado permanecen locales; no se publicaron recursos prácticos."
+    revision_6_publicacion: "Agentes-de-IA/main: 606c3ee publica idea-previa/2.APARTADOS, estado/STATUS.yaml y estado/PROGRESO.md. Agentes-de-IA.wiki/master: 4c828f2 publica la sección 6 y referencias cruzadas; be6e983 actualiza el índice local de la hoja. HEADs remotos confirmados. No se publicaron recursos prácticos."
     fecha_aceptacion_reorganizacion_apartado_4: "2026-12-15"
     revision_planificacion_apartado_4: "Plan aceptado: 4.1 instrucciones de proyecto; 4.2 skills en Codex/Claude; 4.3 COMPORTAMIENTO.md en Qwen; 4.4 carga de skills en el arnés Qwen; 4.5 pruebas comparativas. El contenido y los recursos de cada subapartado se acordarán individualmente antes de implementarlos. El 4.1 publicado anteriormente se revisará para alinearlo con el nuevo alcance."
     revision_4_1_replanteamiento_validacion: "Wiki revisada para explicar contenido típico de AGENTS.md/CLAUDE.md, carga documentada por Codex CLI y Claude Code, distinción frente a contexto/skills/permisos y convención COMPORTAMIENTO.md para Qwen. Retirados de 4.1 la tabla de resultados y conclusiones de la prueba anterior; la evaluación rediseñada queda para 4.5. SVG parseado como XML, copias repo/wiki idénticas, anclas y rutas actualizadas, git diff --check limpio. Se renderizó el SVG y la sección publicada para comprobar legibilidad y tablas."
