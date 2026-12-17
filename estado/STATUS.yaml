@@ -2,11 +2,11 @@ version: 1
 estado_general: en-revision
 fase_actual: revision-apartado-6
 publicacion: completada
-ultima_publicacion: "Apartado 6 reorganizado publicado en Agentes-de-IA/main (606c3ee, mapa y estado) y Agentes-de-IA.wiki/master (4c828f2, be6e983). HEADs remotos confirmados; HTML público verificó los cinco encabezados y anclas del índice."
+ultima_publicacion: "Recursos de 6.1 publicados en Agentes-de-IA/main (b81b4d6) y Agentes-de-IA.wiki/master (12bb3e5); estado sincronizado y HEADs remotos confirmados."
 repositorio_principal: publicado
 wiki_github: publicada
-unidad_actual: "Primera versión reorganizada del apartado 6 — publicada, pendiente de revisión del usuario; siguiente unidad práctica 6.1"
-ultima_unidad_terminada: "Apartado 5 — Herramientas, APIs y MCP (5.1–5.3) terminado y publicado; no se realizará vídeo por decisión del usuario."
+unidad_actual: "Recursos prácticos 6.1 publicados; siguiente unidad práctica 6.2, pendiente de acordar diseño"
+ultima_unidad_terminada: "6.1 — Roles, tareas y contratos de comunicación; recursos validados y publicados."
 cambios_revision_locales_pendientes_publicacion: true
 temas:
   - tema: "Fundamentos y entrenamiento de modelos de IA"
@@ -26,12 +26,14 @@ temas:
     primera_version_wiki: aceptada
     aceptacion_primera_version: aceptada
     fecha_aceptacion_primera_version: "2026-12-12"
-    fase_actual: "Primera versión reorganizada del apartado 6 publicada; pendiente de revisión del usuario; recursos prácticos por acordar subapartado a subapartado"
-    subapartado_practico_actual: "6.1 — pendiente de acordar el diseño de recursos"
+    fase_actual: "La primera versión reorganizada del apartado 6 sigue pendiente de revisión del usuario; los recursos de 6.1 están terminados y el diseño práctico de 6.2 está pendiente"
+    subapartado_practico_actual: "6.2 — pendiente de acordar el diseño de recursos"
     fecha_aceptacion_reorganizacion_apartado_6: "2026-12-17"
     reorganizacion_apartado_6: "Plan aceptado: 6.1 roles/contratos; 6.2 estructuras de coordinación; 6.3 ejecución secuencial, asíncrona y paralela; 6.4 estado, arneses y canales; 6.5 implementación y evaluación. Cada patrón tendrá prueba explícita; el código se desarrollará tras acordarlo por subapartado."
     revision_6_validacion: "Markdown: git diff --check limpio, YAML STATUS parseado, cinco encabezados/entradas del índice y anclas comprobados; fuentes oficiales consultadas. Clon limpio de la Wiki, tres páginas limitadas al apartado 6 y navegación. HTML público comprobó los cinco IDs renderizados, href del índice y ausencia de los dos href antiguos. No se ejecutó código multiagente porque los recursos siguen pendientes de acuerdo."
     revision_6_publicacion: "Agentes-de-IA/main: 606c3ee publica idea-previa/2.APARTADOS, estado/STATUS.yaml y estado/PROGRESO.md. Agentes-de-IA.wiki/master: 4c828f2 publica la sección 6 y referencias cruzadas; be6e983 actualiza el índice local de la hoja. HEADs remotos confirmados. No se publicaron recursos prácticos."
+    revision_6_1_validacion: "Qwen3.5:0.8b con Ollama 0.40.21/CPU, contexto 2048, temperatura 0, think=false y máximo 192 tokens; una llamada por condición. La condición completa devolvió JSON parseable con responsables/fechas correctos, pero A2 superó el límite de seis palabras. La incompleta indicó needs_clarification y no inventó nombre, pero omitió A1 y señaló A1.owner en vez de A2.owner. La vaga añadió documentos de referencia no presentes y se truncó al máximo. Una muestra sintética por condición no es benchmark. Self-check, compilación, help, JSON, SVG/XML, figura espejo y diff --check verificados. La primera corrida con 9B CPU coincidió con 66–114 s por llamada y lentitud del equipo; no hubo métricas de pico para atribuir causalidad. En la repetición 0.8B las llamadas duraron 8,35–28,30 s y Ollama quedó detenido; no se observó el bloqueo anterior."
+    revision_6_1_publicacion: "Agentes-de-IA/main: b81b4d69bd8957234d40db3d31d718acbfab007b publica recursos, plan e índice README. Agentes-de-IA.wiki/master: 12bb3e57719179b7f1a58eb6f379478f653c62c5 publica sección 6.1 y figura. ls-remote confirmó ambos HEADs después de la publicación."
     fecha_aceptacion_reorganizacion_apartado_4: "2026-12-15"
     revision_planificacion_apartado_4: "Plan aceptado: 4.1 instrucciones de proyecto; 4.2 skills en Codex/Claude; 4.3 COMPORTAMIENTO.md en Qwen; 4.4 carga de skills en el arnés Qwen; 4.5 pruebas comparativas. El contenido y los recursos de cada subapartado se acordarán individualmente antes de implementarlos. El 4.1 publicado anteriormente se revisará para alinearlo con el nuevo alcance."
     revision_4_1_replanteamiento_validacion: "Wiki revisada para explicar contenido típico de AGENTS.md/CLAUDE.md, carga documentada por Codex CLI y Claude Code, distinción frente a contexto/skills/permisos y convención COMPORTAMIENTO.md para Qwen. Retirados de 4.1 la tabla de resultados y conclusiones de la prueba anterior; la evaluación rediseñada queda para 4.5. SVG parseado como XML, copias repo/wiki idénticas, anclas y rutas actualizadas, git diff --check limpio. Se renderizó el SVG y la sección publicada para comprobar legibilidad y tablas."
