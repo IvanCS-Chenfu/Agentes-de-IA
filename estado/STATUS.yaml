@@ -5,8 +5,8 @@ publicacion: completada
 ultima_publicacion: "6.5 publicado: Agentes-de-IA/main 3e056c36d455fb09bbc5b23eb174f33bc8d4976e y Agentes-de-IA.wiki/master 11a6f045eae7357e62c5524fd2e68d73d3e0853a; HEADs remotos confirmados."
 repositorio_principal: publicado
 wiki_github: publicada
-unidad_actual: "6.5 práctico publicado; apartado 6 reorganizado pendiente de revisión/aceptación del usuario"
-ultima_unidad_terminada: "6.5 — Construir y evaluar una colaboración; recursos y prueba live validados y publicados."
+unidad_actual: "Apartado 6 terminado y publicado; el tema continúa con el apartado 7 y el Trabajo Final pendientes"
+ultima_unidad_terminada: "Apartado 6 — Comunicación y delegación entre agentes; subapartados 6.1–6.5 validados y publicados."
 cambios_revision_locales_pendientes_publicacion: true
 temas:
   - tema: "Fundamentos y entrenamiento de modelos de IA"
@@ -26,9 +26,12 @@ temas:
     primera_version_wiki: aceptada
     aceptacion_primera_version: aceptada
     fecha_aceptacion_primera_version: "2026-12-12"
-    fase_actual: "Los recursos prácticos de 6.1–6.5 están desarrollados y publicados. La primera versión reorganizada del apartado 6 sigue pendiente de revisión/aceptación del usuario"
+    fase_actual: "Apartado 6 completo y publicado; primera versión teórica aceptada. Continúa el desarrollo del tema con el apartado 7 y el Trabajo Final pendientes"
     subapartado_practico_actual: null
     fecha_aceptacion_reorganizacion_apartado_6: "2026-12-17"
+    aceptacion_primera_version_apartado_6: aceptada
+    fecha_aceptacion_primera_version_apartado_6: "2026-12-17"
+    evidencia_aceptacion_primera_version_apartado_6: "Tras publicar la versión reorganizada, el usuario indicó que podíamos empezar el 6.1; después revisó el apartado completo y pidió corregir los registros para cerrarlo."
     reorganizacion_apartado_6: "Plan aceptado: 6.1 roles/contratos; 6.2 estructuras de coordinación; 6.3 ejecución secuencial, asíncrona y paralela; 6.4 estado, arneses y canales; 6.5 implementación y evaluación. Cada patrón tendrá prueba explícita; el código se desarrollará tras acordarlo por subapartado."
     revision_6_validacion: "Markdown: git diff --check limpio, YAML STATUS parseado, cinco encabezados/entradas del índice y anclas comprobados; fuentes oficiales consultadas. Clon limpio de la Wiki, tres páginas limitadas al apartado 6 y navegación. HTML público comprobó los cinco IDs renderizados, href del índice y ausencia de los dos href antiguos. No se ejecutó código multiagente porque los recursos siguen pendientes de acuerdo."
     revision_6_publicacion: "Agentes-de-IA/main: 606c3ee publica idea-previa/2.APARTADOS, estado/STATUS.yaml y estado/PROGRESO.md. Agentes-de-IA.wiki/master: 4c828f2 publica la sección 6 y referencias cruzadas; be6e983 actualiza el índice local de la hoja. HEADs remotos confirmados. No se publicaron recursos prácticos."
