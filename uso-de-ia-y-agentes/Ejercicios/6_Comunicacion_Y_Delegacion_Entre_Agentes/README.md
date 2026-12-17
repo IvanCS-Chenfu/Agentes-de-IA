@@ -60,3 +60,18 @@ Hubo una respuesta por condición; estos resultados describen esta muestra, no m
 ![Campos que el coordinador transmite al analista y retorno de resultado o dato ausente](../../Figuras/6_Comunicacion_Y_Delegacion_Entre_Agentes/1_Contrato_Tarea.svg)
 
 El diagrama representa esta interfaz: el coordinador selecciona el contexto que incluye en el mensaje y el analista devuelve resultado, evidencia o una carencia. Una referencia a un archivo, memoria persistente, canal asíncrono o proceso separado necesitaría mecanismos adicionales; no está implementado en esta prueba.
+
+## 6.2. Comparar estructuras de coordinación
+
+`2_simular_topologias.py` recorre tres patrones sobre el mismo caso ficticio de publicación: el coordinador consulta a un especialista y sintetiza; transfiere el control a un especialista; y dos revisores intercambian hallazgos con una regla explícita para que uno cierre la decisión. Los detalles de entrada están en `2_caso_topologias.json` y la traza generada en `2_resultados_topologias.json`.
+
+No requiere dependencias externas, Ollama ni conexión de red. Los roles son funciones deterministas en un único proceso Python; así la demostración aísla los mensajes y la propiedad del control. No es un conjunto de agentes autónomos ni mide la calidad de un modelo.
+
+Desde la raíz de `repo/`:
+
+```bash
+python3 uso-de-ia-y-agentes/Ejercicios/6_Comunicacion_Y_Delegacion_Entre_Agentes/2_simular_topologias.py --self-check
+python3 uso-de-ia-y-agentes/Ejercicios/6_Comunicacion_Y_Delegacion_Entre_Agentes/2_simular_topologias.py
+```
+
+El primer comando verifica los invariantes sin escribir resultados; el segundo crea o reemplaza el JSON de trazas junto al programa. En el patrón entre pares, el revisor operativo recomienda `GO` dentro de su alcance y el revisor de integridad observa que falta el checksum. La regla común exige que ambos controles pasen, por lo que la decisión final es `HOLD` y conserva el desacuerdo original.

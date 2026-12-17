@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="650" viewBox="0 0 1200 650" role="img" aria-labelledby="title desc">
+  <title id="title">Tres topologías de coordinación y control</title>
+  <desc id="desc">Comparación de un coordinador que sintetiza el informe de un especialista, un traspaso de control al especialista y una revisión entre pares con intercambio directo y una regla explícita de cierre.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#334155"/></marker>
+    <style>
+      text { font-family: Arial, Helvetica, sans-serif; fill: #172033; }
+      .title { font-size: 26px; font-weight: 700; }
+      .paneltitle { font-size: 19px; font-weight: 700; }
+      .label { font-size: 14px; }
+      .small { font-size: 12px; fill: #475569; }
+      .node { fill: #f8fafc; stroke: #334155; stroke-width: 2; rx: 12; }
+      .final { fill: #dcfce7; stroke: #15803d; stroke-width: 2; rx: 12; }
+      .note { fill: #fff7ed; stroke: #c2410c; stroke-width: 1.5; rx: 10; }
+      .flow { fill: none; stroke: #334155; stroke-width: 2.4; marker-end: url(#arrow); }
+      .control { fill: none; stroke: #7c3aed; stroke-width: 2; stroke-dasharray: 6 5; marker-end: url(#arrow); }
+      .panel { fill: #ffffff; stroke: #cbd5e1; stroke-width: 1.5; rx: 16; }
+    </style>
+  </defs>
+  <rect width="1200" height="650" fill="#f1f5f9"/>
+  <text x="600" y="42" text-anchor="middle" class="title">Misma revisión, distinta propiedad del control</text>
+  <text x="600" y="67" text-anchor="middle" class="small">Caso sintético: backup verificado, checksum ausente; la regla final exige ambos controles.</text>
+
+  <rect x="28" y="90" width="365" height="520" class="panel"/>
+  <text x="210" y="125" text-anchor="middle" class="paneltitle">1. Coordinador + especialista</text>
+  <rect x="85" y="160" width="250" height="65" class="node"/>
+  <text x="210" y="188" text-anchor="middle" class="label">Coordinador</text>
+  <text x="210" y="208" text-anchor="middle" class="small">conserva el control</text>
+  <rect x="85" y="285" width="250" height="65" class="node"/>
+  <text x="210" y="313" text-anchor="middle" class="label">Especialista</text>
+  <text x="210" y="333" text-anchor="middle" class="small">devuelve informe y evidencia</text>
+  <path d="M 210 225 L 210 280" class="flow"/>
+  <text x="225" y="257" class="small">encargo</text>
+  <path d="M 85 315 C 45 315 45 192 80 192" class="flow"/>
+  <text x="48" y="270" transform="rotate(-90 48 270)" text-anchor="middle" class="small">informe de vuelta</text>
+  <rect x="85" y="445" width="250" height="65" class="final"/>
+  <text x="210" y="473" text-anchor="middle" class="label">Respuesta final: coordinador</text>
+  <text x="210" y="493" text-anchor="middle" class="small">HOLD · E1 + E2</text>
+  <path d="M 210 225 L 210 440" class="control"/>
+  <text x="65" y="540" class="small">El especialista aconseja;</text>
+  <text x="65" y="558" class="small">el coordinador decide qué presentar.</text>
+
+  <rect x="418" y="90" width="365" height="520" class="panel"/>
+  <text x="600" y="125" text-anchor="middle" class="paneltitle">2. Handoff</text>
+  <rect x="475" y="160" width="250" height="65" class="node"/>
+  <text x="600" y="188" text-anchor="middle" class="label">Entrada / coordinador</text>
+  <text x="600" y="208" text-anchor="middle" class="small">deriva la tarea</text>
+  <rect x="475" y="315" width="250" height="65" class="node"/>
+  <text x="600" y="343" text-anchor="middle" class="label">Especialista de publicación</text>
+  <text x="600" y="363" text-anchor="middle" class="small">recibe el control</text>
+  <path d="M 600 225 L 600 310" class="flow"/>
+  <text x="615" y="271" class="small">transferencia</text>
+  <path d="M 600 225 L 600 310" class="control"/>
+  <rect x="475" y="445" width="250" height="65" class="final"/>
+  <text x="600" y="473" text-anchor="middle" class="label">Respuesta final: especialista</text>
+  <text x="600" y="493" text-anchor="middle" class="small">HOLD · E1 + E2</text>
+  <path d="M 600 380 L 600 440" class="flow"/>
+  <text x="455" y="540" class="small">El especialista continúa la rama</text>
+  <text x="455" y="558" class="small">y queda a cargo del turno.</text>
+
+  <rect x="808" y="90" width="365" height="520" class="panel"/>
+  <text x="990" y="125" text-anchor="middle" class="paneltitle">3. Revisión entre pares</text>
+  <rect x="830" y="165" width="145" height="72" class="node"/>
+  <text x="902" y="194" text-anchor="middle" class="label">Operaciones</text>
+  <text x="902" y="216" text-anchor="middle" class="small">GO · solo E1</text>
+  <rect x="1005" y="165" width="145" height="72" class="node"/>
+  <text x="1077" y="194" text-anchor="middle" class="label">Integridad</text>
+  <text x="1077" y="216" text-anchor="middle" class="small">HOLD · E2 falta</text>
+  <path d="M 975 184 L 1000 184" class="flow"/>
+  <path d="M 1005 220 L 980 220" class="flow"/>
+  <text x="990" y="265" text-anchor="middle" class="small">intercambian hallazgos</text>
+  <rect x="855" y="320" width="270" height="70" class="note"/>
+  <text x="990" y="348" text-anchor="middle" class="label">Regla de cierre acordada</text>
+  <text x="990" y="371" text-anchor="middle" class="small">solo aprueba si ambos controles pasan</text>
+  <path d="M 902 237 C 902 285 960 300 970 315" class="flow"/>
+  <path d="M 1077 237 C 1077 285 1020 300 1010 315" class="flow"/>
+  <rect x="855" y="445" width="270" height="65" class="final"/>
+  <text x="990" y="473" text-anchor="middle" class="label">Cierre: revisor designado</text>
+  <text x="990" y="493" text-anchor="middle" class="small">HOLD · conserva el desacuerdo</text>
+  <path d="M 990 390 L 990 440" class="control"/>
+  <text x="845" y="540" class="small">El protocolo nombra quién resuelve</text>
+  <text x="845" y="558" class="small">y conserva las evidencias enfrentadas.</text>
+
+  <line x1="60" y1="590" x2="115" y2="590" class="flow"/>
+  <text x="125" y="595" class="small">mensaje / resultado</text>
+  <line x1="300" y1="590" x2="355" y2="590" class="control"/>
+  <text x="365" y="595" class="small">propiedad del control</text>
+</svg>

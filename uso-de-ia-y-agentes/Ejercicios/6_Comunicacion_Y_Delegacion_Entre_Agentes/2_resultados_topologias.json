@@ -1,0 +1,249 @@
+{
+  "schema_version": 1,
+  "execution": {
+    "mode": "deterministic_simulation",
+    "model_calls": 0,
+    "network_requests": 0,
+    "agents_are_functions_in_one_python_process": true,
+    "case_id": "FARO-REL-02"
+  },
+  "patterns": [
+    {
+      "pattern_id": "coordinator_tool",
+      "name": "Coordinador consulta especialista",
+      "control_owner": "coordinator",
+      "events": [
+        {
+          "sequence": 1,
+          "type": "message",
+          "sender": "coordinator",
+          "recipient": "readiness_specialist",
+          "purpose": "delegate_review",
+          "payload": {
+            "case_id": "FARO-REL-02",
+            "task": "Decidir si la publicación puede continuar. La decisión debe cumplir todos los controles obligatorios y citar las evidencias utilizadas.",
+            "scope": "all_required_checks"
+          },
+          "control_owner": "coordinator"
+        },
+        {
+          "sequence": 2,
+          "type": "message",
+          "sender": "readiness_specialist",
+          "recipient": "coordinator",
+          "purpose": "return_report",
+          "payload": {
+            "recommendation": "HOLD",
+            "failed_checks": [
+              "checksum_recorded"
+            ],
+            "evidence_ids": [
+              "E1",
+              "E2"
+            ]
+          },
+          "control_owner": "coordinator"
+        },
+        {
+          "sequence": 3,
+          "type": "final_response",
+          "control_owner": "coordinator",
+          "payload": {
+            "owner": "coordinator",
+            "recommendation": "HOLD",
+            "evidence_ids": [
+              "E1",
+              "E2"
+            ],
+            "explanation": "El coordinador conserva el control y sintetiza el informe del especialista con la regla de aceptación.",
+            "failed_checks": [
+              "checksum_recorded"
+            ],
+            "specialist_recommendation": "HOLD"
+          }
+        }
+      ],
+      "final_response": {
+        "owner": "coordinator",
+        "recommendation": "HOLD",
+        "evidence_ids": [
+          "E1",
+          "E2"
+        ],
+        "explanation": "El coordinador conserva el control y sintetiza el informe del especialista con la regla de aceptación.",
+        "failed_checks": [
+          "checksum_recorded"
+        ],
+        "specialist_recommendation": "HOLD"
+      }
+    },
+    {
+      "pattern_id": "handoff",
+      "name": "Traspaso de control al especialista",
+      "control_owner": "release_specialist",
+      "events": [
+        {
+          "sequence": 1,
+          "type": "control_transfer",
+          "from": "intake",
+          "to": "release_specialist",
+          "reason": "El especialista se hace responsable de completar la revisión."
+        },
+        {
+          "sequence": 2,
+          "type": "message",
+          "sender": "intake",
+          "recipient": "release_specialist",
+          "purpose": "handoff_task",
+          "payload": {
+            "case_id": "FARO-REL-02",
+            "task": "Decidir si la publicación puede continuar. La decisión debe cumplir todos los controles obligatorios y citar las evidencias utilizadas.",
+            "scope": "all_required_checks"
+          },
+          "control_owner": "release_specialist"
+        },
+        {
+          "sequence": 3,
+          "type": "final_response",
+          "control_owner": "release_specialist",
+          "payload": {
+            "owner": "release_specialist",
+            "recommendation": "HOLD",
+            "evidence_ids": [
+              "E1",
+              "E2"
+            ],
+            "explanation": "El especialista recibe el control, evalúa los controles y emite la respuesta final.",
+            "failed_checks": [
+              "checksum_recorded"
+            ]
+          }
+        }
+      ],
+      "final_response": {
+        "owner": "release_specialist",
+        "recommendation": "HOLD",
+        "evidence_ids": [
+          "E1",
+          "E2"
+        ],
+        "explanation": "El especialista recibe el control, evalúa los controles y emite la respuesta final.",
+        "failed_checks": [
+          "checksum_recorded"
+        ]
+      }
+    },
+    {
+      "pattern_id": "peers",
+      "name": "Revisión entre pares con cierre acordado",
+      "control_owner": "integrity_reviewer",
+      "events": [
+        {
+          "sequence": 1,
+          "type": "message",
+          "sender": "peer_protocol",
+          "recipient": "operations_reviewer",
+          "purpose": "assign_peer_review",
+          "payload": {
+            "case_id": "FARO-REL-02",
+            "task": "Decidir si la publicación puede continuar. La decisión debe cumplir todos los controles obligatorios y citar las evidencias utilizadas.",
+            "scope": "backup_verified"
+          },
+          "control_owner": "peer_protocol"
+        },
+        {
+          "sequence": 2,
+          "type": "message",
+          "sender": "peer_protocol",
+          "recipient": "integrity_reviewer",
+          "purpose": "assign_peer_review",
+          "payload": {
+            "case_id": "FARO-REL-02",
+            "task": "Decidir si la publicación puede continuar. La decisión debe cumplir todos los controles obligatorios y citar las evidencias utilizadas.",
+            "scope": "checksum_recorded"
+          },
+          "control_owner": "peer_protocol"
+        },
+        {
+          "sequence": 3,
+          "type": "message",
+          "sender": "operations_reviewer",
+          "recipient": "integrity_reviewer",
+          "purpose": "share_finding",
+          "payload": {
+            "recommendation": "GO",
+            "scope": "solo backup_verified",
+            "evidence_ids": [
+              "E1"
+            ]
+          },
+          "control_owner": "peer_protocol"
+        },
+        {
+          "sequence": 4,
+          "type": "message",
+          "sender": "integrity_reviewer",
+          "recipient": "operations_reviewer",
+          "purpose": "reply_with_counterfinding",
+          "payload": {
+            "recommendation": "HOLD",
+            "scope": "checksum_recorded",
+            "failed_checks": [
+              "checksum_recorded"
+            ],
+            "evidence_ids": [
+              "E2"
+            ]
+          },
+          "control_owner": "peer_protocol"
+        },
+        {
+          "sequence": 5,
+          "type": "control_transfer",
+          "from": "peer_protocol",
+          "to": "integrity_reviewer",
+          "reason": "El protocolo designa este rol para aplicar la regla común y cerrar la revisión."
+        },
+        {
+          "sequence": 6,
+          "type": "final_response",
+          "control_owner": "integrity_reviewer",
+          "payload": {
+            "owner": "integrity_reviewer",
+            "recommendation": "HOLD",
+            "evidence_ids": [
+              "E1",
+              "E2"
+            ],
+            "explanation": "La copia está verificada, pero falta el checksum; la regla exige superar ambos controles.",
+            "failed_checks": [
+              "checksum_recorded"
+            ],
+            "disagreement": {
+              "operations_reviewer": "GO",
+              "integrity_reviewer": "HOLD"
+            },
+            "resolution_rule": "Solo se aprueba si todos los controles obligatorios tienen valor true; si algún control falta o es false, se mantiene HOLD."
+          }
+        }
+      ],
+      "final_response": {
+        "owner": "integrity_reviewer",
+        "recommendation": "HOLD",
+        "evidence_ids": [
+          "E1",
+          "E2"
+        ],
+        "explanation": "La copia está verificada, pero falta el checksum; la regla exige superar ambos controles.",
+        "failed_checks": [
+          "checksum_recorded"
+        ],
+        "disagreement": {
+          "operations_reviewer": "GO",
+          "integrity_reviewer": "HOLD"
+        },
+        "resolution_rule": "Solo se aprueba si todos los controles obligatorios tienen valor true; si algún control falta o es false, se mantiene HOLD."
+      }
+    }
+  ]
+}

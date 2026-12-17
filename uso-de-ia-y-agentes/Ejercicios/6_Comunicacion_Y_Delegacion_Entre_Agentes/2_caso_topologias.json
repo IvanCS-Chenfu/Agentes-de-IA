@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "case_id": "FARO-REL-02",
+  "title": "Revisión de una publicación ficticia",
+  "task": "Decidir si la publicación puede continuar. La decisión debe cumplir todos los controles obligatorios y citar las evidencias utilizadas.",
+  "required_checks": ["backup_verified", "checksum_recorded"],
+  "evidence": [
+    {
+      "id": "E1",
+      "check": "backup_verified",
+      "value": true,
+      "detail": "La copia de seguridad de staging figura como verificada."
+    },
+    {
+      "id": "E2",
+      "check": "checksum_recorded",
+      "value": false,
+      "detail": "No hay un checksum registrado para el paquete de publicación."
+    }
+  ],
+  "role_scopes": {
+    "operations_reviewer": "Revisar el paso operativo de la copia de seguridad.",
+    "integrity_reviewer": "Revisar integridad del paquete y aplicar la regla de cierre acordada.",
+    "release_specialist": "Evaluar todos los controles obligatorios y responder por la decisión final.",
+    "readiness_specialist": "Evaluar todos los controles obligatorios y devolver un informe al coordinador."
+  },
+  "peer_protocol": {
+    "closing_role": "integrity_reviewer",
+    "decision_rule": "Solo se aprueba si todos los controles obligatorios tienen valor true; si algún control falta o es false, se mantiene HOLD.",
+    "preserve_dissent": true
+  }
+}
