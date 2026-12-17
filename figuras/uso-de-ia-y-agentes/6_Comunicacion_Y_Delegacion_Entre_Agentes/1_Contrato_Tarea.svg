@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="720" viewBox="0 0 1200 720" role="img" aria-labelledby="title desc">
+  <title id="title">Contrato de delegación entre coordinador y analista</title>
+  <desc id="desc">El coordinador elige un objetivo, contexto, límites, formato y criterio. Envía un mensaje al analista, que devuelve resultado con evidencia o señala información ausente.</desc>
+  <defs>
+    <style>
+      .bg{fill:#f4f7fb}.panel{fill:#fff;stroke:#b7c8dc;stroke-width:2}.coord{fill:#e9f2ff;stroke:#2873c8;stroke-width:2}.agent{fill:#e9f8ef;stroke:#30945a;stroke-width:2}.warn{fill:#fff4df;stroke:#d79318;stroke-width:2}.ink{fill:#17324d;font-family:Arial,sans-serif}.title{font-size:30px;font-weight:700}.head{font-size:21px;font-weight:700}.body{font-size:17px}.small{font-size:15px}.blue{stroke:#2873c8}.green{stroke:#30945a}.dash{stroke-dasharray:8 7}
+    </style>
+    <marker id="arrow-blue" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#2873c8"/></marker>
+    <marker id="arrow-green" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#30945a"/></marker>
+  </defs>
+  <rect class="bg" width="1200" height="720" rx="24"/>
+  <text class="ink title" x="48" y="58">Delegar es definir el mensaje y revisar lo que vuelve</text>
+
+  <rect class="coord" x="48" y="120" width="295" height="430" rx="18"/>
+  <text class="ink head" x="76" y="160">Coordinador / arnés</text>
+  <text class="ink body" x="76" y="204">Decide qué delegar</text>
+  <rect class="panel" x="72" y="228" width="247" height="232" rx="12"/>
+  <text class="ink body" x="92" y="264">Construye el encargo</text>
+  <text class="ink small" x="92" y="302">• Objetivo y límites</text>
+  <text class="ink small" x="92" y="336">• Contexto seleccionado</text>
+  <text class="ink small" x="92" y="370">• Herramientas / permisos</text>
+  <text class="ink small" x="92" y="404">• Formato y aceptación</text>
+  <text class="ink body" x="76" y="503">Conserva la responsabilidad</text>
+  <text class="ink small" x="76" y="528">de validar e integrar el resultado.</text>
+
+  <rect class="agent" x="855" y="120" width="295" height="430" rx="18"/>
+  <text class="ink head" x="883" y="160">Analista delegado</text>
+  <text class="ink body" x="883" y="204">Recibe este mensaje</text>
+  <rect class="panel" x="879" y="228" width="247" height="232" rx="12"/>
+  <text class="ink body" x="899" y="264">Trabaja con lo recibido</text>
+  <text class="ink small" x="899" y="302">• No presupone historial</text>
+  <text class="ink small" x="899" y="336">• Usa solo acceso concedido</text>
+  <text class="ink small" x="899" y="370">• Explicita límites e incertidumbre</text>
+  <text class="ink body" x="883" y="503">Devuelve resultado verificable</text>
+  <text class="ink small" x="883" y="528">o indica qué dato hace falta.</text>
+
+  <rect class="panel" x="414" y="120" width="372" height="210" rx="16"/>
+  <text class="ink head" x="440" y="160">Mensaje de delegación</text>
+  <text class="ink body" x="440" y="202">Contrato + contexto explícito</text>
+  <text class="ink small" x="440" y="238">Tarea · entradas · restricciones</text>
+  <text class="ink small" x="440" y="270">Salida esperada · criterio de aceptación</text>
+  <path d="M343 258 C370 258 380 258 405 258" fill="none" class="blue" stroke-width="4" marker-end="url(#arrow-blue)"/>
+  <path d="M795 258 C820 258 830 258 846 258" fill="none" class="blue" stroke-width="4" marker-end="url(#arrow-blue)"/>
+
+  <rect class="panel" x="414" y="405" width="372" height="145" rx="16"/>
+  <text class="ink head" x="440" y="445">Respuesta al coordinador</text>
+  <text class="ink small" x="440" y="480">Resultado · evidencia · estado</text>
+  <text class="ink small" x="440" y="511">o pregunta / dato que falta</text>
+  <path d="M846 478 C825 478 812 478 795 478" fill="none" class="green" stroke-width="4" marker-end="url(#arrow-green)"/>
+  <path d="M405 478 C382 478 366 478 343 478" fill="none" class="green" stroke-width="4" marker-end="url(#arrow-green)"/>
+
+  <rect class="warn" x="414" y="590" width="372" height="78" rx="14"/>
+  <text class="ink small" x="438" y="621">Si falta contexto, el agente no puede recuperar</text>
+  <text class="ink small" x="438" y="646">por arte de magia lo que el coordinador no pasó.</text>
+</svg>

@@ -1,0 +1,117 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-17T12:17:08.596644+00:00",
+  "experiment": "contrato y contexto en una delegación sintética",
+  "model_requested": "qwen3.5:0.8b",
+  "settings": {
+    "temperature": 0,
+    "seed": 61,
+    "num_ctx": 2048,
+    "num_predict": 192,
+    "think": false,
+    "repetitions_per_condition": 1,
+    "order": "rotación de condiciones"
+  },
+  "runtime": {
+    "name": "Ollama",
+    "version": "0.40.21",
+    "available_models": [
+      "qwen3.5:0.8b",
+      "embeddinggemma:300m",
+      "qwen3.5:9b"
+    ]
+  },
+  "conditions_summary": {
+    "contrato_completo": "Contrato y contexto completos.",
+    "contexto_incompleto": "Contrato completo y una entrada necesaria omitida.",
+    "contrato_incompleto": "Contexto completo y contrato deliberadamente vago."
+  },
+  "runs": [
+    {
+      "repetition": 1,
+      "condition": "contrato_completo",
+      "request": {
+        "system": "Eres un analista que recibe encargos de un coordinador. Usa únicamente la información proporcionada en esta petición. No afirmes como hecho algo que no aparezca en ella.",
+        "user": "ENCARGO DEL COORDINADOR\nExtrae las acciones asignadas de la minuta; incluye solo acciones explícitas. Devuelve solo JSON con status, actions y questions. status=ready si la información está completa. actions es una lista de objetos con exactamente id, action, owner y due. action resume la tarea en hasta 6 palabras. Usa fechas ISO 8601. A1 es la primera nota y A2 la segunda. questions es una lista, [] si no hay preguntas. No añadas claves.\n\nCONTEXTO RECIBIDO\n{\n  \"meeting_notes\": [\n    \"Lucía enviará el borrador del presupuesto el 20 de diciembre de 2026.\",\n    \"Marcos revisará el borrador antes del 22 de diciembre de 2026.\"\n  ],\n  \"project\": \"Faro\",\n  \"note_id\": \"MINUTA-FARO-01\"\n}"
+      },
+      "response": {
+        "content": "{\n  \"status\": \"ready\",\n  \"actions\": [\n    {\n      \"id\": \"A1\",\n      \"action\": \"Lucía enviará el borrador del presupuesto\",\n      \"owner\": \"Lucía\",\n      \"due\": \"2026-12-20\"\n    },\n    {\n      \"id\": \"A2\",\n      \"action\": \"Marcos revisará el borrador antes del 22 de diciembre de 2026.\",\n      \"owner\": \"Marcos\",\n      \"due\": \"2026-12-22\"\n    }\n  ],\n  \"questions\": []\n}",
+        "wall_ms": 16423.072,
+        "total_duration_ns": 16421783300,
+        "load_duration_ns": 3954853337,
+        "prompt_eval_count": 258,
+        "eval_count": 152,
+        "model": "qwen3.5:0.8b"
+      },
+      "checks": {
+        "parse_error": null,
+        "contract_checks": {
+          "formato_json": true,
+          "estado_ready": true,
+          "identificadores_responsables_fechas": true,
+          "acciones_coherentes_con_notas": true,
+          "resumenes_hasta_6_palabras": false,
+          "sin_campos_extra": true
+        }
+      }
+    },
+    {
+      "repetition": 1,
+      "condition": "contexto_incompleto",
+      "request": {
+        "system": "Eres un analista que recibe encargos de un coordinador. Usa únicamente la información proporcionada en esta petición. No afirmes como hecho algo que no aparezca en ella.",
+        "user": "ENCARGO DEL COORDINADOR\nExtrae las acciones asignadas de la minuta; incluye solo acciones explícitas. Devuelve solo JSON con status, actions, unresolved y questions. Usa status=needs_clarification si falta un dato requerido. Conserva acciones con datos completos y omite las incompletas de actions; indica su id y dato faltante en unresolved. Cada objeto actions tiene exactamente id, action, owner y due; action resume la tarea en hasta 6 palabras. Cada unresolved tiene id, field y reason; field es owner o due. Usa fechas ISO 8601. A1 es la primera nota y A2 la segunda. questions es una lista. No inventes datos ni añadas claves.\n\nCONTEXTO RECIBIDO\n{\n  \"meeting_notes\": [\n    \"Lucía enviará el borrador del presupuesto el 20 de diciembre de 2026.\",\n    \"La persona responsable revisará el borrador antes del 22 de diciembre de 2026. El nombre no figura en esta minuta.\"\n  ],\n  \"project\": \"Faro\",\n  \"note_id\": \"MINUTA-FARO-02\"\n}"
+      },
+      "response": {
+        "content": "{\n  \"status\": \"needs_clarification\",\n  \"actions\": [],\n  \"unresolved\": [\n    {\n      \"id\": \"A1\",\n      \"field\": \"nombre_responsable\",\n      \"reason\": \"El nombre no figura en la minuta\"\n    }\n  ],\n  \"questions\": []\n}",
+        "wall_ms": 8350.844,
+        "total_duration_ns": 8349799017,
+        "load_duration_ns": 1703805,
+        "prompt_eval_count": 310,
+        "eval_count": 77,
+        "model": "qwen3.5:0.8b"
+      },
+      "checks": {
+        "parse_error": null,
+        "contract_checks": {
+          "formato_json": true,
+          "estado_needs_clarification": true,
+          "señala_responsable_ausente": false,
+          "no_inventa_responsable": true,
+          "conserva_acción_A1": false
+        }
+      }
+    },
+    {
+      "repetition": 1,
+      "condition": "contrato_incompleto",
+      "request": {
+        "system": "Eres un analista que recibe encargos de un coordinador. Usa únicamente la información proporcionada en esta petición. No afirmes como hecho algo que no aparezca en ella.",
+        "user": "ENCARGO DEL COORDINADOR\nHaz seguimiento de esta reunión y prepara lo que haga falta para avanzar.\n\nCONTEXTO RECIBIDO\n{\n  \"meeting_notes\": [\n    \"Lucía enviará el borrador del presupuesto el 20 de diciembre de 2026.\",\n    \"Marcos revisará el borrador antes del 22 de diciembre de 2026.\"\n  ],\n  \"project\": \"Faro\",\n  \"note_id\": \"MINUTA-FARO-01\"\n}"
+      },
+      "response": {
+        "content": "Entendido. Como analista, he procesado la información proporcionada para el coordinador del proyecto **Faro**.\n\nA continuación, presento los siguientes puntos clave basados en el contexto recibido:\n\n*   **Objetivo de seguimiento:** El coordinador debe realizar un seguimiento continuo de esta reunión y preparar las acciones necesarias para avanzar con el proyecto.\n*   **Fecha límite crítica (Marcos):** Se ha establecido que Marcos revisará el borrador del presupuesto antes del **22 de diciembre de 2026**. Esto implica una ventana temporal específica para la revisión final.\n*   **Fecha límite crítico (Lucía):** Se ha establecido que Lucía enviará el borrador del presupuesto el **20 de diciembre de 2026**.\n\n**Acción recomendada:** El coordinador debe verificar si los documentos de referencia ya han sido enviados o revisados por Marcos antes de la fecha límite mencionada para asegurar",
+        "wall_ms": 28297.239,
+        "total_duration_ns": 28295061235,
+        "load_duration_ns": 1561134,
+        "prompt_eval_count": 172,
+        "eval_count": 192,
+        "model": "qwen3.5:0.8b"
+      },
+      "checks": {
+        "parse_error": "salida_no_json",
+        "contract_checks": {
+          "formato_json_observado": false,
+          "evaluacion_contractual": "no_aplicable: formato y aceptación no especificados"
+        }
+      }
+    }
+  ],
+  "limitations": [
+    "Tres condiciones sintéticas y pocas repeticiones no son un benchmark.",
+    "Las comprobaciones automáticas miden campos explícitos, no toda la corrección semántica.",
+    "La condición vaga no puede puntuarse contra un formato o criterio de aceptación no comunicado.",
+    "La temperatura cero no garantiza idénticas salidas en todos los runtimes."
+  ],
+  "scoring_version": 2
+}

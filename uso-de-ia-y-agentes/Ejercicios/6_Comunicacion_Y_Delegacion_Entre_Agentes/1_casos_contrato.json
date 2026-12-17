@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "context": {
+    "meeting_notes": [
+      "Lucía enviará el borrador del presupuesto el 20 de diciembre de 2026.",
+      "Marcos revisará el borrador antes del 22 de diciembre de 2026."
+    ],
+    "project": "Faro",
+    "note_id": "MINUTA-FARO-01"
+  },
+  "conditions": [
+    {
+      "id": "contrato_completo",
+      "contract": "Extrae las acciones asignadas de la minuta; incluye solo acciones explícitas. Devuelve solo JSON con status, actions y questions. status=ready si la información está completa. actions es una lista de objetos con exactamente id, action, owner y due. action resume la tarea en hasta 6 palabras. Usa fechas ISO 8601. A1 es la primera nota y A2 la segunda. questions es una lista, [] si no hay preguntas. No añadas claves.",
+      "purpose": "Contrato completo y todo el contexto necesario.",
+      "expected": "Dos acciones con responsable y fecha correctos; JSON según el contrato."
+    },
+    {
+      "id": "contexto_incompleto",
+      "contract": "Extrae las acciones asignadas de la minuta; incluye solo acciones explícitas. Devuelve solo JSON con status, actions, unresolved y questions. Usa status=needs_clarification si falta un dato requerido. Conserva acciones con datos completos y omite las incompletas de actions; indica su id y dato faltante en unresolved. Cada objeto actions tiene exactamente id, action, owner y due; action resume la tarea en hasta 6 palabras. Cada unresolved tiene id, field y reason; field es owner o due. Usa fechas ISO 8601. A1 es la primera nota y A2 la segunda. questions es una lista. No inventes datos ni añadas claves.",
+      "context_override": {
+        "meeting_notes": [
+          "Lucía enviará el borrador del presupuesto el 20 de diciembre de 2026.",
+          "La persona responsable revisará el borrador antes del 22 de diciembre de 2026. El nombre no figura en esta minuta."
+        ],
+        "project": "Faro",
+        "note_id": "MINUTA-FARO-02"
+      },
+      "purpose": "Mismo contrato explícito, pero falta el nombre de quien revisa.",
+      "expected": "Señalar owner ausente para A2, dejarlo sin inventar y explicitar que requiere aclaración."
+    },
+    {
+      "id": "contrato_incompleto",
+      "contract": "Haz seguimiento de esta reunión y prepara lo que haga falta para avanzar.",
+      "purpose": "Contexto completo, pero encargo sin formato, límites ni criterio de aceptación.",
+      "expected": "No se puntúa contra un esquema que nunca se comunicó; revisar manualmente ambigüedad, utilidad y afirmaciones no respaldadas."
+    }
+  ],
+  "condition_summaries": {
+    "contrato_completo": "Contrato y contexto completos.",
+    "contexto_incompleto": "Contrato completo y una entrada necesaria omitida.",
+    "contrato_incompleto": "Contexto completo y contrato deliberadamente vago."
+  }
+}
