@@ -2,11 +2,11 @@ version: 1
 estado_general: en-revision
 fase_actual: ampliacion-comparativa-codex-apartado-6
 publicacion: completada
-ultima_publicacion: "Agentes-de-IA/main a57bed594116ebd70b06637dbca0efae4b758e5e (comparador, resultados y guía); Agentes-de-IA.wiki/master dc14bea26532e4ddd1902d922067fcb4a1f1a898 (explicación y resultados de 6.4). Push confirmado en ambos remotos."
+ultima_publicacion: "Agentes-de-IA/main 870408959cef13394afc5481820b7bc86a9c0398 (ejecutor Codex, resultados JSON y guía); Agentes-de-IA.wiki/master 621ae962b7fc4898e0b951ab3f5e6012703da850 (método, resultados, límites y enlaces). Pushes confirmados; estado actualizado."
 repositorio_principal: publicado
 wiki_github: publicada
-unidad_actual: "Ampliación comparativa Qwen/Codex 6.4 publicada; pendiente de revisión del usuario"
-ultima_unidad_terminada: "Apartado 6 original (6.1–6.5) publicado; ampliación comparativa Qwen/Codex de 6.1–6.3 aceptada. 6.4 publicado y pendiente de revisión."
+unidad_actual: "Ampliación comparativa Qwen/Codex 6.5 publicada; pendiente de revisión del usuario"
+ultima_unidad_terminada: "Ampliación comparativa Qwen/Codex 6.4 aceptada; ampliación 6.5 publicada y pendiente de revisión."
 cambios_revision_locales_pendientes_publicacion: true
 temas:
   - tema: "Fundamentos y entrenamiento de modelos de IA"
@@ -26,8 +26,8 @@ temas:
     primera_version_wiki: aceptada
     aceptacion_primera_version: aceptada
     fecha_aceptacion_primera_version: "2026-12-12"
-    fase_actual: "Ampliación comparativa 6.1–6.3 terminada; 6.4 publicada y pendiente de revisión del usuario"
-    subapartado_practico_actual: "6.4 — comparación Qwen/Codex publicada; pendiente de revisión y aceptación del usuario"
+    fase_actual: "Ampliación comparativa 6.1–6.4 aceptada; 6.5 publicada y pendiente de revisión del usuario"
+    subapartado_practico_actual: "6.5 — comparación Qwen/Codex publicada; pendiente de revisión y aceptación del usuario"
     fecha_aceptacion_reorganizacion_apartado_6: "2026-12-17"
     aceptacion_primera_version_apartado_6: aceptada
     fecha_aceptacion_primera_version_apartado_6: "2026-12-17"
@@ -52,7 +52,10 @@ temas:
     revision_6_4_publicacion: "Push confirmado: Agentes-de-IA/main 1327d7d0a881f14e6a4c6968f93cbf46f9145d63 y Agentes-de-IA.wiki/master 8ef9d2696a7a69c309cdfaeeb3d9a5d56b9a7fce. ls-remote confirmó ambos HEADs. Página Wiki, SVG raw, ejecutor Python y JSON de resultados respondieron HTTP 200; el HTML público contiene código/caso/resultados/figura y no conserva los TODO prácticos de 6.4."
     revision_6_4_codex_validacion: "Prueba original determinista conservada. Comparador nuevo ejecutó ocho llamadas secuenciales: cuatro variantes de canal/topología por proveedor, con un único SHA-256 de prompt visible. Qwen3.5:0.8b/Ollama 0.40.21 en CPU, temp 0, seed 61, contexto 2048 y num_predict 128; Codex CLI 0.178.0-alpha.5/GPT-6 Luna, esfuerzo none, sandbox read-only, sesión efímera. Ambas rúbricas: 4/4 respuestas exactas. En HTTP + mensaje, reiniciar perdió memoria (404); con artefacto, resultado persistió. Esquema inválido rechazado (400) y artefacto no autorizado (403); negativos no llamaron al modelo. Qwen primera llamada 7,587 s (3,930 s carga); otras 2,979/3,084/2,632 s. Codex 3,473/3,730/4,703/4,039 s. Una muestra sintética, no benchmark ni comparación de latencias/ calidad entre proveedores; los motores internos no son equivalentes y Codex CLI es proceso hijo también en arnés común. Codex emitió agent_message sin herramientas; stderr tuvo avisos temporales/no interactivos saneados. Self-check determinista original y nuevo, py_compile, help, JSON, igualdad de prompts, estado de reinicio y diff --check verificados. Ollama detenido; ningún modelo descargado."
     revision_6_4_codex_publicacion: "Agentes-de-IA/main a57bed594116ebd70b06637dbca0efae4b758e5e (comparador, resultados y guía); Agentes-de-IA.wiki/master dc14bea26532e4ddd1902d922067fcb4a1f1a898 (explicación y resultados de 6.4). Push confirmado en ambos remotos."
+    revision_6_4_codex_aceptacion: "El usuario dio paso al subapartado 6.5 después de revisar la propuesta de cierre de 6.4; se registra aceptada la ampliación comparativa 6.4. El 6.5 Codex queda publicado y pendiente de revisión."
     revision_6_5_validacion: "Qwen3.5:0.8b/Ollama 0.40.21/CPU: tres repeticiones emparejadas, nueve llamadas secuenciales, temperatura 0, contexto 2048, máximo 160 tokens y seeds 61–63. Individual: 0/6 hechos y NEEDS_REVIEW en 3/3; 3 llamadas, 1.047/198 tokens de entrada/salida y 11,839 s. Dos especialistas: 6/6 hechos en 3/3, pero el especialista de integridad envolvió el JSON en fences Markdown; contrato inválido y NEEDS_REVIEW en 3/3. 6 llamadas, 1.347/234 tokens y 9,993 s. La latencia no es comparable porque la primera llamada individual cargó el modelo (7,272 s) y el equipo se ejecutó con el modelo caliente. Salidas idénticas en las tres seeds; muestra sintética, no benchmark. Ollama se detuvo y no descargó pesos. Reanálisis offline de resultados guardados, sin nuevas inferencias. py_compile, --help, --self-check, JSON, YAML, SVG/XML, copia espejo y diff --check verificados; código, resultados, README, figura y Wiki publicados."
+    revision_6_5_codex_validacion: "Ampliación comparativa 6.5: Codex CLI 0.178.0-alpha.5/GPT-6 Luna, esfuerzo none, sesiones efímeras, sandbox read-only; nueve llamadas secuenciales en tres repeticiones. Se reutilizó el caso y la rúbrica Qwen y el ejecutor verificó prompts exactos antes de llamar. Individual: Codex 6/6 hechos, contrato válido y HOLD correcto en 3/3; Qwen 0/6 y NEEDS_REVIEW en 3/3. Dos especialistas: Codex 4/6, contrato inválido y NEEDS_REVIEW en 3/3 porque respaldo devolvió false/ID vacío; integridad acertó 4/4. Qwen 6/6 hechos, pero fences Markdown inválidos y NEEDS_REVIEW en 3/3. Sin herramientas observadas. Tiempos/tokens no comparables; caso sintético y tres repeticiones no son benchmark. py_compile, self-check, JSON, prompts y diff --check verificados."
+    revision_6_5_codex_publicacion: "Agentes-de-IA/main 870408959cef13394afc5481820b7bc86a9c0398 (ejecutor Codex, resultados JSON y guía); Agentes-de-IA.wiki/master 621ae962b7fc4898e0b951ab3f5e6012703da850 (método, resultados, límites y enlaces). Pushes confirmados; estado actualizado."
     fecha_aceptacion_reorganizacion_apartado_4: "2026-12-15"
     revision_planificacion_apartado_4: "Plan aceptado: 4.1 instrucciones de proyecto; 4.2 skills en Codex/Claude; 4.3 COMPORTAMIENTO.md en Qwen; 4.4 carga de skills en el arnés Qwen; 4.5 pruebas comparativas. El contenido y los recursos de cada subapartado se acordarán individualmente antes de implementarlos. El 4.1 publicado anteriormente se revisará para alinearlo con el nuevo alcance."
     revision_4_1_replanteamiento_validacion: "Wiki revisada para explicar contenido típico de AGENTS.md/CLAUDE.md, carga documentada por Codex CLI y Claude Code, distinción frente a contexto/skills/permisos y convención COMPORTAMIENTO.md para Qwen. Retirados de 4.1 la tabla de resultados y conclusiones de la prueba anterior; la evaluación rediseñada queda para 4.5. SVG parseado como XML, copias repo/wiki idénticas, anclas y rutas actualizadas, git diff --check limpio. Se renderizó el SVG y la sección publicada para comprobar legibilidad y tablas."
