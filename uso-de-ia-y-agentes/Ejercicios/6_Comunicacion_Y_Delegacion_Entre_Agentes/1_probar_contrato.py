@@ -1,14 +1,18 @@
 #!/usr/bin/env python3
-"""Prueba cómo afectan el contrato y el contexto a una delegación local.
+"""Compara cómo afectan el contrato y el contexto a una delegación.
 
-El coordinador es este programa; el analista es un modelo llamado por la API
-local de Ollama. No son dos modelos ni dos agentes con memoria independiente.
+El coordinador es este programa; Qwen se llama mediante Ollama y Codex mediante
+Codex CLI. El experimento compara respuestas a tres casos, no agentes con memoria
+independiente ni arneses internos equivalentes.
 """
 
 from __future__ import annotations
 
 import argparse
 import json
+import shutil
+import subprocess
+import tempfile
 import time
 import urllib.error
 import urllib.parse
@@ -23,6 +27,7 @@ DEFAULT_CASES = HERE / "1_casos_contrato.json"
 DEFAULT_OUTPUT = HERE / "1_resultados_contrato.json"
 DEFAULT_BASE_URL = "http://127.0.0.1:11434"
 DEFAULT_MODEL = "qwen3.5:0.8b"
+DEFAULT_CODEX_MODEL = "gpt-6-luna"
 DEFAULT_MAX_TOKENS = 192
 SYSTEM = (
     "Eres un analista que recibe encargos de un coordinador. Usa únicamente la "
@@ -110,6 +115,91 @@ class OllamaClient:
 
     def get(self, path: str) -> dict[str, Any]:
         return self._request(path)
+
+
+class CodexClient:
+    """Adaptador no interactivo de Codex CLI para repetir los mismos casos."""
+
+    max_tokens = None
+
+    def __init__(self, model: str, timeout: int) -> None:
+        self.model = model
+        self.timeout = timeout
+        self.path = shutil.which("codex")
+        if not self.path:
+            raise ContractTestError("No se encontró Codex CLI en PATH.")
+        version = subprocess.run(
+            [self.path, "--version"], capture_output=True, text=True, timeout=10, check=False
+        )
+        if version.returncode != 0:
+            raise ContractTestError(f"No se pudo consultar la versión de Codex CLI: {version.stderr.strip()}")
+        self.runtime = {"name": "Codex CLI", "version": version.stdout.strip(), "model": model}
+        self.run_settings = {
+            "sandbox": "read-only",
+            "session": "ephemeral",
+            "user_config": "ignored",
+            "reasoning_effort": "none",
+            "generation_limit": "no equivalente a num_predict; se conserva el límite de tiempo",
+            "system_prompt_mapping": "SYSTEM y mensaje user se concatenan en el prompt inicial de Codex",
+        }
+
+    def generate(self, model: str, user_message: str) -> dict[str, Any]:
+        prompt = f"{SYSTEM}\n\n{user_message}"
+        with tempfile.TemporaryDirectory(prefix="contrato-codex-") as temp_dir:
+            command = [
+                self.path, "exec", "--model", model,
+                "--sandbox", "read-only", "--ephemeral", "--skip-git-repo-check",
+                "--ignore-user-config", "-c", "model_reasoning_effort=none", "--json", "-",
+            ]
+            started = time.perf_counter()
+            try:
+                completed = subprocess.run(
+                    command, input=prompt, text=True, capture_output=True,
+                    cwd=temp_dir, timeout=self.timeout, check=False,
+                )
+            except (OSError, subprocess.TimeoutExpired) as error:
+                raise ContractTestError(f"No se pudo completar Codex CLI: {error}") from error
+            wall_ms = round((time.perf_counter() - started) * 1000, 3)
+
+        events: list[dict[str, Any]] = []
+        for line in completed.stdout.splitlines():
+            try:
+                event = json.loads(line)
+            except json.JSONDecodeError:
+                continue
+            if isinstance(event, dict):
+                events.append(event)
+        if completed.returncode != 0:
+            detail = completed.stderr.strip()[-1800:] or completed.stdout.strip()[-1800:]
+            raise ContractTestError(f"Codex CLI terminó con código {completed.returncode}: {detail}")
+
+        messages = [
+            event.get("item", {}).get("text", "")
+            for event in events
+            if event.get("type") == "item.completed"
+            and event.get("item", {}).get("type") == "agent_message"
+        ]
+        turns = [event for event in events if event.get("type") == "turn.completed"]
+        if not messages:
+            raise ContractTestError("Codex CLI no devolvió un mensaje final observable.")
+        usage = turns[-1].get("usage", {}) if turns else {}
+        safe_events = [
+            {key: value for key, value in event.items() if key != "thread_id"}
+            for event in events
+        ]
+        return {
+            "content": messages[-1],
+            "wall_ms": wall_ms,
+            "model": model,
+            "usage": usage,
+            "event_types": [str(event.get("type")) for event in events],
+            "completed_item_types": [
+                str(event.get("item", {}).get("type")) for event in events
+                if event.get("type") == "item.completed"
+            ],
+            "trace_events": safe_events,
+            "stderr": completed.stderr.strip() or None,
+        }
 
 
 def build_message(condition: dict[str, Any], context: dict[str, Any]) -> str:
@@ -230,9 +320,12 @@ def run(client: Any, casebook: dict[str, Any], model: str, repetitions: int) -> 
         "experiment": "contrato y contexto en una delegación sintética",
         "scoring_version": 2,
         "model_requested": model,
-        "settings": {"temperature": 0, "seed": 61, "num_ctx": 2048, "num_predict": client.max_tokens,
-                     "think": False,
-                     "repetitions_per_condition": repetitions, "order": "rotación de condiciones"},
+        "settings": ({"temperature": 0, "seed": 61, "num_ctx": 2048,
+                      "num_predict": client.max_tokens, "think": False}
+                     if isinstance(client, OllamaClient) else getattr(client, "run_settings", {"test_double": True})) | {
+                         "repetitions_per_condition": repetitions,
+                         "order": "rotación de condiciones",
+                     },
         "runtime": client.runtime,
         "conditions_summary": casebook["condition_summaries"],
         "runs": rows,
@@ -243,6 +336,26 @@ def run(client: Any, casebook: dict[str, Any], model: str, repetitions: int) -> 
             "La temperatura cero no garantiza idénticas salidas en todos los runtimes.",
         ],
     }
+
+
+def validate_qwen_reference(qwen_result: dict[str, Any], casebook: dict[str, Any]) -> None:
+    """Exige que la referencia Qwen use los mismos tres prompts y contratos."""
+    expected = {
+        row["id"]: build_message(row, casebook["context"])
+        for row in casebook["conditions"]
+    }
+    seen: set[str] = set()
+    for row in qwen_result.get("runs", []):
+        condition_id = row.get("condition")
+        if condition_id not in expected:
+            raise ContractTestError(f"La referencia Qwen contiene una condición desconocida: {condition_id!r}.")
+        request = row.get("request", {})
+        if request.get("system") != SYSTEM or request.get("user") != expected[condition_id]:
+            raise ContractTestError(f"El prompt Qwen de {condition_id} no coincide con los casos actuales.")
+        seen.add(condition_id)
+    missing = set(expected) - seen
+    if missing:
+        raise ContractTestError(f"Faltan resultados Qwen para estas condiciones: {sorted(missing)}")
 
 
 class FakeClient:
@@ -263,6 +376,18 @@ def self_check(casebook: dict[str, Any]) -> None:
     result = run(client, casebook, "fake", 1)
     assert len(result["runs"]) == 3 and client.calls == 3
     assert result["runs"][0]["request"]["system"] == SYSTEM
+    reference = {"runs": [
+        {"condition": row["id"], "request": {"system": SYSTEM,
+         "user": build_message(row, casebook["context"])}}
+        for row in casebook["conditions"]
+    ]}
+    validate_qwen_reference(reference, casebook)
+    try:
+        validate_qwen_reference({"runs": []}, casebook)
+    except ContractTestError:
+        pass
+    else:
+        raise AssertionError("Se aceptó una referencia sin ejecuciones Qwen")
     assert parse_json_object('{"ok":true}')[0] == {"ok": True}
     assert parse_json_object("no es json")[1] == "salida_no_json"
     full_answer = json.dumps({"status": "ready", "actions": [
@@ -292,6 +417,12 @@ def main() -> int:
     parser.add_argument("--model", default=DEFAULT_MODEL)
     parser.add_argument("--repetitions", type=int, default=1)
     parser.add_argument("--max-tokens", type=int, default=DEFAULT_MAX_TOKENS)
+    parser.add_argument("--provider", choices=("ollama", "codex"), default="ollama",
+                        help="Backend de inferencia; ambos usan el mismo caso y evaluador.")
+    parser.add_argument("--codex-model", default=DEFAULT_CODEX_MODEL)
+    parser.add_argument("--codex-timeout", type=int, default=300)
+    parser.add_argument("--qwen-results", type=Path, default=DEFAULT_OUTPUT,
+                        help="Resultados Qwen ya guardados que se adjuntan a la comparación Codex.")
     parser.add_argument("--self-check", action="store_true", help="Valida el programa sin Ollama")
     args = parser.parse_args()
     try:
@@ -301,24 +432,57 @@ def main() -> int:
             return 0
         if not 1 <= args.repetitions <= 10:
             raise ContractTestError("--repetitions debe estar entre 1 y 10.")
-        if not 32 <= args.max_tokens <= 256:
+        if args.provider == "ollama" and not 32 <= args.max_tokens <= 256:
             raise ContractTestError("--max-tokens debe estar entre 32 y 256.")
-        client = OllamaClient(args.base_url, max_tokens=args.max_tokens)
-        version = client.get("/api/version")
-        tags = client.get("/api/tags")
-        model_names = [item.get("name") for item in tags.get("models", []) if isinstance(item, dict)]
-        if args.model not in model_names:
-            raise ContractTestError(f"El modelo {args.model!r} no aparece en /api/tags: {model_names}")
-        client.runtime = {"name": "Ollama", "version": version.get("version"),
-                          "available_models": model_names}
-        result = run(client, casebook, args.model, args.repetitions)
+        if args.provider == "ollama":
+            client = OllamaClient(args.base_url, max_tokens=args.max_tokens)
+            version = client.get("/api/version")
+            tags = client.get("/api/tags")
+            model_names = [item.get("name") for item in tags.get("models", []) if isinstance(item, dict)]
+            if args.model not in model_names:
+                raise ContractTestError(f"El modelo {args.model!r} no aparece en /api/tags: {model_names}")
+            client.runtime = {"name": "Ollama", "version": version.get("version"),
+                              "available_models": model_names}
+            result = run(client, casebook, args.model, args.repetitions)
+        else:
+            if not 30 <= args.codex_timeout <= 1800:
+                raise ContractTestError("--codex-timeout debe estar entre 30 y 1800 segundos.")
+            try:
+                qwen_result = json.loads(args.qwen_results.read_text(encoding="utf-8"))
+            except (OSError, json.JSONDecodeError) as error:
+                raise ContractTestError(f"No se pueden cargar los resultados Qwen para comparar: {error}") from error
+            if qwen_result.get("conditions_summary") != casebook["condition_summaries"]:
+                raise ContractTestError("Los resultados Qwen no corresponden a las tres condiciones actuales.")
+            validate_qwen_reference(qwen_result, casebook)
+            client = CodexClient(args.codex_model, args.codex_timeout)
+            codex_result = run(client, casebook, args.codex_model, args.repetitions)
+            result = {
+                "schema_version": 1,
+                "generated_at": datetime.now(timezone.utc).isoformat(),
+                "experiment": "comparación de contrato y contexto: Qwen y Codex",
+                "comparison_note": (
+                    "Mismo caso, texto del rol, encargos y rúbrica. Qwen recibe roles system/user separados; "
+                    "Codex recibe el texto combinado en su prompt inicial y añade su propio arnés. "
+                    "No son condiciones internas idénticas."
+                ),
+                "qwen_source": str(args.qwen_results.name),
+                "qwen": qwen_result,
+                "codex": codex_result,
+                "conditions_summary": casebook["condition_summaries"],
+                "limitations": codex_result["limitations"],
+            }
+        if args.provider == "codex" and args.output == DEFAULT_OUTPUT:
+            args.output = HERE / "1_resultados_comparacion.json"
         args.output.parent.mkdir(parents=True, exist_ok=True)
         args.output.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-        print(f"Guardadas {len(result['runs'])} llamadas en {args.output}")
+        print(f"Resultados guardados en {args.output}")
+        runs = result.get("runs", result.get("codex", {}).get("runs", []))
+        print(f"Ejecuciones del proveedor seleccionado: {len(runs)}")
         for condition_id in [row["id"] for row in casebook["conditions"]]:
-            checks = [row.get("checks", {}).get("contract_checks", {}) for row in result["runs"]
-                      if row["condition"] == condition_id]
-            passed = [sum(value is True for key, value in item.items() if key != "formato_json_observado")
+            checks = [row.get("checks", {}).get("contract_checks", {}) for row in runs
+                      if row.get("condition") == condition_id]
+            passed = [sum(value is True for key, value in item.items()
+                          if key not in {"formato_json_observado", "evaluacion_contractual"})
                       for item in checks]
             print(f"{condition_id}: comprobaciones verdaderas por repetición {passed}")
         return 0
