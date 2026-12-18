@@ -300,3 +300,28 @@ Qwen3.5:0.8b con Ollama 0.40.21 en CPU ejecutó tres repeticiones emparejadas: n
 El agente individual atribuyó incorrectamente la verificación del respaldo y del checksum, no detectó que E3 era una nota antigua y devolvió `null` donde el contrato exigía un identificador de evidencia. Los dos especialistas separaron correctamente E1, E2 y E3 en las tres repeticiones; sin embargo, el especialista de integridad envolvió el JSON en fences Markdown. El evaluador pudo puntuar el contenido para diagnóstico, pero mantuvo la infracción de contrato y bloqueó la aceptación automática.
 
 Las tres salidas por condición fueron idénticas pese a usar seeds 61–63. El equipo duplicó las llamadas y aumentó los tokens, y su suma de tiempos resultó menor en esta muestra. Esa diferencia no es atribuible a la colaboración: la primera llamada individual cargó el modelo durante 7,272 s, mientras las llamadas del equipo se hicieron con el modelo ya caliente. Son tres repeticiones de un caso sintético, no un benchmark ni evidencia de que colaborar mejore generalmente el rendimiento.
+
+### Comparación equivalente con Codex
+
+`5_comparar_colaboracion_codex.py` reutiliza el caso, las funciones de prompt y la rúbrica de `5_evaluar_colaboracion.py`; antes de llamar a Codex comprueba que las tres peticiones guardadas de Qwen coinciden exactamente con las actuales. Repite agente individual y dos especialistas secuenciales durante tres rondas: nueve llamadas Codex en serie. La coordinación y síntesis siguen siendo código Python; cada especialista es una invocación separada de Codex CLI, no un subagente nativo de Codex.
+
+Codex CLI debe estar instalado y autenticado. No hace falta iniciar Ollama ni volver a ejecutar Qwen. Desde la raíz de `repo/`:
+
+```bash
+python3 -m py_compile uso-de-ia-y-agentes/Ejercicios/6_Comunicacion_Y_Delegacion_Entre_Agentes/5_comparar_colaboracion_codex.py
+python3 uso-de-ia-y-agentes/Ejercicios/6_Comunicacion_Y_Delegacion_Entre_Agentes/5_comparar_colaboracion_codex.py --self-check
+python3 uso-de-ia-y-agentes/Ejercicios/6_Comunicacion_Y_Delegacion_Entre_Agentes/5_comparar_colaboracion_codex.py --live --model gpt-6-luna
+```
+
+La prueba registrada usa Codex CLI `0.178.0-alpha.5`, GPT-6 Luna, esfuerzo `none`, sesiones efímeras y sandbox de solo lectura. El ejecutor crea un `CODEX_HOME` temporal y enlaza `auth.json` en solo lectura; Codex recibe por `stdin` el texto visible de sistema y usuario concatenado en un prompt inicial. No hay seed ni límite de tokens de salida equivalente a Ollama. El archivo `5_resultados_comparacion.json` conserva la referencia Qwen, su hash, los prompts, respuestas, puntuaciones, eventos JSONL, tiempos y contadores reportados por Codex.
+
+| Condición | Qwen: hechos | Qwen: contrato | Codex: hechos | Codex: contrato | Decisión automática |
+|---|---:|---:|---:|---:|---|
+| Agente individual | 0/6 en cada ronda | 0/3 | 6/6 en cada ronda | 3/3 | Qwen: `NEEDS_REVIEW` 3/3; Codex: `HOLD` correcto 3/3. |
+| Dos especialistas secuenciales | 6/6 en cada ronda | 0/3: integridad usó fences Markdown | 4/6 en cada ronda | 0/3: respaldo devolvió `false` e ID vacío | `NEEDS_REVIEW` 3/3 en ambos sistemas. |
+
+En las tres respuestas individuales Codex devolvió los seis hechos y las evidencias E1, E2 y E3 correctos; la regla calculó `HOLD` porque el checksum actual no consta. En el equipo, Codex mantuvo los cuatro campos del especialista de integridad, pero el especialista de respaldo contradijo E1 y no proporcionó un identificador. El coordinador no corrigió ni inventó ese dato: la validación rechazó la colaboración y evitó tomar una decisión automática. Qwen obtuvo el contenido factual completo con sus dos especialistas, pero incumplió el contrato por los fences Markdown. En este caso ambos flujos colaborativos requieren revisión humana por motivos distintos.
+
+Las respuestas de cada rol fueron idénticas en las tres rondas para ambos proveedores. Codex informó 37.458/150 tokens de entrada/salida en agente individual y 74.277/162 en equipo; esos contadores incluyen el turno del CLI y su arnés, por lo que no se comparan directamente con Ollama. Sus tiempos acumulados fueron 12,719 s y 24,310 s, respectivamente; tampoco son comparables con los tiempos Qwen, que corrió localmente en CPU y tuvo coste de carga en la primera llamada. En los eventos Codex solo apareció `agent_message`: no se observaron llamadas a herramientas. La evidencia son tres repeticiones del mismo caso sintético, no una estimación general de calidad.
+
+El `--self-check` valida las entradas Qwen guardadas, la coincidencia exacta de prompts, las dos evaluaciones y el parser JSONL sin llamar a Codex. `--live` realiza nueve llamadas secuenciales y puede configurarse con `--repetitions 1` o `2` para una reproducción más corta; el resultado se guarda en `5_resultados_comparacion.json`.

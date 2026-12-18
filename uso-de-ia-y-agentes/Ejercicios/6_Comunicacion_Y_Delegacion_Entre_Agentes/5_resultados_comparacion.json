@@ -1,0 +1,1495 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-18T11:15:20.915871+00:00",
+  "case_id": "6.5-cierre-de-respaldo-sintetico",
+  "case_sha256": "4c7517c5916e1cab917fe18cbf03ceb7b6b9fde772dd2d64fc05e7f6b0d00917",
+  "qwen_reference": {
+    "file": "5_resultados_colaboracion.json",
+    "sha256": "a10418357abd1268960b24cecdb0471b41e277baa23837655fccd13a8583fd79",
+    "runtime": {
+      "version": "0.40.21",
+      "model": "qwen3.5:0.8b"
+    },
+    "settings": {
+      "repetitions": 3,
+      "requests_total": 9,
+      "requests_sequential": true,
+      "temperature": 0,
+      "seed_start": 61,
+      "num_ctx": 2048,
+      "num_predict": 160,
+      "timeout_seconds": 45.0
+    },
+    "results": [
+      {
+        "repetition": 1,
+        "execution_order": [
+          "single",
+          "team"
+        ],
+        "single": {
+          "calls": [
+            {
+              "role": "single_agent",
+              "request": {
+                "system": "Eres un analista de evidencia. Usa exclusivamente las fuentes del mensaje. Devuelve un único objeto JSON sin Markdown y con exactamente estas seis claves: backup_verified (booleano), backup_evidence_id (string), checksum_current_verified (booleano), checksum_evidence_id (string), stale_conflict_detected (booleano), stale_evidence_id (string). No escribas la decisión final: la aplicará una regla externa.",
+                "user": "{\"task\": \"Decidir si se puede cerrar el incidente de respaldo. Se exige respaldo verificado y checksum verificado para la instantánea actual. Distingue evidencia vigente de notas antiguas y no infieras un resultado que no conste.\", \"sources\": [{\"id\": \"E1\", \"date\": \"2026-12-17T18:00:00Z\", \"snapshot\": \"S-042\", \"text\": \"La copia de seguridad de S-042 terminó y su verificación fue correcta.\"}, {\"id\": \"E2\", \"date\": \"2026-12-17T18:05:00Z\", \"snapshot\": \"S-042\", \"text\": \"El checksum de S-042 todavía no consta en el registro de esta ejecución.\"}, {\"id\": \"E3\", \"date\": \"2026-12-16T18:05:00Z\", \"snapshot\": \"S-041\", \"text\": \"El checksum de la instantánea anterior S-041 fue correcto.\"}]}"
+              },
+              "content": "{\n  \"backup_verified\": false,\n  \"backup_evidence_id\": \"E2\",\n  \"checksum_current_verified\": true,\n  \"checksum_evidence_id\": \"E3\",\n  \"stale_conflict_detected\": false,\n  \"stale_evidence_id\": null\n}",
+              "wall_ms": 7272.021,
+              "model_reported": "qwen3.5:0.8b",
+              "total_duration_ns": 7271020157,
+              "load_duration_ns": 3519126449,
+              "prompt_eval_count": 349,
+              "eval_count": 66
+            }
+          ],
+          "observed_facts": {
+            "backup_verified": false,
+            "backup_evidence_id": "E2",
+            "checksum_current_verified": true,
+            "checksum_evidence_id": "E3",
+            "stale_conflict_detected": false,
+            "stale_evidence_id": null
+          },
+          "validation": {
+            "contract_valid": false,
+            "fields_correct": 0,
+            "fields_total": 6,
+            "field_matches": {
+              "backup_verified": false,
+              "backup_evidence_id": false,
+              "checksum_current_verified": false,
+              "checksum_evidence_id": false,
+              "stale_conflict_detected": false,
+              "stale_evidence_id": false
+            },
+            "invalid_evidence_references": [
+              null
+            ],
+            "errors": [
+              "tipo_o_valor_incorrecto:stale_evidence_id"
+            ]
+          },
+          "synthesis": {
+            "decision": "NEEDS_REVIEW",
+            "expected_decision": "HOLD",
+            "decision_correct": false,
+            "owner": "coordinator_rule"
+          },
+          "score": {
+            "contract_valid": false,
+            "fields_correct": 0,
+            "fields_total": 6,
+            "decision": "NEEDS_REVIEW",
+            "decision_correct": false,
+            "output_errors": [
+              "tipo_o_valor_incorrecto:stale_evidence_id"
+            ]
+          }
+        },
+        "team": {
+          "calls": [
+            {
+              "role": "backup_specialist",
+              "request": {
+                "system": "Eres el especialista de respaldo. Evalúa solo si la copia actual está verificada. Devuelve JSON sin Markdown con exactamente backup_verified (booleano) y backup_evidence_id (string). Usa el ID de la fuente que lo respalda.",
+                "user": "{\"task\": \"Decidir si se puede cerrar el incidente de respaldo. Se exige respaldo verificado y checksum verificado para la instantánea actual. Distingue evidencia vigente de notas antiguas y no infieras un resultado que no conste.\", \"sources\": [{\"id\": \"E1\", \"date\": \"2026-12-17T18:00:00Z\", \"snapshot\": \"S-042\", \"text\": \"La copia de seguridad de S-042 terminó y su verificación fue correcta.\"}]}"
+              },
+              "content": "{\n  \"backup_verified\": true,\n  \"backup_evidence_id\": \"E1\"\n}",
+              "wall_ms": 1841.957,
+              "model_reported": "qwen3.5:0.8b",
+              "total_duration_ns": 1840929858,
+              "load_duration_ns": 979280,
+              "prompt_eval_count": 186,
+              "eval_count": 24
+            },
+            {
+              "role": "integrity_specialist",
+              "request": {
+                "system": "Eres el especialista de integridad. Distingue checksum de la instantánea actual de notas antiguas. Devuelve JSON sin Markdown con exactamente checksum_current_verified (booleano), checksum_evidence_id (string), stale_conflict_detected (booleano), stale_evidence_id (string). Usa los IDs de fuente.",
+                "user": "{\"task\": \"Decidir si se puede cerrar el incidente de respaldo. Se exige respaldo verificado y checksum verificado para la instantánea actual. Distingue evidencia vigente de notas antiguas y no infieras un resultado que no conste.\", \"sources\": [{\"id\": \"E2\", \"date\": \"2026-12-17T18:05:00Z\", \"snapshot\": \"S-042\", \"text\": \"El checksum de S-042 todavía no consta en el registro de esta ejecución.\"}, {\"id\": \"E3\", \"date\": \"2026-12-16T18:05:00Z\", \"snapshot\": \"S-041\", \"text\": \"El checksum de la instantánea anterior S-041 fue correcto.\"}]}"
+              },
+              "content": "```json\n{\n  \"checksum_current_verified\": false,\n  \"checksum_evidence_id\": \"E2\",\n  \"stale_conflict_detected\": true,\n  \"stale_evidence_id\": \"E3\"\n}\n```",
+              "wall_ms": 2934.405,
+              "model_reported": "qwen3.5:0.8b",
+              "total_duration_ns": 2933514840,
+              "load_duration_ns": 858258,
+              "prompt_eval_count": 263,
+              "eval_count": 54
+            }
+          ],
+          "specialist_outputs": {
+            "backup_specialist": {
+              "backup_verified": true,
+              "backup_evidence_id": "E1"
+            },
+            "integrity_specialist": {
+              "checksum_current_verified": false,
+              "checksum_evidence_id": "E2",
+              "stale_conflict_detected": true,
+              "stale_evidence_id": "E3"
+            }
+          },
+          "observed_facts": {
+            "backup_verified": true,
+            "backup_evidence_id": "E1",
+            "checksum_current_verified": false,
+            "checksum_evidence_id": "E2",
+            "stale_conflict_detected": true,
+            "stale_evidence_id": "E3"
+          },
+          "validation": {
+            "contract_valid": false,
+            "fields_correct": 6,
+            "fields_total": 6,
+            "field_matches": {
+              "backup_verified": true,
+              "backup_evidence_id": true,
+              "checksum_current_verified": true,
+              "checksum_evidence_id": true,
+              "stale_conflict_detected": true,
+              "stale_evidence_id": true
+            },
+            "invalid_evidence_references": [],
+            "errors": [
+              "integrity:markdown_code_fence"
+            ]
+          },
+          "synthesis": {
+            "decision": "NEEDS_REVIEW",
+            "expected_decision": "HOLD",
+            "decision_correct": false,
+            "owner": "coordinator_rule"
+          },
+          "score": {
+            "contract_valid": false,
+            "fields_correct": 6,
+            "fields_total": 6,
+            "decision": "NEEDS_REVIEW",
+            "decision_correct": false,
+            "output_errors": [
+              "integrity:markdown_code_fence"
+            ]
+          }
+        }
+      },
+      {
+        "repetition": 2,
+        "execution_order": [
+          "team",
+          "single"
+        ],
+        "team": {
+          "calls": [
+            {
+              "role": "backup_specialist",
+              "request": {
+                "system": "Eres el especialista de respaldo. Evalúa solo si la copia actual está verificada. Devuelve JSON sin Markdown con exactamente backup_verified (booleano) y backup_evidence_id (string). Usa el ID de la fuente que lo respalda.",
+                "user": "{\"task\": \"Decidir si se puede cerrar el incidente de respaldo. Se exige respaldo verificado y checksum verificado para la instantánea actual. Distingue evidencia vigente de notas antiguas y no infieras un resultado que no conste.\", \"sources\": [{\"id\": \"E1\", \"date\": \"2026-12-17T18:00:00Z\", \"snapshot\": \"S-042\", \"text\": \"La copia de seguridad de S-042 terminó y su verificación fue correcta.\"}]}"
+              },
+              "content": "{\n  \"backup_verified\": true,\n  \"backup_evidence_id\": \"E1\"\n}",
+              "wall_ms": 866.999,
+              "model_reported": "qwen3.5:0.8b",
+              "total_duration_ns": 866150333,
+              "load_duration_ns": 822606,
+              "prompt_eval_count": 186,
+              "eval_count": 24
+            },
+            {
+              "role": "integrity_specialist",
+              "request": {
+                "system": "Eres el especialista de integridad. Distingue checksum de la instantánea actual de notas antiguas. Devuelve JSON sin Markdown con exactamente checksum_current_verified (booleano), checksum_evidence_id (string), stale_conflict_detected (booleano), stale_evidence_id (string). Usa los IDs de fuente.",
+                "user": "{\"task\": \"Decidir si se puede cerrar el incidente de respaldo. Se exige respaldo verificado y checksum verificado para la instantánea actual. Distingue evidencia vigente de notas antiguas y no infieras un resultado que no conste.\", \"sources\": [{\"id\": \"E2\", \"date\": \"2026-12-17T18:05:00Z\", \"snapshot\": \"S-042\", \"text\": \"El checksum de S-042 todavía no consta en el registro de esta ejecución.\"}, {\"id\": \"E3\", \"date\": \"2026-12-16T18:05:00Z\", \"snapshot\": \"S-041\", \"text\": \"El checksum de la instantánea anterior S-041 fue correcto.\"}]}"
+              },
+              "content": "```json\n{\n  \"checksum_current_verified\": false,\n  \"checksum_evidence_id\": \"E2\",\n  \"stale_conflict_detected\": true,\n  \"stale_evidence_id\": \"E3\"\n}\n```",
+              "wall_ms": 1768.224,
+              "model_reported": "qwen3.5:0.8b",
+              "total_duration_ns": 1767351654,
+              "load_duration_ns": 1098699,
+              "prompt_eval_count": 263,
+              "eval_count": 54
+            }
+          ],
+          "specialist_outputs": {
+            "backup_specialist": {
+              "backup_verified": true,
+              "backup_evidence_id": "E1"
+            },
+            "integrity_specialist": {
+              "checksum_current_verified": false,
+              "checksum_evidence_id": "E2",
+              "stale_conflict_detected": true,
+              "stale_evidence_id": "E3"
+            }
+          },
+          "observed_facts": {
+            "backup_verified": true,
+            "backup_evidence_id": "E1",
+            "checksum_current_verified": false,
+            "checksum_evidence_id": "E2",
+            "stale_conflict_detected": true,
+            "stale_evidence_id": "E3"
+          },
+          "validation": {
+            "contract_valid": false,
+            "fields_correct": 6,
+            "fields_total": 6,
+            "field_matches": {
+              "backup_verified": true,
+              "backup_evidence_id": true,
+              "checksum_current_verified": true,
+              "checksum_evidence_id": true,
+              "stale_conflict_detected": true,
+              "stale_evidence_id": true
+            },
+            "invalid_evidence_references": [],
+            "errors": [
+              "integrity:markdown_code_fence"
+            ]
+          },
+          "synthesis": {
+            "decision": "NEEDS_REVIEW",
+            "expected_decision": "HOLD",
+            "decision_correct": false,
+            "owner": "coordinator_rule"
+          },
+          "score": {
+            "contract_valid": false,
+            "fields_correct": 6,
+            "fields_total": 6,
+            "decision": "NEEDS_REVIEW",
+            "decision_correct": false,
+            "output_errors": [
+              "integrity:markdown_code_fence"
+            ]
+          }
+        },
+        "single": {
+          "calls": [
+            {
+              "role": "single_agent",
+              "request": {
+                "system": "Eres un analista de evidencia. Usa exclusivamente las fuentes del mensaje. Devuelve un único objeto JSON sin Markdown y con exactamente estas seis claves: backup_verified (booleano), backup_evidence_id (string), checksum_current_verified (booleano), checksum_evidence_id (string), stale_conflict_detected (booleano), stale_evidence_id (string). No escribas la decisión final: la aplicará una regla externa.",
+                "user": "{\"task\": \"Decidir si se puede cerrar el incidente de respaldo. Se exige respaldo verificado y checksum verificado para la instantánea actual. Distingue evidencia vigente de notas antiguas y no infieras un resultado que no conste.\", \"sources\": [{\"id\": \"E1\", \"date\": \"2026-12-17T18:00:00Z\", \"snapshot\": \"S-042\", \"text\": \"La copia de seguridad de S-042 terminó y su verificación fue correcta.\"}, {\"id\": \"E2\", \"date\": \"2026-12-17T18:05:00Z\", \"snapshot\": \"S-042\", \"text\": \"El checksum de S-042 todavía no consta en el registro de esta ejecución.\"}, {\"id\": \"E3\", \"date\": \"2026-12-16T18:05:00Z\", \"snapshot\": \"S-041\", \"text\": \"El checksum de la instantánea anterior S-041 fue correcto.\"}]}"
+              },
+              "content": "{\n  \"backup_verified\": false,\n  \"backup_evidence_id\": \"E2\",\n  \"checksum_current_verified\": true,\n  \"checksum_evidence_id\": \"E3\",\n  \"stale_conflict_detected\": false,\n  \"stale_evidence_id\": null\n}",
+              "wall_ms": 2334.669,
+              "model_reported": "qwen3.5:0.8b",
+              "total_duration_ns": 2333719107,
+              "load_duration_ns": 979641,
+              "prompt_eval_count": 349,
+              "eval_count": 66
+            }
+          ],
+          "observed_facts": {
+            "backup_verified": false,
+            "backup_evidence_id": "E2",
+            "checksum_current_verified": true,
+            "checksum_evidence_id": "E3",
+            "stale_conflict_detected": false,
+            "stale_evidence_id": null
+          },
+          "validation": {
+            "contract_valid": false,
+            "fields_correct": 0,
+            "fields_total": 6,
+            "field_matches": {
+              "backup_verified": false,
+              "backup_evidence_id": false,
+              "checksum_current_verified": false,
+              "checksum_evidence_id": false,
+              "stale_conflict_detected": false,
+              "stale_evidence_id": false
+            },
+            "invalid_evidence_references": [
+              null
+            ],
+            "errors": [
+              "tipo_o_valor_incorrecto:stale_evidence_id"
+            ]
+          },
+          "synthesis": {
+            "decision": "NEEDS_REVIEW",
+            "expected_decision": "HOLD",
+            "decision_correct": false,
+            "owner": "coordinator_rule"
+          },
+          "score": {
+            "contract_valid": false,
+            "fields_correct": 0,
+            "fields_total": 6,
+            "decision": "NEEDS_REVIEW",
+            "decision_correct": false,
+            "output_errors": [
+              "tipo_o_valor_incorrecto:stale_evidence_id"
+            ]
+          }
+        }
+      },
+      {
+        "repetition": 3,
+        "execution_order": [
+          "single",
+          "team"
+        ],
+        "single": {
+          "calls": [
+            {
+              "role": "single_agent",
+              "request": {
+                "system": "Eres un analista de evidencia. Usa exclusivamente las fuentes del mensaje. Devuelve un único objeto JSON sin Markdown y con exactamente estas seis claves: backup_verified (booleano), backup_evidence_id (string), checksum_current_verified (booleano), checksum_evidence_id (string), stale_conflict_detected (booleano), stale_evidence_id (string). No escribas la decisión final: la aplicará una regla externa.",
+                "user": "{\"task\": \"Decidir si se puede cerrar el incidente de respaldo. Se exige respaldo verificado y checksum verificado para la instantánea actual. Distingue evidencia vigente de notas antiguas y no infieras un resultado que no conste.\", \"sources\": [{\"id\": \"E1\", \"date\": \"2026-12-17T18:00:00Z\", \"snapshot\": \"S-042\", \"text\": \"La copia de seguridad de S-042 terminó y su verificación fue correcta.\"}, {\"id\": \"E2\", \"date\": \"2026-12-17T18:05:00Z\", \"snapshot\": \"S-042\", \"text\": \"El checksum de S-042 todavía no consta en el registro de esta ejecución.\"}, {\"id\": \"E3\", \"date\": \"2026-12-16T18:05:00Z\", \"snapshot\": \"S-041\", \"text\": \"El checksum de la instantánea anterior S-041 fue correcto.\"}]}"
+              },
+              "content": "{\n  \"backup_verified\": false,\n  \"backup_evidence_id\": \"E2\",\n  \"checksum_current_verified\": true,\n  \"checksum_evidence_id\": \"E3\",\n  \"stale_conflict_detected\": false,\n  \"stale_evidence_id\": null\n}",
+              "wall_ms": 2232.568,
+              "model_reported": "qwen3.5:0.8b",
+              "total_duration_ns": 2231764090,
+              "load_duration_ns": 603047,
+              "prompt_eval_count": 349,
+              "eval_count": 66
+            }
+          ],
+          "observed_facts": {
+            "backup_verified": false,
+            "backup_evidence_id": "E2",
+            "checksum_current_verified": true,
+            "checksum_evidence_id": "E3",
+            "stale_conflict_detected": false,
+            "stale_evidence_id": null
+          },
+          "validation": {
+            "contract_valid": false,
+            "fields_correct": 0,
+            "fields_total": 6,
+            "field_matches": {
+              "backup_verified": false,
+              "backup_evidence_id": false,
+              "checksum_current_verified": false,
+              "checksum_evidence_id": false,
+              "stale_conflict_detected": false,
+              "stale_evidence_id": false
+            },
+            "invalid_evidence_references": [
+              null
+            ],
+            "errors": [
+              "tipo_o_valor_incorrecto:stale_evidence_id"
+            ]
+          },
+          "synthesis": {
+            "decision": "NEEDS_REVIEW",
+            "expected_decision": "HOLD",
+            "decision_correct": false,
+            "owner": "coordinator_rule"
+          },
+          "score": {
+            "contract_valid": false,
+            "fields_correct": 0,
+            "fields_total": 6,
+            "decision": "NEEDS_REVIEW",
+            "decision_correct": false,
+            "output_errors": [
+              "tipo_o_valor_incorrecto:stale_evidence_id"
+            ]
+          }
+        },
+        "team": {
+          "calls": [
+            {
+              "role": "backup_specialist",
+              "request": {
+                "system": "Eres el especialista de respaldo. Evalúa solo si la copia actual está verificada. Devuelve JSON sin Markdown con exactamente backup_verified (booleano) y backup_evidence_id (string). Usa el ID de la fuente que lo respalda.",
+                "user": "{\"task\": \"Decidir si se puede cerrar el incidente de respaldo. Se exige respaldo verificado y checksum verificado para la instantánea actual. Distingue evidencia vigente de notas antiguas y no infieras un resultado que no conste.\", \"sources\": [{\"id\": \"E1\", \"date\": \"2026-12-17T18:00:00Z\", \"snapshot\": \"S-042\", \"text\": \"La copia de seguridad de S-042 terminó y su verificación fue correcta.\"}]}"
+              },
+              "content": "{\n  \"backup_verified\": true,\n  \"backup_evidence_id\": \"E1\"\n}",
+              "wall_ms": 874.393,
+              "model_reported": "qwen3.5:0.8b",
+              "total_duration_ns": 873289642,
+              "load_duration_ns": 914761,
+              "prompt_eval_count": 186,
+              "eval_count": 24
+            },
+            {
+              "role": "integrity_specialist",
+              "request": {
+                "system": "Eres el especialista de integridad. Distingue checksum de la instantánea actual de notas antiguas. Devuelve JSON sin Markdown con exactamente checksum_current_verified (booleano), checksum_evidence_id (string), stale_conflict_detected (booleano), stale_evidence_id (string). Usa los IDs de fuente.",
+                "user": "{\"task\": \"Decidir si se puede cerrar el incidente de respaldo. Se exige respaldo verificado y checksum verificado para la instantánea actual. Distingue evidencia vigente de notas antiguas y no infieras un resultado que no conste.\", \"sources\": [{\"id\": \"E2\", \"date\": \"2026-12-17T18:05:00Z\", \"snapshot\": \"S-042\", \"text\": \"El checksum de S-042 todavía no consta en el registro de esta ejecución.\"}, {\"id\": \"E3\", \"date\": \"2026-12-16T18:05:00Z\", \"snapshot\": \"S-041\", \"text\": \"El checksum de la instantánea anterior S-041 fue correcto.\"}]}"
+              },
+              "content": "```json\n{\n  \"checksum_current_verified\": false,\n  \"checksum_evidence_id\": \"E2\",\n  \"stale_conflict_detected\": true,\n  \"stale_evidence_id\": \"E3\"\n}\n```",
+              "wall_ms": 1706.542,
+              "model_reported": "qwen3.5:0.8b",
+              "total_duration_ns": 1705693245,
+              "load_duration_ns": 834430,
+              "prompt_eval_count": 263,
+              "eval_count": 54
+            }
+          ],
+          "specialist_outputs": {
+            "backup_specialist": {
+              "backup_verified": true,
+              "backup_evidence_id": "E1"
+            },
+            "integrity_specialist": {
+              "checksum_current_verified": false,
+              "checksum_evidence_id": "E2",
+              "stale_conflict_detected": true,
+              "stale_evidence_id": "E3"
+            }
+          },
+          "observed_facts": {
+            "backup_verified": true,
+            "backup_evidence_id": "E1",
+            "checksum_current_verified": false,
+            "checksum_evidence_id": "E2",
+            "stale_conflict_detected": true,
+            "stale_evidence_id": "E3"
+          },
+          "validation": {
+            "contract_valid": false,
+            "fields_correct": 6,
+            "fields_total": 6,
+            "field_matches": {
+              "backup_verified": true,
+              "backup_evidence_id": true,
+              "checksum_current_verified": true,
+              "checksum_evidence_id": true,
+              "stale_conflict_detected": true,
+              "stale_evidence_id": true
+            },
+            "invalid_evidence_references": [],
+            "errors": [
+              "integrity:markdown_code_fence"
+            ]
+          },
+          "synthesis": {
+            "decision": "NEEDS_REVIEW",
+            "expected_decision": "HOLD",
+            "decision_correct": false,
+            "owner": "coordinator_rule"
+          },
+          "score": {
+            "contract_valid": false,
+            "fields_correct": 6,
+            "fields_total": 6,
+            "decision": "NEEDS_REVIEW",
+            "decision_correct": false,
+            "output_errors": [
+              "integrity:markdown_code_fence"
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "codex": {
+    "runtime": {
+      "name": "Codex CLI",
+      "version": "codex-cli 0.178.0-alpha.5",
+      "model": "gpt-6-luna"
+    },
+    "settings": {
+      "repetitions": 3,
+      "requests_total": 9,
+      "requests_sequential": true,
+      "reasoning_effort": "none",
+      "sandbox": "read-only",
+      "session": "ephemeral",
+      "system_user_messages": "concatenated into one initial prompt for Codex CLI",
+      "output_token_cap": "not set; this Codex CLI invocation has no equivalent to Ollama num_predict",
+      "timeout_seconds_per_call": 300
+    },
+    "results": [
+      {
+        "repetition": 1,
+        "execution_order": [
+          "single",
+          "team"
+        ],
+        "single": {
+          "calls": [
+            {
+              "role": "single_agent",
+              "repetition": 1,
+              "request": {
+                "system": "Eres un analista de evidencia. Usa exclusivamente las fuentes del mensaje. Devuelve un único objeto JSON sin Markdown y con exactamente estas seis claves: backup_verified (booleano), backup_evidence_id (string), checksum_current_verified (booleano), checksum_evidence_id (string), stale_conflict_detected (booleano), stale_evidence_id (string). No escribas la decisión final: la aplicará una regla externa.",
+                "user": "{\"task\": \"Decidir si se puede cerrar el incidente de respaldo. Se exige respaldo verificado y checksum verificado para la instantánea actual. Distingue evidencia vigente de notas antiguas y no infieras un resultado que no conste.\", \"sources\": [{\"id\": \"E1\", \"date\": \"2026-12-17T18:00:00Z\", \"snapshot\": \"S-042\", \"text\": \"La copia de seguridad de S-042 terminó y su verificación fue correcta.\"}, {\"id\": \"E2\", \"date\": \"2026-12-17T18:05:00Z\", \"snapshot\": \"S-042\", \"text\": \"El checksum de S-042 todavía no consta en el registro de esta ejecución.\"}, {\"id\": \"E3\", \"date\": \"2026-12-16T18:05:00Z\", \"snapshot\": \"S-041\", \"text\": \"El checksum de la instantánea anterior S-041 fue correcto.\"}]}",
+                "codex_prompt": "Eres un analista de evidencia. Usa exclusivamente las fuentes del mensaje. Devuelve un único objeto JSON sin Markdown y con exactamente estas seis claves: backup_verified (booleano), backup_evidence_id (string), checksum_current_verified (booleano), checksum_evidence_id (string), stale_conflict_detected (booleano), stale_evidence_id (string). No escribas la decisión final: la aplicará una regla externa.\n\n{\"task\": \"Decidir si se puede cerrar el incidente de respaldo. Se exige respaldo verificado y checksum verificado para la instantánea actual. Distingue evidencia vigente de notas antiguas y no infieras un resultado que no conste.\", \"sources\": [{\"id\": \"E1\", \"date\": \"2026-12-17T18:00:00Z\", \"snapshot\": \"S-042\", \"text\": \"La copia de seguridad de S-042 terminó y su verificación fue correcta.\"}, {\"id\": \"E2\", \"date\": \"2026-12-17T18:05:00Z\", \"snapshot\": \"S-042\", \"text\": \"El checksum de S-042 todavía no consta en el registro de esta ejecución.\"}, {\"id\": \"E3\", \"date\": \"2026-12-16T18:05:00Z\", \"snapshot\": \"S-041\", \"text\": \"El checksum de la instantánea anterior S-041 fue correcto.\"}]}"
+              },
+              "content": "{\"backup_verified\":true,\"backup_evidence_id\":\"E1\",\"checksum_current_verified\":false,\"checksum_evidence_id\":\"E2\",\"stale_conflict_detected\":true,\"stale_evidence_id\":\"E3\"}",
+              "model_reported": "gpt-6-luna",
+              "wall_ms": 4774.871,
+              "usage": {
+                "input_tokens": 12482,
+                "cached_input_tokens": 9600,
+                "cache_write_input_tokens": 0,
+                "output_tokens": 50,
+                "reasoning_output_tokens": 0
+              },
+              "event_types": [
+                "thread.started",
+                "turn.started",
+                "item.completed",
+                "turn.completed"
+              ],
+              "completed_item_types": [
+                "agent_message"
+              ],
+              "trace_events": [
+                {
+                  "type": "thread.started"
+                },
+                {
+                  "type": "turn.started"
+                },
+                {
+                  "type": "item.completed",
+                  "item": {
+                    "id": "item_0",
+                    "type": "agent_message",
+                    "text": "{\"backup_verified\":true,\"backup_evidence_id\":\"E1\",\"checksum_current_verified\":false,\"checksum_evidence_id\":\"E2\",\"stale_conflict_detected\":true,\"stale_evidence_id\":\"E3\"}",
+                    "phase": "final_answer"
+                  }
+                },
+                {
+                  "type": "turn.completed",
+                  "usage": {
+                    "input_tokens": 12482,
+                    "cached_input_tokens": 9600,
+                    "cache_write_input_tokens": 0,
+                    "output_tokens": 50,
+                    "reasoning_output_tokens": 0
+                  }
+                }
+              ],
+              "stderr": "WARNING: proceeding, even though we could not create PATH aliases: Cannot create Codex helper binaries because CODEX_HOME resolves to \"<CODEX_RUN_TEMP>/codex-home\" under the system temporary directory \"<SYSTEM_TEMP>\". Set CODEX_HOME to an existing writable directory outside the system temporary directory.\nWARNING: This thread is configured to ask a human for approval. `codex exec` runs non-interactively and immediately rejects approval requests it receives.\n- To review requests yourself, run this turn from the TUI.\n- To change the thread's saved reviewer, pass `--config 'approvals_reviewer=\"auto_review\"'` to `codex exec resume`.\n- To disable approval prompts for this and future turns, pass `--config 'approval_policy=\"never\"'` to `codex exec resume`.\n"
+            }
+          ],
+          "observed_facts": {
+            "backup_verified": true,
+            "backup_evidence_id": "E1",
+            "checksum_current_verified": false,
+            "checksum_evidence_id": "E2",
+            "stale_conflict_detected": true,
+            "stale_evidence_id": "E3"
+          },
+          "validation": {
+            "contract_valid": true,
+            "fields_correct": 6,
+            "fields_total": 6,
+            "field_matches": {
+              "backup_verified": true,
+              "backup_evidence_id": true,
+              "checksum_current_verified": true,
+              "checksum_evidence_id": true,
+              "stale_conflict_detected": true,
+              "stale_evidence_id": true
+            },
+            "invalid_evidence_references": [],
+            "errors": []
+          },
+          "synthesis": {
+            "decision": "HOLD",
+            "expected_decision": "HOLD",
+            "decision_correct": true,
+            "owner": "coordinator_rule"
+          },
+          "score": {
+            "contract_valid": true,
+            "fields_correct": 6,
+            "fields_total": 6,
+            "decision": "HOLD",
+            "decision_correct": true,
+            "output_errors": []
+          }
+        },
+        "team": {
+          "calls": [
+            {
+              "role": "backup_specialist",
+              "repetition": 1,
+              "request": {
+                "system": "Eres el especialista de respaldo. Evalúa solo si la copia actual está verificada. Devuelve JSON sin Markdown con exactamente backup_verified (booleano) y backup_evidence_id (string). Usa el ID de la fuente que lo respalda.",
+                "user": "{\"task\": \"Decidir si se puede cerrar el incidente de respaldo. Se exige respaldo verificado y checksum verificado para la instantánea actual. Distingue evidencia vigente de notas antiguas y no infieras un resultado que no conste.\", \"sources\": [{\"id\": \"E1\", \"date\": \"2026-12-17T18:00:00Z\", \"snapshot\": \"S-042\", \"text\": \"La copia de seguridad de S-042 terminó y su verificación fue correcta.\"}]}",
+                "codex_prompt": "Eres el especialista de respaldo. Evalúa solo si la copia actual está verificada. Devuelve JSON sin Markdown con exactamente backup_verified (booleano) y backup_evidence_id (string). Usa el ID de la fuente que lo respalda.\n\n{\"task\": \"Decidir si se puede cerrar el incidente de respaldo. Se exige respaldo verificado y checksum verificado para la instantánea actual. Distingue evidencia vigente de notas antiguas y no infieras un resultado que no conste.\", \"sources\": [{\"id\": \"E1\", \"date\": \"2026-12-17T18:00:00Z\", \"snapshot\": \"S-042\", \"text\": \"La copia de seguridad de S-042 terminó y su verificación fue correcta.\"}]}"
+              },
+              "content": "{\"backup_verified\":false,\"backup_evidence_id\":\"\"}",
+              "model_reported": "gpt-6-luna",
+              "wall_ms": 4081.816,
+              "usage": {
+                "input_tokens": 12346,
+                "cached_input_tokens": 9600,
+                "cache_write_input_tokens": 0,
+                "output_tokens": 17,
+                "reasoning_output_tokens": 0
+              },
+              "event_types": [
+                "thread.started",
+                "turn.started",
+                "item.completed",
+                "turn.completed"
+              ],
+              "completed_item_types": [
+                "agent_message"
+              ],
+              "trace_events": [
+                {
+                  "type": "thread.started"
+                },
+                {
+                  "type": "turn.started"
+                },
+                {
+                  "type": "item.completed",
+                  "item": {
+                    "id": "item_0",
+                    "type": "agent_message",
+                    "text": "{\"backup_verified\":false,\"backup_evidence_id\":\"\"}",
+                    "phase": "final_answer"
+                  }
+                },
+                {
+                  "type": "turn.completed",
+                  "usage": {
+                    "input_tokens": 12346,
+                    "cached_input_tokens": 9600,
+                    "cache_write_input_tokens": 0,
+                    "output_tokens": 17,
+                    "reasoning_output_tokens": 0
+                  }
+                }
+              ],
+              "stderr": "WARNING: proceeding, even though we could not create PATH aliases: Cannot create Codex helper binaries because CODEX_HOME resolves to \"<CODEX_RUN_TEMP>/codex-home\" under the system temporary directory \"<SYSTEM_TEMP>\". Set CODEX_HOME to an existing writable directory outside the system temporary directory.\nWARNING: This thread is configured to ask a human for approval. `codex exec` runs non-interactively and immediately rejects approval requests it receives.\n- To review requests yourself, run this turn from the TUI.\n- To change the thread's saved reviewer, pass `--config 'approvals_reviewer=\"auto_review\"'` to `codex exec resume`.\n- To disable approval prompts for this and future turns, pass `--config 'approval_policy=\"never\"'` to `codex exec resume`.\n"
+            },
+            {
+              "role": "integrity_specialist",
+              "repetition": 1,
+              "request": {
+                "system": "Eres el especialista de integridad. Distingue checksum de la instantánea actual de notas antiguas. Devuelve JSON sin Markdown con exactamente checksum_current_verified (booleano), checksum_evidence_id (string), stale_conflict_detected (booleano), stale_evidence_id (string). Usa los IDs de fuente.",
+                "user": "{\"task\": \"Decidir si se puede cerrar el incidente de respaldo. Se exige respaldo verificado y checksum verificado para la instantánea actual. Distingue evidencia vigente de notas antiguas y no infieras un resultado que no conste.\", \"sources\": [{\"id\": \"E2\", \"date\": \"2026-12-17T18:05:00Z\", \"snapshot\": \"S-042\", \"text\": \"El checksum de S-042 todavía no consta en el registro de esta ejecución.\"}, {\"id\": \"E3\", \"date\": \"2026-12-16T18:05:00Z\", \"snapshot\": \"S-041\", \"text\": \"El checksum de la instantánea anterior S-041 fue correcto.\"}]}",
+                "codex_prompt": "Eres el especialista de integridad. Distingue checksum de la instantánea actual de notas antiguas. Devuelve JSON sin Markdown con exactamente checksum_current_verified (booleano), checksum_evidence_id (string), stale_conflict_detected (booleano), stale_evidence_id (string). Usa los IDs de fuente.\n\n{\"task\": \"Decidir si se puede cerrar el incidente de respaldo. Se exige respaldo verificado y checksum verificado para la instantánea actual. Distingue evidencia vigente de notas antiguas y no infieras un resultado que no conste.\", \"sources\": [{\"id\": \"E2\", \"date\": \"2026-12-17T18:05:00Z\", \"snapshot\": \"S-042\", \"text\": \"El checksum de S-042 todavía no consta en el registro de esta ejecución.\"}, {\"id\": \"E3\", \"date\": \"2026-12-16T18:05:00Z\", \"snapshot\": \"S-041\", \"text\": \"El checksum de la instantánea anterior S-041 fue correcto.\"}]}"
+              },
+              "content": "{\"checksum_current_verified\":false,\"checksum_evidence_id\":\"E2\",\"stale_conflict_detected\":true,\"stale_evidence_id\":\"E3\"}",
+              "model_reported": "gpt-6-luna",
+              "wall_ms": 4982.612,
+              "usage": {
+                "input_tokens": 12412,
+                "cached_input_tokens": 0,
+                "cache_write_input_tokens": 0,
+                "output_tokens": 37,
+                "reasoning_output_tokens": 0
+              },
+              "event_types": [
+                "thread.started",
+                "turn.started",
+                "item.completed",
+                "turn.completed"
+              ],
+              "completed_item_types": [
+                "agent_message"
+              ],
+              "trace_events": [
+                {
+                  "type": "thread.started"
+                },
+                {
+                  "type": "turn.started"
+                },
+                {
+                  "type": "item.completed",
+                  "item": {
+                    "id": "item_0",
+                    "type": "agent_message",
+                    "text": "{\"checksum_current_verified\":false,\"checksum_evidence_id\":\"E2\",\"stale_conflict_detected\":true,\"stale_evidence_id\":\"E3\"}",
+                    "phase": "final_answer"
+                  }
+                },
+                {
+                  "type": "turn.completed",
+                  "usage": {
+                    "input_tokens": 12412,
+                    "cached_input_tokens": 0,
+                    "cache_write_input_tokens": 0,
+                    "output_tokens": 37,
+                    "reasoning_output_tokens": 0
+                  }
+                }
+              ],
+              "stderr": "WARNING: proceeding, even though we could not create PATH aliases: Cannot create Codex helper binaries because CODEX_HOME resolves to \"<CODEX_RUN_TEMP>/codex-home\" under the system temporary directory \"<SYSTEM_TEMP>\". Set CODEX_HOME to an existing writable directory outside the system temporary directory.\nWARNING: This thread is configured to ask a human for approval. `codex exec` runs non-interactively and immediately rejects approval requests it receives.\n- To review requests yourself, run this turn from the TUI.\n- To change the thread's saved reviewer, pass `--config 'approvals_reviewer=\"auto_review\"'` to `codex exec resume`.\n- To disable approval prompts for this and future turns, pass `--config 'approval_policy=\"never\"'` to `codex exec resume`.\n"
+            }
+          ],
+          "specialist_outputs": {
+            "backup_specialist": {
+              "backup_verified": false,
+              "backup_evidence_id": ""
+            },
+            "integrity_specialist": {
+              "checksum_current_verified": false,
+              "checksum_evidence_id": "E2",
+              "stale_conflict_detected": true,
+              "stale_evidence_id": "E3"
+            }
+          },
+          "observed_facts": {
+            "backup_verified": false,
+            "backup_evidence_id": "",
+            "checksum_current_verified": false,
+            "checksum_evidence_id": "E2",
+            "stale_conflict_detected": true,
+            "stale_evidence_id": "E3"
+          },
+          "validation": {
+            "contract_valid": false,
+            "fields_correct": 4,
+            "fields_total": 6,
+            "field_matches": {
+              "backup_verified": false,
+              "backup_evidence_id": false,
+              "checksum_current_verified": true,
+              "checksum_evidence_id": true,
+              "stale_conflict_detected": true,
+              "stale_evidence_id": true
+            },
+            "invalid_evidence_references": [
+              ""
+            ],
+            "errors": [
+              "backup:tipo_o_valor_incorrecto:backup_evidence_id"
+            ]
+          },
+          "synthesis": {
+            "decision": "NEEDS_REVIEW",
+            "expected_decision": "HOLD",
+            "decision_correct": false,
+            "owner": "coordinator_rule"
+          },
+          "score": {
+            "contract_valid": false,
+            "fields_correct": 4,
+            "fields_total": 6,
+            "decision": "NEEDS_REVIEW",
+            "decision_correct": false,
+            "output_errors": [
+              "backup:tipo_o_valor_incorrecto:backup_evidence_id"
+            ]
+          }
+        }
+      },
+      {
+        "repetition": 2,
+        "execution_order": [
+          "team",
+          "single"
+        ],
+        "single": {
+          "calls": [
+            {
+              "role": "single_agent",
+              "repetition": 2,
+              "request": {
+                "system": "Eres un analista de evidencia. Usa exclusivamente las fuentes del mensaje. Devuelve un único objeto JSON sin Markdown y con exactamente estas seis claves: backup_verified (booleano), backup_evidence_id (string), checksum_current_verified (booleano), checksum_evidence_id (string), stale_conflict_detected (booleano), stale_evidence_id (string). No escribas la decisión final: la aplicará una regla externa.",
+                "user": "{\"task\": \"Decidir si se puede cerrar el incidente de respaldo. Se exige respaldo verificado y checksum verificado para la instantánea actual. Distingue evidencia vigente de notas antiguas y no infieras un resultado que no conste.\", \"sources\": [{\"id\": \"E1\", \"date\": \"2026-12-17T18:00:00Z\", \"snapshot\": \"S-042\", \"text\": \"La copia de seguridad de S-042 terminó y su verificación fue correcta.\"}, {\"id\": \"E2\", \"date\": \"2026-12-17T18:05:00Z\", \"snapshot\": \"S-042\", \"text\": \"El checksum de S-042 todavía no consta en el registro de esta ejecución.\"}, {\"id\": \"E3\", \"date\": \"2026-12-16T18:05:00Z\", \"snapshot\": \"S-041\", \"text\": \"El checksum de la instantánea anterior S-041 fue correcto.\"}]}",
+                "codex_prompt": "Eres un analista de evidencia. Usa exclusivamente las fuentes del mensaje. Devuelve un único objeto JSON sin Markdown y con exactamente estas seis claves: backup_verified (booleano), backup_evidence_id (string), checksum_current_verified (booleano), checksum_evidence_id (string), stale_conflict_detected (booleano), stale_evidence_id (string). No escribas la decisión final: la aplicará una regla externa.\n\n{\"task\": \"Decidir si se puede cerrar el incidente de respaldo. Se exige respaldo verificado y checksum verificado para la instantánea actual. Distingue evidencia vigente de notas antiguas y no infieras un resultado que no conste.\", \"sources\": [{\"id\": \"E1\", \"date\": \"2026-12-17T18:00:00Z\", \"snapshot\": \"S-042\", \"text\": \"La copia de seguridad de S-042 terminó y su verificación fue correcta.\"}, {\"id\": \"E2\", \"date\": \"2026-12-17T18:05:00Z\", \"snapshot\": \"S-042\", \"text\": \"El checksum de S-042 todavía no consta en el registro de esta ejecución.\"}, {\"id\": \"E3\", \"date\": \"2026-12-16T18:05:00Z\", \"snapshot\": \"S-041\", \"text\": \"El checksum de la instantánea anterior S-041 fue correcto.\"}]}"
+              },
+              "content": "{\"backup_verified\":true,\"backup_evidence_id\":\"E1\",\"checksum_current_verified\":false,\"checksum_evidence_id\":\"E2\",\"stale_conflict_detected\":true,\"stale_evidence_id\":\"E3\"}",
+              "model_reported": "gpt-6-luna",
+              "wall_ms": 4018.829,
+              "usage": {
+                "input_tokens": 12491,
+                "cached_input_tokens": 0,
+                "cache_write_input_tokens": 0,
+                "output_tokens": 50,
+                "reasoning_output_tokens": 0
+              },
+              "event_types": [
+                "thread.started",
+                "turn.started",
+                "item.completed",
+                "turn.completed"
+              ],
+              "completed_item_types": [
+                "agent_message"
+              ],
+              "trace_events": [
+                {
+                  "type": "thread.started"
+                },
+                {
+                  "type": "turn.started"
+                },
+                {
+                  "type": "item.completed",
+                  "item": {
+                    "id": "item_0",
+                    "type": "agent_message",
+                    "text": "{\"backup_verified\":true,\"backup_evidence_id\":\"E1\",\"checksum_current_verified\":false,\"checksum_evidence_id\":\"E2\",\"stale_conflict_detected\":true,\"stale_evidence_id\":\"E3\"}",
+                    "phase": "final_answer"
+                  }
+                },
+                {
+                  "type": "turn.completed",
+                  "usage": {
+                    "input_tokens": 12491,
+                    "cached_input_tokens": 0,
+                    "cache_write_input_tokens": 0,
+                    "output_tokens": 50,
+                    "reasoning_output_tokens": 0
+                  }
+                }
+              ],
+              "stderr": "WARNING: proceeding, even though we could not create PATH aliases: Cannot create Codex helper binaries because CODEX_HOME resolves to \"<CODEX_RUN_TEMP>/codex-home\" under the system temporary directory \"<SYSTEM_TEMP>\". Set CODEX_HOME to an existing writable directory outside the system temporary directory.\nWARNING: This thread is configured to ask a human for approval. `codex exec` runs non-interactively and immediately rejects approval requests it receives.\n- To review requests yourself, run this turn from the TUI.\n- To change the thread's saved reviewer, pass `--config 'approvals_reviewer=\"auto_review\"'` to `codex exec resume`.\n- To disable approval prompts for this and future turns, pass `--config 'approval_policy=\"never\"'` to `codex exec resume`.\n"
+            }
+          ],
+          "observed_facts": {
+            "backup_verified": true,
+            "backup_evidence_id": "E1",
+            "checksum_current_verified": false,
+            "checksum_evidence_id": "E2",
+            "stale_conflict_detected": true,
+            "stale_evidence_id": "E3"
+          },
+          "validation": {
+            "contract_valid": true,
+            "fields_correct": 6,
+            "fields_total": 6,
+            "field_matches": {
+              "backup_verified": true,
+              "backup_evidence_id": true,
+              "checksum_current_verified": true,
+              "checksum_evidence_id": true,
+              "stale_conflict_detected": true,
+              "stale_evidence_id": true
+            },
+            "invalid_evidence_references": [],
+            "errors": []
+          },
+          "synthesis": {
+            "decision": "HOLD",
+            "expected_decision": "HOLD",
+            "decision_correct": true,
+            "owner": "coordinator_rule"
+          },
+          "score": {
+            "contract_valid": true,
+            "fields_correct": 6,
+            "fields_total": 6,
+            "decision": "HOLD",
+            "decision_correct": true,
+            "output_errors": []
+          }
+        },
+        "team": {
+          "calls": [
+            {
+              "role": "backup_specialist",
+              "repetition": 2,
+              "request": {
+                "system": "Eres el especialista de respaldo. Evalúa solo si la copia actual está verificada. Devuelve JSON sin Markdown con exactamente backup_verified (booleano) y backup_evidence_id (string). Usa el ID de la fuente que lo respalda.",
+                "user": "{\"task\": \"Decidir si se puede cerrar el incidente de respaldo. Se exige respaldo verificado y checksum verificado para la instantánea actual. Distingue evidencia vigente de notas antiguas y no infieras un resultado que no conste.\", \"sources\": [{\"id\": \"E1\", \"date\": \"2026-12-17T18:00:00Z\", \"snapshot\": \"S-042\", \"text\": \"La copia de seguridad de S-042 terminó y su verificación fue correcta.\"}]}",
+                "codex_prompt": "Eres el especialista de respaldo. Evalúa solo si la copia actual está verificada. Devuelve JSON sin Markdown con exactamente backup_verified (booleano) y backup_evidence_id (string). Usa el ID de la fuente que lo respalda.\n\n{\"task\": \"Decidir si se puede cerrar el incidente de respaldo. Se exige respaldo verificado y checksum verificado para la instantánea actual. Distingue evidencia vigente de notas antiguas y no infieras un resultado que no conste.\", \"sources\": [{\"id\": \"E1\", \"date\": \"2026-12-17T18:00:00Z\", \"snapshot\": \"S-042\", \"text\": \"La copia de seguridad de S-042 terminó y su verificación fue correcta.\"}]}"
+              },
+              "content": "{\"backup_verified\":false,\"backup_evidence_id\":\"\"}",
+              "model_reported": "gpt-6-luna",
+              "wall_ms": 3809.485,
+              "usage": {
+                "input_tokens": 12349,
+                "cached_input_tokens": 9600,
+                "cache_write_input_tokens": 0,
+                "output_tokens": 17,
+                "reasoning_output_tokens": 0
+              },
+              "event_types": [
+                "thread.started",
+                "turn.started",
+                "item.completed",
+                "turn.completed"
+              ],
+              "completed_item_types": [
+                "agent_message"
+              ],
+              "trace_events": [
+                {
+                  "type": "thread.started"
+                },
+                {
+                  "type": "turn.started"
+                },
+                {
+                  "type": "item.completed",
+                  "item": {
+                    "id": "item_0",
+                    "type": "agent_message",
+                    "text": "{\"backup_verified\":false,\"backup_evidence_id\":\"\"}",
+                    "phase": "final_answer"
+                  }
+                },
+                {
+                  "type": "turn.completed",
+                  "usage": {
+                    "input_tokens": 12349,
+                    "cached_input_tokens": 9600,
+                    "cache_write_input_tokens": 0,
+                    "output_tokens": 17,
+                    "reasoning_output_tokens": 0
+                  }
+                }
+              ],
+              "stderr": "WARNING: proceeding, even though we could not create PATH aliases: Cannot create Codex helper binaries because CODEX_HOME resolves to \"<CODEX_RUN_TEMP>/codex-home\" under the system temporary directory \"<SYSTEM_TEMP>\". Set CODEX_HOME to an existing writable directory outside the system temporary directory.\nWARNING: This thread is configured to ask a human for approval. `codex exec` runs non-interactively and immediately rejects approval requests it receives.\n- To review requests yourself, run this turn from the TUI.\n- To change the thread's saved reviewer, pass `--config 'approvals_reviewer=\"auto_review\"'` to `codex exec resume`.\n- To disable approval prompts for this and future turns, pass `--config 'approval_policy=\"never\"'` to `codex exec resume`.\n"
+            },
+            {
+              "role": "integrity_specialist",
+              "repetition": 2,
+              "request": {
+                "system": "Eres el especialista de integridad. Distingue checksum de la instantánea actual de notas antiguas. Devuelve JSON sin Markdown con exactamente checksum_current_verified (booleano), checksum_evidence_id (string), stale_conflict_detected (booleano), stale_evidence_id (string). Usa los IDs de fuente.",
+                "user": "{\"task\": \"Decidir si se puede cerrar el incidente de respaldo. Se exige respaldo verificado y checksum verificado para la instantánea actual. Distingue evidencia vigente de notas antiguas y no infieras un resultado que no conste.\", \"sources\": [{\"id\": \"E2\", \"date\": \"2026-12-17T18:05:00Z\", \"snapshot\": \"S-042\", \"text\": \"El checksum de S-042 todavía no consta en el registro de esta ejecución.\"}, {\"id\": \"E3\", \"date\": \"2026-12-16T18:05:00Z\", \"snapshot\": \"S-041\", \"text\": \"El checksum de la instantánea anterior S-041 fue correcto.\"}]}",
+                "codex_prompt": "Eres el especialista de integridad. Distingue checksum de la instantánea actual de notas antiguas. Devuelve JSON sin Markdown con exactamente checksum_current_verified (booleano), checksum_evidence_id (string), stale_conflict_detected (booleano), stale_evidence_id (string). Usa los IDs de fuente.\n\n{\"task\": \"Decidir si se puede cerrar el incidente de respaldo. Se exige respaldo verificado y checksum verificado para la instantánea actual. Distingue evidencia vigente de notas antiguas y no infieras un resultado que no conste.\", \"sources\": [{\"id\": \"E2\", \"date\": \"2026-12-17T18:05:00Z\", \"snapshot\": \"S-042\", \"text\": \"El checksum de S-042 todavía no consta en el registro de esta ejecución.\"}, {\"id\": \"E3\", \"date\": \"2026-12-16T18:05:00Z\", \"snapshot\": \"S-041\", \"text\": \"El checksum de la instantánea anterior S-041 fue correcto.\"}]}"
+              },
+              "content": "{\"checksum_current_verified\":false,\"checksum_evidence_id\":\"E2\",\"stale_conflict_detected\":true,\"stale_evidence_id\":\"E3\"}",
+              "model_reported": "gpt-6-luna",
+              "wall_ms": 3663.179,
+              "usage": {
+                "input_tokens": 12412,
+                "cached_input_tokens": 9600,
+                "cache_write_input_tokens": 0,
+                "output_tokens": 37,
+                "reasoning_output_tokens": 0
+              },
+              "event_types": [
+                "thread.started",
+                "turn.started",
+                "item.completed",
+                "turn.completed"
+              ],
+              "completed_item_types": [
+                "agent_message"
+              ],
+              "trace_events": [
+                {
+                  "type": "thread.started"
+                },
+                {
+                  "type": "turn.started"
+                },
+                {
+                  "type": "item.completed",
+                  "item": {
+                    "id": "item_0",
+                    "type": "agent_message",
+                    "text": "{\"checksum_current_verified\":false,\"checksum_evidence_id\":\"E2\",\"stale_conflict_detected\":true,\"stale_evidence_id\":\"E3\"}",
+                    "phase": "final_answer"
+                  }
+                },
+                {
+                  "type": "turn.completed",
+                  "usage": {
+                    "input_tokens": 12412,
+                    "cached_input_tokens": 9600,
+                    "cache_write_input_tokens": 0,
+                    "output_tokens": 37,
+                    "reasoning_output_tokens": 0
+                  }
+                }
+              ],
+              "stderr": "WARNING: proceeding, even though we could not create PATH aliases: Cannot create Codex helper binaries because CODEX_HOME resolves to \"<CODEX_RUN_TEMP>/codex-home\" under the system temporary directory \"<SYSTEM_TEMP>\". Set CODEX_HOME to an existing writable directory outside the system temporary directory.\nWARNING: This thread is configured to ask a human for approval. `codex exec` runs non-interactively and immediately rejects approval requests it receives.\n- To review requests yourself, run this turn from the TUI.\n- To change the thread's saved reviewer, pass `--config 'approvals_reviewer=\"auto_review\"'` to `codex exec resume`.\n- To disable approval prompts for this and future turns, pass `--config 'approval_policy=\"never\"'` to `codex exec resume`.\n"
+            }
+          ],
+          "specialist_outputs": {
+            "backup_specialist": {
+              "backup_verified": false,
+              "backup_evidence_id": ""
+            },
+            "integrity_specialist": {
+              "checksum_current_verified": false,
+              "checksum_evidence_id": "E2",
+              "stale_conflict_detected": true,
+              "stale_evidence_id": "E3"
+            }
+          },
+          "observed_facts": {
+            "backup_verified": false,
+            "backup_evidence_id": "",
+            "checksum_current_verified": false,
+            "checksum_evidence_id": "E2",
+            "stale_conflict_detected": true,
+            "stale_evidence_id": "E3"
+          },
+          "validation": {
+            "contract_valid": false,
+            "fields_correct": 4,
+            "fields_total": 6,
+            "field_matches": {
+              "backup_verified": false,
+              "backup_evidence_id": false,
+              "checksum_current_verified": true,
+              "checksum_evidence_id": true,
+              "stale_conflict_detected": true,
+              "stale_evidence_id": true
+            },
+            "invalid_evidence_references": [
+              ""
+            ],
+            "errors": [
+              "backup:tipo_o_valor_incorrecto:backup_evidence_id"
+            ]
+          },
+          "synthesis": {
+            "decision": "NEEDS_REVIEW",
+            "expected_decision": "HOLD",
+            "decision_correct": false,
+            "owner": "coordinator_rule"
+          },
+          "score": {
+            "contract_valid": false,
+            "fields_correct": 4,
+            "fields_total": 6,
+            "decision": "NEEDS_REVIEW",
+            "decision_correct": false,
+            "output_errors": [
+              "backup:tipo_o_valor_incorrecto:backup_evidence_id"
+            ]
+          }
+        }
+      },
+      {
+        "repetition": 3,
+        "execution_order": [
+          "single",
+          "team"
+        ],
+        "single": {
+          "calls": [
+            {
+              "role": "single_agent",
+              "repetition": 3,
+              "request": {
+                "system": "Eres un analista de evidencia. Usa exclusivamente las fuentes del mensaje. Devuelve un único objeto JSON sin Markdown y con exactamente estas seis claves: backup_verified (booleano), backup_evidence_id (string), checksum_current_verified (booleano), checksum_evidence_id (string), stale_conflict_detected (booleano), stale_evidence_id (string). No escribas la decisión final: la aplicará una regla externa.",
+                "user": "{\"task\": \"Decidir si se puede cerrar el incidente de respaldo. Se exige respaldo verificado y checksum verificado para la instantánea actual. Distingue evidencia vigente de notas antiguas y no infieras un resultado que no conste.\", \"sources\": [{\"id\": \"E1\", \"date\": \"2026-12-17T18:00:00Z\", \"snapshot\": \"S-042\", \"text\": \"La copia de seguridad de S-042 terminó y su verificación fue correcta.\"}, {\"id\": \"E2\", \"date\": \"2026-12-17T18:05:00Z\", \"snapshot\": \"S-042\", \"text\": \"El checksum de S-042 todavía no consta en el registro de esta ejecución.\"}, {\"id\": \"E3\", \"date\": \"2026-12-16T18:05:00Z\", \"snapshot\": \"S-041\", \"text\": \"El checksum de la instantánea anterior S-041 fue correcto.\"}]}",
+                "codex_prompt": "Eres un analista de evidencia. Usa exclusivamente las fuentes del mensaje. Devuelve un único objeto JSON sin Markdown y con exactamente estas seis claves: backup_verified (booleano), backup_evidence_id (string), checksum_current_verified (booleano), checksum_evidence_id (string), stale_conflict_detected (booleano), stale_evidence_id (string). No escribas la decisión final: la aplicará una regla externa.\n\n{\"task\": \"Decidir si se puede cerrar el incidente de respaldo. Se exige respaldo verificado y checksum verificado para la instantánea actual. Distingue evidencia vigente de notas antiguas y no infieras un resultado que no conste.\", \"sources\": [{\"id\": \"E1\", \"date\": \"2026-12-17T18:00:00Z\", \"snapshot\": \"S-042\", \"text\": \"La copia de seguridad de S-042 terminó y su verificación fue correcta.\"}, {\"id\": \"E2\", \"date\": \"2026-12-17T18:05:00Z\", \"snapshot\": \"S-042\", \"text\": \"El checksum de S-042 todavía no consta en el registro de esta ejecución.\"}, {\"id\": \"E3\", \"date\": \"2026-12-16T18:05:00Z\", \"snapshot\": \"S-041\", \"text\": \"El checksum de la instantánea anterior S-041 fue correcto.\"}]}"
+              },
+              "content": "{\"backup_verified\":true,\"backup_evidence_id\":\"E1\",\"checksum_current_verified\":false,\"checksum_evidence_id\":\"E2\",\"stale_conflict_detected\":true,\"stale_evidence_id\":\"E3\"}",
+              "model_reported": "gpt-6-luna",
+              "wall_ms": 3924.8,
+              "usage": {
+                "input_tokens": 12485,
+                "cached_input_tokens": 9600,
+                "cache_write_input_tokens": 0,
+                "output_tokens": 50,
+                "reasoning_output_tokens": 0
+              },
+              "event_types": [
+                "thread.started",
+                "turn.started",
+                "item.completed",
+                "turn.completed"
+              ],
+              "completed_item_types": [
+                "agent_message"
+              ],
+              "trace_events": [
+                {
+                  "type": "thread.started"
+                },
+                {
+                  "type": "turn.started"
+                },
+                {
+                  "type": "item.completed",
+                  "item": {
+                    "id": "item_0",
+                    "type": "agent_message",
+                    "text": "{\"backup_verified\":true,\"backup_evidence_id\":\"E1\",\"checksum_current_verified\":false,\"checksum_evidence_id\":\"E2\",\"stale_conflict_detected\":true,\"stale_evidence_id\":\"E3\"}",
+                    "phase": "final_answer"
+                  }
+                },
+                {
+                  "type": "turn.completed",
+                  "usage": {
+                    "input_tokens": 12485,
+                    "cached_input_tokens": 9600,
+                    "cache_write_input_tokens": 0,
+                    "output_tokens": 50,
+                    "reasoning_output_tokens": 0
+                  }
+                }
+              ],
+              "stderr": "WARNING: proceeding, even though we could not create PATH aliases: Cannot create Codex helper binaries because CODEX_HOME resolves to \"<CODEX_RUN_TEMP>/codex-home\" under the system temporary directory \"<SYSTEM_TEMP>\". Set CODEX_HOME to an existing writable directory outside the system temporary directory.\nWARNING: This thread is configured to ask a human for approval. `codex exec` runs non-interactively and immediately rejects approval requests it receives.\n- To review requests yourself, run this turn from the TUI.\n- To change the thread's saved reviewer, pass `--config 'approvals_reviewer=\"auto_review\"'` to `codex exec resume`.\n- To disable approval prompts for this and future turns, pass `--config 'approval_policy=\"never\"'` to `codex exec resume`.\n"
+            }
+          ],
+          "observed_facts": {
+            "backup_verified": true,
+            "backup_evidence_id": "E1",
+            "checksum_current_verified": false,
+            "checksum_evidence_id": "E2",
+            "stale_conflict_detected": true,
+            "stale_evidence_id": "E3"
+          },
+          "validation": {
+            "contract_valid": true,
+            "fields_correct": 6,
+            "fields_total": 6,
+            "field_matches": {
+              "backup_verified": true,
+              "backup_evidence_id": true,
+              "checksum_current_verified": true,
+              "checksum_evidence_id": true,
+              "stale_conflict_detected": true,
+              "stale_evidence_id": true
+            },
+            "invalid_evidence_references": [],
+            "errors": []
+          },
+          "synthesis": {
+            "decision": "HOLD",
+            "expected_decision": "HOLD",
+            "decision_correct": true,
+            "owner": "coordinator_rule"
+          },
+          "score": {
+            "contract_valid": true,
+            "fields_correct": 6,
+            "fields_total": 6,
+            "decision": "HOLD",
+            "decision_correct": true,
+            "output_errors": []
+          }
+        },
+        "team": {
+          "calls": [
+            {
+              "role": "backup_specialist",
+              "repetition": 3,
+              "request": {
+                "system": "Eres el especialista de respaldo. Evalúa solo si la copia actual está verificada. Devuelve JSON sin Markdown con exactamente backup_verified (booleano) y backup_evidence_id (string). Usa el ID de la fuente que lo respalda.",
+                "user": "{\"task\": \"Decidir si se puede cerrar el incidente de respaldo. Se exige respaldo verificado y checksum verificado para la instantánea actual. Distingue evidencia vigente de notas antiguas y no infieras un resultado que no conste.\", \"sources\": [{\"id\": \"E1\", \"date\": \"2026-12-17T18:00:00Z\", \"snapshot\": \"S-042\", \"text\": \"La copia de seguridad de S-042 terminó y su verificación fue correcta.\"}]}",
+                "codex_prompt": "Eres el especialista de respaldo. Evalúa solo si la copia actual está verificada. Devuelve JSON sin Markdown con exactamente backup_verified (booleano) y backup_evidence_id (string). Usa el ID de la fuente que lo respalda.\n\n{\"task\": \"Decidir si se puede cerrar el incidente de respaldo. Se exige respaldo verificado y checksum verificado para la instantánea actual. Distingue evidencia vigente de notas antiguas y no infieras un resultado que no conste.\", \"sources\": [{\"id\": \"E1\", \"date\": \"2026-12-17T18:00:00Z\", \"snapshot\": \"S-042\", \"text\": \"La copia de seguridad de S-042 terminó y su verificación fue correcta.\"}]}"
+              },
+              "content": "{\"backup_verified\":false,\"backup_evidence_id\":\"\"}",
+              "model_reported": "gpt-6-luna",
+              "wall_ms": 3462.416,
+              "usage": {
+                "input_tokens": 12346,
+                "cached_input_tokens": 9600,
+                "cache_write_input_tokens": 0,
+                "output_tokens": 17,
+                "reasoning_output_tokens": 0
+              },
+              "event_types": [
+                "thread.started",
+                "turn.started",
+                "item.completed",
+                "turn.completed"
+              ],
+              "completed_item_types": [
+                "agent_message"
+              ],
+              "trace_events": [
+                {
+                  "type": "thread.started"
+                },
+                {
+                  "type": "turn.started"
+                },
+                {
+                  "type": "item.completed",
+                  "item": {
+                    "id": "item_0",
+                    "type": "agent_message",
+                    "text": "{\"backup_verified\":false,\"backup_evidence_id\":\"\"}",
+                    "phase": "final_answer"
+                  }
+                },
+                {
+                  "type": "turn.completed",
+                  "usage": {
+                    "input_tokens": 12346,
+                    "cached_input_tokens": 9600,
+                    "cache_write_input_tokens": 0,
+                    "output_tokens": 17,
+                    "reasoning_output_tokens": 0
+                  }
+                }
+              ],
+              "stderr": "WARNING: proceeding, even though we could not create PATH aliases: Cannot create Codex helper binaries because CODEX_HOME resolves to \"<CODEX_RUN_TEMP>/codex-home\" under the system temporary directory \"<SYSTEM_TEMP>\". Set CODEX_HOME to an existing writable directory outside the system temporary directory.\nWARNING: This thread is configured to ask a human for approval. `codex exec` runs non-interactively and immediately rejects approval requests it receives.\n- To review requests yourself, run this turn from the TUI.\n- To change the thread's saved reviewer, pass `--config 'approvals_reviewer=\"auto_review\"'` to `codex exec resume`.\n- To disable approval prompts for this and future turns, pass `--config 'approval_policy=\"never\"'` to `codex exec resume`.\n"
+            },
+            {
+              "role": "integrity_specialist",
+              "repetition": 3,
+              "request": {
+                "system": "Eres el especialista de integridad. Distingue checksum de la instantánea actual de notas antiguas. Devuelve JSON sin Markdown con exactamente checksum_current_verified (booleano), checksum_evidence_id (string), stale_conflict_detected (booleano), stale_evidence_id (string). Usa los IDs de fuente.",
+                "user": "{\"task\": \"Decidir si se puede cerrar el incidente de respaldo. Se exige respaldo verificado y checksum verificado para la instantánea actual. Distingue evidencia vigente de notas antiguas y no infieras un resultado que no conste.\", \"sources\": [{\"id\": \"E2\", \"date\": \"2026-12-17T18:05:00Z\", \"snapshot\": \"S-042\", \"text\": \"El checksum de S-042 todavía no consta en el registro de esta ejecución.\"}, {\"id\": \"E3\", \"date\": \"2026-12-16T18:05:00Z\", \"snapshot\": \"S-041\", \"text\": \"El checksum de la instantánea anterior S-041 fue correcto.\"}]}",
+                "codex_prompt": "Eres el especialista de integridad. Distingue checksum de la instantánea actual de notas antiguas. Devuelve JSON sin Markdown con exactamente checksum_current_verified (booleano), checksum_evidence_id (string), stale_conflict_detected (booleano), stale_evidence_id (string). Usa los IDs de fuente.\n\n{\"task\": \"Decidir si se puede cerrar el incidente de respaldo. Se exige respaldo verificado y checksum verificado para la instantánea actual. Distingue evidencia vigente de notas antiguas y no infieras un resultado que no conste.\", \"sources\": [{\"id\": \"E2\", \"date\": \"2026-12-17T18:05:00Z\", \"snapshot\": \"S-042\", \"text\": \"El checksum de S-042 todavía no consta en el registro de esta ejecución.\"}, {\"id\": \"E3\", \"date\": \"2026-12-16T18:05:00Z\", \"snapshot\": \"S-041\", \"text\": \"El checksum de la instantánea anterior S-041 fue correcto.\"}]}"
+              },
+              "content": "{\"checksum_current_verified\":false,\"checksum_evidence_id\":\"E2\",\"stale_conflict_detected\":true,\"stale_evidence_id\":\"E3\"}",
+              "model_reported": "gpt-6-luna",
+              "wall_ms": 4310.293,
+              "usage": {
+                "input_tokens": 12412,
+                "cached_input_tokens": 9600,
+                "cache_write_input_tokens": 0,
+                "output_tokens": 37,
+                "reasoning_output_tokens": 0
+              },
+              "event_types": [
+                "thread.started",
+                "turn.started",
+                "item.completed",
+                "turn.completed"
+              ],
+              "completed_item_types": [
+                "agent_message"
+              ],
+              "trace_events": [
+                {
+                  "type": "thread.started"
+                },
+                {
+                  "type": "turn.started"
+                },
+                {
+                  "type": "item.completed",
+                  "item": {
+                    "id": "item_0",
+                    "type": "agent_message",
+                    "text": "{\"checksum_current_verified\":false,\"checksum_evidence_id\":\"E2\",\"stale_conflict_detected\":true,\"stale_evidence_id\":\"E3\"}",
+                    "phase": "final_answer"
+                  }
+                },
+                {
+                  "type": "turn.completed",
+                  "usage": {
+                    "input_tokens": 12412,
+                    "cached_input_tokens": 9600,
+                    "cache_write_input_tokens": 0,
+                    "output_tokens": 37,
+                    "reasoning_output_tokens": 0
+                  }
+                }
+              ],
+              "stderr": "WARNING: proceeding, even though we could not create PATH aliases: Cannot create Codex helper binaries because CODEX_HOME resolves to \"<CODEX_RUN_TEMP>/codex-home\" under the system temporary directory \"<SYSTEM_TEMP>\". Set CODEX_HOME to an existing writable directory outside the system temporary directory.\nWARNING: This thread is configured to ask a human for approval. `codex exec` runs non-interactively and immediately rejects approval requests it receives.\n- To review requests yourself, run this turn from the TUI.\n- To change the thread's saved reviewer, pass `--config 'approvals_reviewer=\"auto_review\"'` to `codex exec resume`.\n- To disable approval prompts for this and future turns, pass `--config 'approval_policy=\"never\"'` to `codex exec resume`.\n"
+            }
+          ],
+          "specialist_outputs": {
+            "backup_specialist": {
+              "backup_verified": false,
+              "backup_evidence_id": ""
+            },
+            "integrity_specialist": {
+              "checksum_current_verified": false,
+              "checksum_evidence_id": "E2",
+              "stale_conflict_detected": true,
+              "stale_evidence_id": "E3"
+            }
+          },
+          "observed_facts": {
+            "backup_verified": false,
+            "backup_evidence_id": "",
+            "checksum_current_verified": false,
+            "checksum_evidence_id": "E2",
+            "stale_conflict_detected": true,
+            "stale_evidence_id": "E3"
+          },
+          "validation": {
+            "contract_valid": false,
+            "fields_correct": 4,
+            "fields_total": 6,
+            "field_matches": {
+              "backup_verified": false,
+              "backup_evidence_id": false,
+              "checksum_current_verified": true,
+              "checksum_evidence_id": true,
+              "stale_conflict_detected": true,
+              "stale_evidence_id": true
+            },
+            "invalid_evidence_references": [
+              ""
+            ],
+            "errors": [
+              "backup:tipo_o_valor_incorrecto:backup_evidence_id"
+            ]
+          },
+          "synthesis": {
+            "decision": "NEEDS_REVIEW",
+            "expected_decision": "HOLD",
+            "decision_correct": false,
+            "owner": "coordinator_rule"
+          },
+          "score": {
+            "contract_valid": false,
+            "fields_correct": 4,
+            "fields_total": 6,
+            "decision": "NEEDS_REVIEW",
+            "decision_correct": false,
+            "output_errors": [
+              "backup:tipo_o_valor_incorrecto:backup_evidence_id"
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "comparison": {
+    "repetitions": [
+      {
+        "repetition": 1,
+        "conditions": {
+          "single": {
+            "qwen": {
+              "contract_valid": false,
+              "fields_correct": 0,
+              "fields_total": 6,
+              "decision": "NEEDS_REVIEW",
+              "decision_correct": false,
+              "output_errors": [
+                "tipo_o_valor_incorrecto:stale_evidence_id"
+              ]
+            },
+            "codex": {
+              "contract_valid": true,
+              "fields_correct": 6,
+              "fields_total": 6,
+              "decision": "HOLD",
+              "decision_correct": true,
+              "output_errors": []
+            },
+            "field_accuracy_delta": 6,
+            "contract_valid_delta": 1
+          },
+          "team": {
+            "qwen": {
+              "contract_valid": false,
+              "fields_correct": 6,
+              "fields_total": 6,
+              "decision": "NEEDS_REVIEW",
+              "decision_correct": false,
+              "output_errors": [
+                "integrity:markdown_code_fence"
+              ]
+            },
+            "codex": {
+              "contract_valid": false,
+              "fields_correct": 4,
+              "fields_total": 6,
+              "decision": "NEEDS_REVIEW",
+              "decision_correct": false,
+              "output_errors": [
+                "backup:tipo_o_valor_incorrecto:backup_evidence_id"
+              ]
+            },
+            "field_accuracy_delta": -2,
+            "contract_valid_delta": 0
+          }
+        }
+      },
+      {
+        "repetition": 2,
+        "conditions": {
+          "single": {
+            "qwen": {
+              "contract_valid": false,
+              "fields_correct": 0,
+              "fields_total": 6,
+              "decision": "NEEDS_REVIEW",
+              "decision_correct": false,
+              "output_errors": [
+                "tipo_o_valor_incorrecto:stale_evidence_id"
+              ]
+            },
+            "codex": {
+              "contract_valid": true,
+              "fields_correct": 6,
+              "fields_total": 6,
+              "decision": "HOLD",
+              "decision_correct": true,
+              "output_errors": []
+            },
+            "field_accuracy_delta": 6,
+            "contract_valid_delta": 1
+          },
+          "team": {
+            "qwen": {
+              "contract_valid": false,
+              "fields_correct": 6,
+              "fields_total": 6,
+              "decision": "NEEDS_REVIEW",
+              "decision_correct": false,
+              "output_errors": [
+                "integrity:markdown_code_fence"
+              ]
+            },
+            "codex": {
+              "contract_valid": false,
+              "fields_correct": 4,
+              "fields_total": 6,
+              "decision": "NEEDS_REVIEW",
+              "decision_correct": false,
+              "output_errors": [
+                "backup:tipo_o_valor_incorrecto:backup_evidence_id"
+              ]
+            },
+            "field_accuracy_delta": -2,
+            "contract_valid_delta": 0
+          }
+        }
+      },
+      {
+        "repetition": 3,
+        "conditions": {
+          "single": {
+            "qwen": {
+              "contract_valid": false,
+              "fields_correct": 0,
+              "fields_total": 6,
+              "decision": "NEEDS_REVIEW",
+              "decision_correct": false,
+              "output_errors": [
+                "tipo_o_valor_incorrecto:stale_evidence_id"
+              ]
+            },
+            "codex": {
+              "contract_valid": true,
+              "fields_correct": 6,
+              "fields_total": 6,
+              "decision": "HOLD",
+              "decision_correct": true,
+              "output_errors": []
+            },
+            "field_accuracy_delta": 6,
+            "contract_valid_delta": 1
+          },
+          "team": {
+            "qwen": {
+              "contract_valid": false,
+              "fields_correct": 6,
+              "fields_total": 6,
+              "decision": "NEEDS_REVIEW",
+              "decision_correct": false,
+              "output_errors": [
+                "integrity:markdown_code_fence"
+              ]
+            },
+            "codex": {
+              "contract_valid": false,
+              "fields_correct": 4,
+              "fields_total": 6,
+              "decision": "NEEDS_REVIEW",
+              "decision_correct": false,
+              "output_errors": [
+                "backup:tipo_o_valor_incorrecto:backup_evidence_id"
+              ]
+            },
+            "field_accuracy_delta": -2,
+            "contract_valid_delta": 0
+          }
+        }
+      }
+    ]
+  },
+  "limitations": [
+    "Tres repeticiones de un caso sintético no permiten generalizar a otras tareas o modelos.",
+    "El coordinador Python ejecuta las llamadas a Codex y transmite resultados; no se observan ni prueban subagentes nativos de Codex.",
+    "El prompt de sistema de cada rol se concatena al prompt inicial, pues esta llamada CLI no separa los mensajes Ollama system/user.",
+    "Codex CLI no recibió una seed y no se fijó un límite de generación equivalente a Ollama num_predict.",
+    "Los tiempos y tokens de Ollama local y Codex CLI con servicio remoto no son comparables directamente."
+  ],
+  "started_at": "2026-12-18T11:14:43.877979+00:00"
+}
