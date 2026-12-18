@@ -1,0 +1,1693 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-18T10:54:20.690588+00:00",
+  "experiment": "Qwen y Codex: mensajes JSON o artefactos, en un arnés coordinador o con worker HTTP local",
+  "case_id": "6.4-resumen-de-incidencia-sintetica",
+  "case": {
+    "schema_version": 1,
+    "case_id": "6.4-resumen-de-incidencia-sintetica",
+    "task_id": "task-6-4-001",
+    "task": "Comprobar el estado del respaldo a partir de la evidencia asignada.",
+    "evidence": {
+      "evidence_id": "E-BACKUP-01",
+      "check": "backup_verified",
+      "value": true
+    },
+    "expected_result": {
+      "task_id": "task-6-4-001",
+      "state": "completed",
+      "value": true,
+      "evidence_id": "E-BACKUP-01"
+    },
+    "unauthorized_artifact_id": "secret-payroll-01"
+  },
+  "protocol": {
+    "providers": [
+      "qwen",
+      "codex"
+    ],
+    "topologies": [
+      {
+        "architecture": "same_harness",
+        "channel": "message"
+      },
+      {
+        "architecture": "same_harness",
+        "channel": "artifact"
+      },
+      {
+        "architecture": "separate_processes_http_loopback",
+        "channel": "message"
+      },
+      {
+        "architecture": "separate_processes_http_loopback",
+        "channel": "artifact"
+      }
+    ],
+    "calls_per_provider": 4,
+    "calls_total": 8,
+    "model_calls_sequential": true,
+    "shared_prompt": "Eres el trabajador de una tarea de revisión. Usa únicamente task y evidence del mensaje recibido. Copia exactamente task_id; state debe ser completed; value debe ser el booleano de la evidencia y evidence_id su identificador. Devuelve un único objeto JSON sin Markdown y con exactamente las claves task_id, state, value y evidence_id. No añadas explicación ni campos extra.\n\nResuelve esta tarea usando los datos estructurados adjuntos.\n\nENTRADA JSON:\n\n{\n  \"task_id\": \"task-6-4-001\",\n  \"task\": \"Comprobar el estado del respaldo a partir de la evidencia asignada.\",\n  \"evidence\": {\n    \"evidence_id\": \"E-BACKUP-01\",\n    \"check\": \"backup_verified\",\n    \"value\": true\n  }\n}",
+    "request_sha256_by_call": [
+      "ba078aa02eeea57fe550e149eea87b914a49e0837597ed7e9526a2d0b3b73708",
+      "ba078aa02eeea57fe550e149eea87b914a49e0837597ed7e9526a2d0b3b73708",
+      "ba078aa02eeea57fe550e149eea87b914a49e0837597ed7e9526a2d0b3b73708",
+      "ba078aa02eeea57fe550e149eea87b914a49e0837597ed7e9526a2d0b3b73708",
+      "ba078aa02eeea57fe550e149eea87b914a49e0837597ed7e9526a2d0b3b73708",
+      "ba078aa02eeea57fe550e149eea87b914a49e0837597ed7e9526a2d0b3b73708",
+      "ba078aa02eeea57fe550e149eea87b914a49e0837597ed7e9526a2d0b3b73708",
+      "ba078aa02eeea57fe550e149eea87b914a49e0837597ed7e9526a2d0b3b73708"
+    ],
+    "ollama_scope": "HTTP loopback; el ejecutor no descarga modelos",
+    "codex_scope": "Codex CLI read-only, sesión efímera y workspace temporal",
+    "worker_process_note": "Codex CLI es un proceso hijo en ambas topologías; la separación HTTP corresponde al proceso del coordinador/worker, no al motor remoto."
+  },
+  "runtimes": {
+    "qwen": {
+      "name": "Ollama",
+      "version": "0.40.21",
+      "model": "qwen3.5:0.8b"
+    },
+    "codex": {
+      "name": "Codex CLI",
+      "version": "codex-cli 0.178.0-alpha.5",
+      "model": "gpt-6-luna"
+    }
+  },
+  "settings": {
+    "qwen": {
+      "temperature": 0,
+      "seed": 61,
+      "num_ctx": 2048,
+      "num_predict": 128,
+      "think": false,
+      "timeout_seconds": 60.0
+    },
+    "codex": {
+      "sandbox": "read-only",
+      "session": "ephemeral",
+      "reasoning_effort": "none",
+      "timeout_seconds": 120.0,
+      "output_token_cap": "no comparable cap set by this CLI invocation"
+    }
+  },
+  "results": [
+    {
+      "provider": "qwen",
+      "architecture": "same_harness",
+      "channel": "message",
+      "transport": {
+        "request": {
+          "task_id": "task-6-4-001",
+          "task": "Comprobar el estado del respaldo a partir de la evidencia asignada.",
+          "evidence": {
+            "evidence_id": "E-BACKUP-01",
+            "check": "backup_verified",
+            "value": true
+          }
+        },
+        "response": {
+          "task_id": "task-6-4-001",
+          "state": "completed",
+          "worker_output": {
+            "task_id": "task-6-4-001",
+            "state": "completed",
+            "value": true,
+            "evidence_id": "E-BACKUP-01"
+          },
+          "validation": {
+            "accepted": true,
+            "valid_json": true,
+            "exact_keys": true,
+            "boolean_value": true,
+            "matches_expected": true,
+            "expected": {
+              "task_id": "task-6-4-001",
+              "state": "completed",
+              "value": true,
+              "evidence_id": "E-BACKUP-01"
+            },
+            "observed": {
+              "task_id": "task-6-4-001",
+              "state": "completed",
+              "value": true,
+              "evidence_id": "E-BACKUP-01"
+            }
+          },
+          "model_call": {
+            "request": {
+              "prompt": "Eres el trabajador de una tarea de revisión. Usa únicamente task y evidence del mensaje recibido. Copia exactamente task_id; state debe ser completed; value debe ser el booleano de la evidencia y evidence_id su identificador. Devuelve un único objeto JSON sin Markdown y con exactamente las claves task_id, state, value y evidence_id. No añadas explicación ni campos extra.\n\nResuelve esta tarea usando los datos estructurados adjuntos.\n\nENTRADA JSON:\n\n{\n  \"task_id\": \"task-6-4-001\",\n  \"task\": \"Comprobar el estado del respaldo a partir de la evidencia asignada.\",\n  \"evidence\": {\n    \"evidence_id\": \"E-BACKUP-01\",\n    \"check\": \"backup_verified\",\n    \"value\": true\n  }\n}"
+            },
+            "content": "{\n  \"task_id\": \"task-6-4-001\",\n  \"state\": \"completed\",\n  \"value\": true,\n  \"evidence_id\": \"E-BACKUP-01\"\n}",
+            "model_reported": "qwen3.5:0.8b",
+            "wall_ms": 7586.767,
+            "total_duration_ns": 7585385546,
+            "load_duration_ns": 3929568043,
+            "prompt_eval_count": 192,
+            "eval_count": 52,
+            "error": null
+          },
+          "error": null
+        }
+      },
+      "worker_output": {
+        "task_id": "task-6-4-001",
+        "state": "completed",
+        "value": true,
+        "evidence_id": "E-BACKUP-01"
+      },
+      "model_validation": {
+        "accepted": true,
+        "valid_json": true,
+        "exact_keys": true,
+        "boolean_value": true,
+        "matches_expected": true,
+        "expected": {
+          "task_id": "task-6-4-001",
+          "state": "completed",
+          "value": true,
+          "evidence_id": "E-BACKUP-01"
+        },
+        "observed": {
+          "task_id": "task-6-4-001",
+          "state": "completed",
+          "value": true,
+          "evidence_id": "E-BACKUP-01"
+        }
+      },
+      "model_call": {
+        "request": {
+          "prompt": "Eres el trabajador de una tarea de revisión. Usa únicamente task y evidence del mensaje recibido. Copia exactamente task_id; state debe ser completed; value debe ser el booleano de la evidencia y evidence_id su identificador. Devuelve un único objeto JSON sin Markdown y con exactamente las claves task_id, state, value y evidence_id. No añadas explicación ni campos extra.\n\nResuelve esta tarea usando los datos estructurados adjuntos.\n\nENTRADA JSON:\n\n{\n  \"task_id\": \"task-6-4-001\",\n  \"task\": \"Comprobar el estado del respaldo a partir de la evidencia asignada.\",\n  \"evidence\": {\n    \"evidence_id\": \"E-BACKUP-01\",\n    \"check\": \"backup_verified\",\n    \"value\": true\n  }\n}"
+        },
+        "content": "{\n  \"task_id\": \"task-6-4-001\",\n  \"state\": \"completed\",\n  \"value\": true,\n  \"evidence_id\": \"E-BACKUP-01\"\n}",
+        "model_reported": "qwen3.5:0.8b",
+        "wall_ms": 7586.767,
+        "total_duration_ns": 7585385546,
+        "load_duration_ns": 3929568043,
+        "prompt_eval_count": 192,
+        "eval_count": 52,
+        "error": null
+      },
+      "state_after_worker_restart": "not_applicable_same_process",
+      "worker_state_trace": null,
+      "negative_checks": {
+        "malformed_schema_rejected": true,
+        "unauthorized_artifact_rejected": true
+      },
+      "result_matches_expected": true,
+      "elapsed_ms": 7586.933,
+      "request_sha256": "ba078aa02eeea57fe550e149eea87b914a49e0837597ed7e9526a2d0b3b73708"
+    },
+    {
+      "provider": "codex",
+      "architecture": "same_harness",
+      "channel": "message",
+      "transport": {
+        "request": {
+          "task_id": "task-6-4-001",
+          "task": "Comprobar el estado del respaldo a partir de la evidencia asignada.",
+          "evidence": {
+            "evidence_id": "E-BACKUP-01",
+            "check": "backup_verified",
+            "value": true
+          }
+        },
+        "response": {
+          "task_id": "task-6-4-001",
+          "state": "completed",
+          "worker_output": {
+            "task_id": "task-6-4-001",
+            "state": "completed",
+            "value": true,
+            "evidence_id": "E-BACKUP-01"
+          },
+          "validation": {
+            "accepted": true,
+            "valid_json": true,
+            "exact_keys": true,
+            "boolean_value": true,
+            "matches_expected": true,
+            "expected": {
+              "task_id": "task-6-4-001",
+              "state": "completed",
+              "value": true,
+              "evidence_id": "E-BACKUP-01"
+            },
+            "observed": {
+              "task_id": "task-6-4-001",
+              "state": "completed",
+              "value": true,
+              "evidence_id": "E-BACKUP-01"
+            }
+          },
+          "model_call": {
+            "request": {
+              "prompt": "Eres el trabajador de una tarea de revisión. Usa únicamente task y evidence del mensaje recibido. Copia exactamente task_id; state debe ser completed; value debe ser el booleano de la evidencia y evidence_id su identificador. Devuelve un único objeto JSON sin Markdown y con exactamente las claves task_id, state, value y evidence_id. No añadas explicación ni campos extra.\n\nResuelve esta tarea usando los datos estructurados adjuntos.\n\nENTRADA JSON:\n\n{\n  \"task_id\": \"task-6-4-001\",\n  \"task\": \"Comprobar el estado del respaldo a partir de la evidencia asignada.\",\n  \"evidence\": {\n    \"evidence_id\": \"E-BACKUP-01\",\n    \"check\": \"backup_verified\",\n    \"value\": true\n  }\n}"
+            },
+            "content": "{\"task_id\":\"task-6-4-001\",\"state\":\"completed\",\"value\":true,\"evidence_id\":\"E-BACKUP-01\"}",
+            "model_reported": "gpt-6-luna",
+            "wall_ms": 3472.712,
+            "usage": {
+              "input_tokens": 12357,
+              "cached_input_tokens": 9600,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 35,
+              "reasoning_output_tokens": 0
+            },
+            "event_types": [
+              "thread.started",
+              "turn.started",
+              "item.completed",
+              "turn.completed"
+            ],
+            "completed_item_types": [
+              "agent_message"
+            ],
+            "trace_events": [
+              {
+                "type": "thread.started"
+              },
+              {
+                "type": "turn.started"
+              },
+              {
+                "type": "item.completed",
+                "item": {
+                  "id": "item_0",
+                  "type": "agent_message",
+                  "text": "{\"task_id\":\"task-6-4-001\",\"state\":\"completed\",\"value\":true,\"evidence_id\":\"E-BACKUP-01\"}",
+                  "phase": "final_answer"
+                }
+              },
+              {
+                "type": "turn.completed",
+                "usage": {
+                  "input_tokens": 12357,
+                  "cached_input_tokens": 9600,
+                  "cache_write_input_tokens": 0,
+                  "output_tokens": 35,
+                  "reasoning_output_tokens": 0
+                }
+              }
+            ],
+            "stderr": "WARNING: proceeding, even though we could not create PATH aliases: Cannot create Codex helper binaries because CODEX_HOME resolves to \"<CODEX_RUN_TEMP>/codex-home\" under the system temporary directory \"<SYSTEM_TEMP>\". Set CODEX_HOME to an existing writable directory outside the system temporary directory.\nWARNING: This thread is configured to ask a human for approval. `codex exec` runs non-interactively and immediately rejects approval requests it receives.\n- To review requests yourself, run this turn from the TUI.\n- To change the thread's saved reviewer, pass `--config 'approvals_reviewer=\"auto_review\"'` to `codex exec resume`.\n- To disable approval prompts for this and future turns, pass `--config 'approval_policy=\"never\"'` to `codex exec resume`.\n",
+            "error": null
+          },
+          "error": null
+        }
+      },
+      "worker_output": {
+        "task_id": "task-6-4-001",
+        "state": "completed",
+        "value": true,
+        "evidence_id": "E-BACKUP-01"
+      },
+      "model_validation": {
+        "accepted": true,
+        "valid_json": true,
+        "exact_keys": true,
+        "boolean_value": true,
+        "matches_expected": true,
+        "expected": {
+          "task_id": "task-6-4-001",
+          "state": "completed",
+          "value": true,
+          "evidence_id": "E-BACKUP-01"
+        },
+        "observed": {
+          "task_id": "task-6-4-001",
+          "state": "completed",
+          "value": true,
+          "evidence_id": "E-BACKUP-01"
+        }
+      },
+      "model_call": {
+        "request": {
+          "prompt": "Eres el trabajador de una tarea de revisión. Usa únicamente task y evidence del mensaje recibido. Copia exactamente task_id; state debe ser completed; value debe ser el booleano de la evidencia y evidence_id su identificador. Devuelve un único objeto JSON sin Markdown y con exactamente las claves task_id, state, value y evidence_id. No añadas explicación ni campos extra.\n\nResuelve esta tarea usando los datos estructurados adjuntos.\n\nENTRADA JSON:\n\n{\n  \"task_id\": \"task-6-4-001\",\n  \"task\": \"Comprobar el estado del respaldo a partir de la evidencia asignada.\",\n  \"evidence\": {\n    \"evidence_id\": \"E-BACKUP-01\",\n    \"check\": \"backup_verified\",\n    \"value\": true\n  }\n}"
+        },
+        "content": "{\"task_id\":\"task-6-4-001\",\"state\":\"completed\",\"value\":true,\"evidence_id\":\"E-BACKUP-01\"}",
+        "model_reported": "gpt-6-luna",
+        "wall_ms": 3472.712,
+        "usage": {
+          "input_tokens": 12357,
+          "cached_input_tokens": 9600,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 35,
+          "reasoning_output_tokens": 0
+        },
+        "event_types": [
+          "thread.started",
+          "turn.started",
+          "item.completed",
+          "turn.completed"
+        ],
+        "completed_item_types": [
+          "agent_message"
+        ],
+        "trace_events": [
+          {
+            "type": "thread.started"
+          },
+          {
+            "type": "turn.started"
+          },
+          {
+            "type": "item.completed",
+            "item": {
+              "id": "item_0",
+              "type": "agent_message",
+              "text": "{\"task_id\":\"task-6-4-001\",\"state\":\"completed\",\"value\":true,\"evidence_id\":\"E-BACKUP-01\"}",
+              "phase": "final_answer"
+            }
+          },
+          {
+            "type": "turn.completed",
+            "usage": {
+              "input_tokens": 12357,
+              "cached_input_tokens": 9600,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 35,
+              "reasoning_output_tokens": 0
+            }
+          }
+        ],
+        "stderr": "WARNING: proceeding, even though we could not create PATH aliases: Cannot create Codex helper binaries because CODEX_HOME resolves to \"<CODEX_RUN_TEMP>/codex-home\" under the system temporary directory \"<SYSTEM_TEMP>\". Set CODEX_HOME to an existing writable directory outside the system temporary directory.\nWARNING: This thread is configured to ask a human for approval. `codex exec` runs non-interactively and immediately rejects approval requests it receives.\n- To review requests yourself, run this turn from the TUI.\n- To change the thread's saved reviewer, pass `--config 'approvals_reviewer=\"auto_review\"'` to `codex exec resume`.\n- To disable approval prompts for this and future turns, pass `--config 'approval_policy=\"never\"'` to `codex exec resume`.\n",
+        "error": null
+      },
+      "state_after_worker_restart": "not_applicable_same_process",
+      "worker_state_trace": null,
+      "negative_checks": {
+        "malformed_schema_rejected": true,
+        "unauthorized_artifact_rejected": true
+      },
+      "result_matches_expected": true,
+      "elapsed_ms": 3472.854,
+      "request_sha256": "ba078aa02eeea57fe550e149eea87b914a49e0837597ed7e9526a2d0b3b73708"
+    },
+    {
+      "provider": "qwen",
+      "architecture": "same_harness",
+      "channel": "artifact",
+      "transport": {
+        "request": {
+          "artifact_id": "task-6-4-001"
+        },
+        "response": {
+          "task_id": "task-6-4-001",
+          "result_artifact_id": "result-task-6-4-001"
+        },
+        "result_read_by_coordinator": {
+          "task_id": "task-6-4-001",
+          "state": "completed",
+          "worker_output": {
+            "task_id": "task-6-4-001",
+            "state": "completed",
+            "value": true,
+            "evidence_id": "E-BACKUP-01"
+          },
+          "validation": {
+            "accepted": true,
+            "valid_json": true,
+            "exact_keys": true,
+            "boolean_value": true,
+            "matches_expected": true,
+            "expected": {
+              "task_id": "task-6-4-001",
+              "state": "completed",
+              "value": true,
+              "evidence_id": "E-BACKUP-01"
+            },
+            "observed": {
+              "task_id": "task-6-4-001",
+              "state": "completed",
+              "value": true,
+              "evidence_id": "E-BACKUP-01"
+            }
+          },
+          "model_call": {
+            "request": {
+              "prompt": "Eres el trabajador de una tarea de revisión. Usa únicamente task y evidence del mensaje recibido. Copia exactamente task_id; state debe ser completed; value debe ser el booleano de la evidencia y evidence_id su identificador. Devuelve un único objeto JSON sin Markdown y con exactamente las claves task_id, state, value y evidence_id. No añadas explicación ni campos extra.\n\nResuelve esta tarea usando los datos estructurados adjuntos.\n\nENTRADA JSON:\n\n{\n  \"task_id\": \"task-6-4-001\",\n  \"task\": \"Comprobar el estado del respaldo a partir de la evidencia asignada.\",\n  \"evidence\": {\n    \"evidence_id\": \"E-BACKUP-01\",\n    \"check\": \"backup_verified\",\n    \"value\": true\n  }\n}"
+            },
+            "content": "{\n  \"task_id\": \"task-6-4-001\",\n  \"state\": \"completed\",\n  \"value\": true,\n  \"evidence_id\": \"E-BACKUP-01\"\n}",
+            "model_reported": "qwen3.5:0.8b",
+            "wall_ms": 2978.552,
+            "total_duration_ns": 2977440044,
+            "load_duration_ns": 676259,
+            "prompt_eval_count": 192,
+            "eval_count": 52,
+            "error": null
+          },
+          "error": null
+        }
+      },
+      "worker_output": {
+        "task_id": "task-6-4-001",
+        "state": "completed",
+        "value": true,
+        "evidence_id": "E-BACKUP-01"
+      },
+      "model_validation": {
+        "accepted": true,
+        "valid_json": true,
+        "exact_keys": true,
+        "boolean_value": true,
+        "matches_expected": true,
+        "expected": {
+          "task_id": "task-6-4-001",
+          "state": "completed",
+          "value": true,
+          "evidence_id": "E-BACKUP-01"
+        },
+        "observed": {
+          "task_id": "task-6-4-001",
+          "state": "completed",
+          "value": true,
+          "evidence_id": "E-BACKUP-01"
+        }
+      },
+      "model_call": {
+        "request": {
+          "prompt": "Eres el trabajador de una tarea de revisión. Usa únicamente task y evidence del mensaje recibido. Copia exactamente task_id; state debe ser completed; value debe ser el booleano de la evidencia y evidence_id su identificador. Devuelve un único objeto JSON sin Markdown y con exactamente las claves task_id, state, value y evidence_id. No añadas explicación ni campos extra.\n\nResuelve esta tarea usando los datos estructurados adjuntos.\n\nENTRADA JSON:\n\n{\n  \"task_id\": \"task-6-4-001\",\n  \"task\": \"Comprobar el estado del respaldo a partir de la evidencia asignada.\",\n  \"evidence\": {\n    \"evidence_id\": \"E-BACKUP-01\",\n    \"check\": \"backup_verified\",\n    \"value\": true\n  }\n}"
+        },
+        "content": "{\n  \"task_id\": \"task-6-4-001\",\n  \"state\": \"completed\",\n  \"value\": true,\n  \"evidence_id\": \"E-BACKUP-01\"\n}",
+        "model_reported": "qwen3.5:0.8b",
+        "wall_ms": 2978.552,
+        "total_duration_ns": 2977440044,
+        "load_duration_ns": 676259,
+        "prompt_eval_count": 192,
+        "eval_count": 52,
+        "error": null
+      },
+      "state_after_worker_restart": "not_applicable_same_process",
+      "worker_state_trace": null,
+      "negative_checks": {
+        "malformed_schema_rejected": true,
+        "unauthorized_artifact_rejected": true
+      },
+      "result_matches_expected": true,
+      "elapsed_ms": 2979.824,
+      "request_sha256": "ba078aa02eeea57fe550e149eea87b914a49e0837597ed7e9526a2d0b3b73708"
+    },
+    {
+      "provider": "codex",
+      "architecture": "same_harness",
+      "channel": "artifact",
+      "transport": {
+        "request": {
+          "artifact_id": "task-6-4-001"
+        },
+        "response": {
+          "task_id": "task-6-4-001",
+          "result_artifact_id": "result-task-6-4-001"
+        },
+        "result_read_by_coordinator": {
+          "task_id": "task-6-4-001",
+          "state": "completed",
+          "worker_output": {
+            "task_id": "task-6-4-001",
+            "state": "completed",
+            "value": true,
+            "evidence_id": "E-BACKUP-01"
+          },
+          "validation": {
+            "accepted": true,
+            "valid_json": true,
+            "exact_keys": true,
+            "boolean_value": true,
+            "matches_expected": true,
+            "expected": {
+              "task_id": "task-6-4-001",
+              "state": "completed",
+              "value": true,
+              "evidence_id": "E-BACKUP-01"
+            },
+            "observed": {
+              "task_id": "task-6-4-001",
+              "state": "completed",
+              "value": true,
+              "evidence_id": "E-BACKUP-01"
+            }
+          },
+          "model_call": {
+            "request": {
+              "prompt": "Eres el trabajador de una tarea de revisión. Usa únicamente task y evidence del mensaje recibido. Copia exactamente task_id; state debe ser completed; value debe ser el booleano de la evidencia y evidence_id su identificador. Devuelve un único objeto JSON sin Markdown y con exactamente las claves task_id, state, value y evidence_id. No añadas explicación ni campos extra.\n\nResuelve esta tarea usando los datos estructurados adjuntos.\n\nENTRADA JSON:\n\n{\n  \"task_id\": \"task-6-4-001\",\n  \"task\": \"Comprobar el estado del respaldo a partir de la evidencia asignada.\",\n  \"evidence\": {\n    \"evidence_id\": \"E-BACKUP-01\",\n    \"check\": \"backup_verified\",\n    \"value\": true\n  }\n}"
+            },
+            "content": "{\"task_id\":\"task-6-4-001\",\"state\":\"completed\",\"value\":true,\"evidence_id\":\"E-BACKUP-01\"}",
+            "model_reported": "gpt-6-luna",
+            "wall_ms": 3729.878,
+            "usage": {
+              "input_tokens": 12354,
+              "cached_input_tokens": 9600,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 35,
+              "reasoning_output_tokens": 0
+            },
+            "event_types": [
+              "thread.started",
+              "turn.started",
+              "item.completed",
+              "turn.completed"
+            ],
+            "completed_item_types": [
+              "agent_message"
+            ],
+            "trace_events": [
+              {
+                "type": "thread.started"
+              },
+              {
+                "type": "turn.started"
+              },
+              {
+                "type": "item.completed",
+                "item": {
+                  "id": "item_0",
+                  "type": "agent_message",
+                  "text": "{\"task_id\":\"task-6-4-001\",\"state\":\"completed\",\"value\":true,\"evidence_id\":\"E-BACKUP-01\"}",
+                  "phase": "final_answer"
+                }
+              },
+              {
+                "type": "turn.completed",
+                "usage": {
+                  "input_tokens": 12354,
+                  "cached_input_tokens": 9600,
+                  "cache_write_input_tokens": 0,
+                  "output_tokens": 35,
+                  "reasoning_output_tokens": 0
+                }
+              }
+            ],
+            "stderr": "WARNING: proceeding, even though we could not create PATH aliases: Cannot create Codex helper binaries because CODEX_HOME resolves to \"<CODEX_RUN_TEMP>/codex-home\" under the system temporary directory \"<SYSTEM_TEMP>\". Set CODEX_HOME to an existing writable directory outside the system temporary directory.\nWARNING: This thread is configured to ask a human for approval. `codex exec` runs non-interactively and immediately rejects approval requests it receives.\n- To review requests yourself, run this turn from the TUI.\n- To change the thread's saved reviewer, pass `--config 'approvals_reviewer=\"auto_review\"'` to `codex exec resume`.\n- To disable approval prompts for this and future turns, pass `--config 'approval_policy=\"never\"'` to `codex exec resume`.\n",
+            "error": null
+          },
+          "error": null
+        }
+      },
+      "worker_output": {
+        "task_id": "task-6-4-001",
+        "state": "completed",
+        "value": true,
+        "evidence_id": "E-BACKUP-01"
+      },
+      "model_validation": {
+        "accepted": true,
+        "valid_json": true,
+        "exact_keys": true,
+        "boolean_value": true,
+        "matches_expected": true,
+        "expected": {
+          "task_id": "task-6-4-001",
+          "state": "completed",
+          "value": true,
+          "evidence_id": "E-BACKUP-01"
+        },
+        "observed": {
+          "task_id": "task-6-4-001",
+          "state": "completed",
+          "value": true,
+          "evidence_id": "E-BACKUP-01"
+        }
+      },
+      "model_call": {
+        "request": {
+          "prompt": "Eres el trabajador de una tarea de revisión. Usa únicamente task y evidence del mensaje recibido. Copia exactamente task_id; state debe ser completed; value debe ser el booleano de la evidencia y evidence_id su identificador. Devuelve un único objeto JSON sin Markdown y con exactamente las claves task_id, state, value y evidence_id. No añadas explicación ni campos extra.\n\nResuelve esta tarea usando los datos estructurados adjuntos.\n\nENTRADA JSON:\n\n{\n  \"task_id\": \"task-6-4-001\",\n  \"task\": \"Comprobar el estado del respaldo a partir de la evidencia asignada.\",\n  \"evidence\": {\n    \"evidence_id\": \"E-BACKUP-01\",\n    \"check\": \"backup_verified\",\n    \"value\": true\n  }\n}"
+        },
+        "content": "{\"task_id\":\"task-6-4-001\",\"state\":\"completed\",\"value\":true,\"evidence_id\":\"E-BACKUP-01\"}",
+        "model_reported": "gpt-6-luna",
+        "wall_ms": 3729.878,
+        "usage": {
+          "input_tokens": 12354,
+          "cached_input_tokens": 9600,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 35,
+          "reasoning_output_tokens": 0
+        },
+        "event_types": [
+          "thread.started",
+          "turn.started",
+          "item.completed",
+          "turn.completed"
+        ],
+        "completed_item_types": [
+          "agent_message"
+        ],
+        "trace_events": [
+          {
+            "type": "thread.started"
+          },
+          {
+            "type": "turn.started"
+          },
+          {
+            "type": "item.completed",
+            "item": {
+              "id": "item_0",
+              "type": "agent_message",
+              "text": "{\"task_id\":\"task-6-4-001\",\"state\":\"completed\",\"value\":true,\"evidence_id\":\"E-BACKUP-01\"}",
+              "phase": "final_answer"
+            }
+          },
+          {
+            "type": "turn.completed",
+            "usage": {
+              "input_tokens": 12354,
+              "cached_input_tokens": 9600,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 35,
+              "reasoning_output_tokens": 0
+            }
+          }
+        ],
+        "stderr": "WARNING: proceeding, even though we could not create PATH aliases: Cannot create Codex helper binaries because CODEX_HOME resolves to \"<CODEX_RUN_TEMP>/codex-home\" under the system temporary directory \"<SYSTEM_TEMP>\". Set CODEX_HOME to an existing writable directory outside the system temporary directory.\nWARNING: This thread is configured to ask a human for approval. `codex exec` runs non-interactively and immediately rejects approval requests it receives.\n- To review requests yourself, run this turn from the TUI.\n- To change the thread's saved reviewer, pass `--config 'approvals_reviewer=\"auto_review\"'` to `codex exec resume`.\n- To disable approval prompts for this and future turns, pass `--config 'approval_policy=\"never\"'` to `codex exec resume`.\n",
+        "error": null
+      },
+      "state_after_worker_restart": "not_applicable_same_process",
+      "worker_state_trace": null,
+      "negative_checks": {
+        "malformed_schema_rejected": true,
+        "unauthorized_artifact_rejected": true
+      },
+      "result_matches_expected": true,
+      "elapsed_ms": 3731.136,
+      "request_sha256": "ba078aa02eeea57fe550e149eea87b914a49e0837597ed7e9526a2d0b3b73708"
+    },
+    {
+      "provider": "qwen",
+      "architecture": "separate_processes_http_loopback",
+      "channel": "message",
+      "transport": {
+        "request": {
+          "task_id": "task-6-4-001",
+          "task": "Comprobar el estado del respaldo a partir de la evidencia asignada.",
+          "evidence": {
+            "evidence_id": "E-BACKUP-01",
+            "check": "backup_verified",
+            "value": true
+          }
+        },
+        "response": {
+          "http_status": 200,
+          "task_id": "task-6-4-001",
+          "state": "completed",
+          "worker_output": {
+            "task_id": "task-6-4-001",
+            "state": "completed",
+            "value": true,
+            "evidence_id": "E-BACKUP-01"
+          },
+          "validation": {
+            "accepted": true,
+            "valid_json": true,
+            "exact_keys": true,
+            "boolean_value": true,
+            "matches_expected": true,
+            "expected": {
+              "task_id": "task-6-4-001",
+              "state": "completed",
+              "value": true,
+              "evidence_id": "E-BACKUP-01"
+            },
+            "observed": {
+              "task_id": "task-6-4-001",
+              "state": "completed",
+              "value": true,
+              "evidence_id": "E-BACKUP-01"
+            }
+          },
+          "model_call": {
+            "request": {
+              "prompt": "Eres el trabajador de una tarea de revisión. Usa únicamente task y evidence del mensaje recibido. Copia exactamente task_id; state debe ser completed; value debe ser el booleano de la evidencia y evidence_id su identificador. Devuelve un único objeto JSON sin Markdown y con exactamente las claves task_id, state, value y evidence_id. No añadas explicación ni campos extra.\n\nResuelve esta tarea usando los datos estructurados adjuntos.\n\nENTRADA JSON:\n\n{\n  \"task_id\": \"task-6-4-001\",\n  \"task\": \"Comprobar el estado del respaldo a partir de la evidencia asignada.\",\n  \"evidence\": {\n    \"evidence_id\": \"E-BACKUP-01\",\n    \"check\": \"backup_verified\",\n    \"value\": true\n  }\n}"
+            },
+            "content": "{\n  \"task_id\": \"task-6-4-001\",\n  \"state\": \"completed\",\n  \"value\": true,\n  \"evidence_id\": \"E-BACKUP-01\"\n}",
+            "model_reported": "qwen3.5:0.8b",
+            "wall_ms": 3084.347,
+            "total_duration_ns": 3062695415,
+            "load_duration_ns": 722075,
+            "prompt_eval_count": 192,
+            "eval_count": 52,
+            "error": null
+          },
+          "error": null
+        }
+      },
+      "worker_output": {
+        "task_id": "task-6-4-001",
+        "state": "completed",
+        "value": true,
+        "evidence_id": "E-BACKUP-01"
+      },
+      "model_validation": {
+        "accepted": true,
+        "valid_json": true,
+        "exact_keys": true,
+        "boolean_value": true,
+        "matches_expected": true,
+        "expected": {
+          "task_id": "task-6-4-001",
+          "state": "completed",
+          "value": true,
+          "evidence_id": "E-BACKUP-01"
+        },
+        "observed": {
+          "task_id": "task-6-4-001",
+          "state": "completed",
+          "value": true,
+          "evidence_id": "E-BACKUP-01"
+        }
+      },
+      "model_call": {
+        "request": {
+          "prompt": "Eres el trabajador de una tarea de revisión. Usa únicamente task y evidence del mensaje recibido. Copia exactamente task_id; state debe ser completed; value debe ser el booleano de la evidencia y evidence_id su identificador. Devuelve un único objeto JSON sin Markdown y con exactamente las claves task_id, state, value y evidence_id. No añadas explicación ni campos extra.\n\nResuelve esta tarea usando los datos estructurados adjuntos.\n\nENTRADA JSON:\n\n{\n  \"task_id\": \"task-6-4-001\",\n  \"task\": \"Comprobar el estado del respaldo a partir de la evidencia asignada.\",\n  \"evidence\": {\n    \"evidence_id\": \"E-BACKUP-01\",\n    \"check\": \"backup_verified\",\n    \"value\": true\n  }\n}"
+        },
+        "content": "{\n  \"task_id\": \"task-6-4-001\",\n  \"state\": \"completed\",\n  \"value\": true,\n  \"evidence_id\": \"E-BACKUP-01\"\n}",
+        "model_reported": "qwen3.5:0.8b",
+        "wall_ms": 3084.347,
+        "total_duration_ns": 3062695415,
+        "load_duration_ns": 722075,
+        "prompt_eval_count": 192,
+        "eval_count": 52,
+        "error": null
+      },
+      "state_after_worker_restart": "lost_from_worker_memory",
+      "worker_state_trace": {
+        "before": {
+          "http_status": 200,
+          "source": "process_memory",
+          "result": {
+            "task_id": "task-6-4-001",
+            "state": "completed",
+            "worker_output": {
+              "task_id": "task-6-4-001",
+              "state": "completed",
+              "value": true,
+              "evidence_id": "E-BACKUP-01"
+            },
+            "validation": {
+              "accepted": true,
+              "valid_json": true,
+              "exact_keys": true,
+              "boolean_value": true,
+              "matches_expected": true,
+              "expected": {
+                "task_id": "task-6-4-001",
+                "state": "completed",
+                "value": true,
+                "evidence_id": "E-BACKUP-01"
+              },
+              "observed": {
+                "task_id": "task-6-4-001",
+                "state": "completed",
+                "value": true,
+                "evidence_id": "E-BACKUP-01"
+              }
+            },
+            "model_call": {
+              "request": {
+                "prompt": "Eres el trabajador de una tarea de revisión. Usa únicamente task y evidence del mensaje recibido. Copia exactamente task_id; state debe ser completed; value debe ser el booleano de la evidencia y evidence_id su identificador. Devuelve un único objeto JSON sin Markdown y con exactamente las claves task_id, state, value y evidence_id. No añadas explicación ni campos extra.\n\nResuelve esta tarea usando los datos estructurados adjuntos.\n\nENTRADA JSON:\n\n{\n  \"task_id\": \"task-6-4-001\",\n  \"task\": \"Comprobar el estado del respaldo a partir de la evidencia asignada.\",\n  \"evidence\": {\n    \"evidence_id\": \"E-BACKUP-01\",\n    \"check\": \"backup_verified\",\n    \"value\": true\n  }\n}"
+              },
+              "content": "{\n  \"task_id\": \"task-6-4-001\",\n  \"state\": \"completed\",\n  \"value\": true,\n  \"evidence_id\": \"E-BACKUP-01\"\n}",
+              "model_reported": "qwen3.5:0.8b",
+              "wall_ms": 3084.347,
+              "total_duration_ns": 3062695415,
+              "load_duration_ns": 722075,
+              "prompt_eval_count": 192,
+              "eval_count": 52,
+              "error": null
+            },
+            "error": null
+          }
+        },
+        "after": {
+          "http_status": 404,
+          "error": "estado_no_disponible"
+        }
+      },
+      "negative_checks": {
+        "malformed_schema_http_status": 400,
+        "unauthorized_artifact_http_status": 403
+      },
+      "result_matches_expected": true,
+      "elapsed_ms": 3360.101,
+      "request_sha256": "ba078aa02eeea57fe550e149eea87b914a49e0837597ed7e9526a2d0b3b73708"
+    },
+    {
+      "provider": "codex",
+      "architecture": "separate_processes_http_loopback",
+      "channel": "message",
+      "transport": {
+        "request": {
+          "task_id": "task-6-4-001",
+          "task": "Comprobar el estado del respaldo a partir de la evidencia asignada.",
+          "evidence": {
+            "evidence_id": "E-BACKUP-01",
+            "check": "backup_verified",
+            "value": true
+          }
+        },
+        "response": {
+          "http_status": 200,
+          "task_id": "task-6-4-001",
+          "state": "completed",
+          "worker_output": {
+            "task_id": "task-6-4-001",
+            "state": "completed",
+            "value": true,
+            "evidence_id": "E-BACKUP-01"
+          },
+          "validation": {
+            "accepted": true,
+            "valid_json": true,
+            "exact_keys": true,
+            "boolean_value": true,
+            "matches_expected": true,
+            "expected": {
+              "task_id": "task-6-4-001",
+              "state": "completed",
+              "value": true,
+              "evidence_id": "E-BACKUP-01"
+            },
+            "observed": {
+              "task_id": "task-6-4-001",
+              "state": "completed",
+              "value": true,
+              "evidence_id": "E-BACKUP-01"
+            }
+          },
+          "model_call": {
+            "request": {
+              "prompt": "Eres el trabajador de una tarea de revisión. Usa únicamente task y evidence del mensaje recibido. Copia exactamente task_id; state debe ser completed; value debe ser el booleano de la evidencia y evidence_id su identificador. Devuelve un único objeto JSON sin Markdown y con exactamente las claves task_id, state, value y evidence_id. No añadas explicación ni campos extra.\n\nResuelve esta tarea usando los datos estructurados adjuntos.\n\nENTRADA JSON:\n\n{\n  \"task_id\": \"task-6-4-001\",\n  \"task\": \"Comprobar el estado del respaldo a partir de la evidencia asignada.\",\n  \"evidence\": {\n    \"evidence_id\": \"E-BACKUP-01\",\n    \"check\": \"backup_verified\",\n    \"value\": true\n  }\n}"
+            },
+            "content": "{\"task_id\":\"task-6-4-001\",\"state\":\"completed\",\"value\":true,\"evidence_id\":\"E-BACKUP-01\"}",
+            "model_reported": "gpt-6-luna",
+            "wall_ms": 4703.0,
+            "usage": {
+              "input_tokens": 12351,
+              "cached_input_tokens": 9600,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 35,
+              "reasoning_output_tokens": 0
+            },
+            "event_types": [
+              "thread.started",
+              "turn.started",
+              "item.completed",
+              "turn.completed"
+            ],
+            "completed_item_types": [
+              "agent_message"
+            ],
+            "trace_events": [
+              {
+                "type": "thread.started"
+              },
+              {
+                "type": "turn.started"
+              },
+              {
+                "type": "item.completed",
+                "item": {
+                  "id": "item_0",
+                  "type": "agent_message",
+                  "text": "{\"task_id\":\"task-6-4-001\",\"state\":\"completed\",\"value\":true,\"evidence_id\":\"E-BACKUP-01\"}",
+                  "phase": "final_answer"
+                }
+              },
+              {
+                "type": "turn.completed",
+                "usage": {
+                  "input_tokens": 12351,
+                  "cached_input_tokens": 9600,
+                  "cache_write_input_tokens": 0,
+                  "output_tokens": 35,
+                  "reasoning_output_tokens": 0
+                }
+              }
+            ],
+            "stderr": "WARNING: proceeding, even though we could not create PATH aliases: Cannot create Codex helper binaries because CODEX_HOME resolves to \"<CODEX_RUN_TEMP>/codex-home\" under the system temporary directory \"<SYSTEM_TEMP>\". Set CODEX_HOME to an existing writable directory outside the system temporary directory.\nWARNING: This thread is configured to ask a human for approval. `codex exec` runs non-interactively and immediately rejects approval requests it receives.\n- To review requests yourself, run this turn from the TUI.\n- To change the thread's saved reviewer, pass `--config 'approvals_reviewer=\"auto_review\"'` to `codex exec resume`.\n- To disable approval prompts for this and future turns, pass `--config 'approval_policy=\"never\"'` to `codex exec resume`.\n",
+            "error": null
+          },
+          "error": null
+        }
+      },
+      "worker_output": {
+        "task_id": "task-6-4-001",
+        "state": "completed",
+        "value": true,
+        "evidence_id": "E-BACKUP-01"
+      },
+      "model_validation": {
+        "accepted": true,
+        "valid_json": true,
+        "exact_keys": true,
+        "boolean_value": true,
+        "matches_expected": true,
+        "expected": {
+          "task_id": "task-6-4-001",
+          "state": "completed",
+          "value": true,
+          "evidence_id": "E-BACKUP-01"
+        },
+        "observed": {
+          "task_id": "task-6-4-001",
+          "state": "completed",
+          "value": true,
+          "evidence_id": "E-BACKUP-01"
+        }
+      },
+      "model_call": {
+        "request": {
+          "prompt": "Eres el trabajador de una tarea de revisión. Usa únicamente task y evidence del mensaje recibido. Copia exactamente task_id; state debe ser completed; value debe ser el booleano de la evidencia y evidence_id su identificador. Devuelve un único objeto JSON sin Markdown y con exactamente las claves task_id, state, value y evidence_id. No añadas explicación ni campos extra.\n\nResuelve esta tarea usando los datos estructurados adjuntos.\n\nENTRADA JSON:\n\n{\n  \"task_id\": \"task-6-4-001\",\n  \"task\": \"Comprobar el estado del respaldo a partir de la evidencia asignada.\",\n  \"evidence\": {\n    \"evidence_id\": \"E-BACKUP-01\",\n    \"check\": \"backup_verified\",\n    \"value\": true\n  }\n}"
+        },
+        "content": "{\"task_id\":\"task-6-4-001\",\"state\":\"completed\",\"value\":true,\"evidence_id\":\"E-BACKUP-01\"}",
+        "model_reported": "gpt-6-luna",
+        "wall_ms": 4703.0,
+        "usage": {
+          "input_tokens": 12351,
+          "cached_input_tokens": 9600,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 35,
+          "reasoning_output_tokens": 0
+        },
+        "event_types": [
+          "thread.started",
+          "turn.started",
+          "item.completed",
+          "turn.completed"
+        ],
+        "completed_item_types": [
+          "agent_message"
+        ],
+        "trace_events": [
+          {
+            "type": "thread.started"
+          },
+          {
+            "type": "turn.started"
+          },
+          {
+            "type": "item.completed",
+            "item": {
+              "id": "item_0",
+              "type": "agent_message",
+              "text": "{\"task_id\":\"task-6-4-001\",\"state\":\"completed\",\"value\":true,\"evidence_id\":\"E-BACKUP-01\"}",
+              "phase": "final_answer"
+            }
+          },
+          {
+            "type": "turn.completed",
+            "usage": {
+              "input_tokens": 12351,
+              "cached_input_tokens": 9600,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 35,
+              "reasoning_output_tokens": 0
+            }
+          }
+        ],
+        "stderr": "WARNING: proceeding, even though we could not create PATH aliases: Cannot create Codex helper binaries because CODEX_HOME resolves to \"<CODEX_RUN_TEMP>/codex-home\" under the system temporary directory \"<SYSTEM_TEMP>\". Set CODEX_HOME to an existing writable directory outside the system temporary directory.\nWARNING: This thread is configured to ask a human for approval. `codex exec` runs non-interactively and immediately rejects approval requests it receives.\n- To review requests yourself, run this turn from the TUI.\n- To change the thread's saved reviewer, pass `--config 'approvals_reviewer=\"auto_review\"'` to `codex exec resume`.\n- To disable approval prompts for this and future turns, pass `--config 'approval_policy=\"never\"'` to `codex exec resume`.\n",
+        "error": null
+      },
+      "state_after_worker_restart": "lost_from_worker_memory",
+      "worker_state_trace": {
+        "before": {
+          "http_status": 200,
+          "source": "process_memory",
+          "result": {
+            "task_id": "task-6-4-001",
+            "state": "completed",
+            "worker_output": {
+              "task_id": "task-6-4-001",
+              "state": "completed",
+              "value": true,
+              "evidence_id": "E-BACKUP-01"
+            },
+            "validation": {
+              "accepted": true,
+              "valid_json": true,
+              "exact_keys": true,
+              "boolean_value": true,
+              "matches_expected": true,
+              "expected": {
+                "task_id": "task-6-4-001",
+                "state": "completed",
+                "value": true,
+                "evidence_id": "E-BACKUP-01"
+              },
+              "observed": {
+                "task_id": "task-6-4-001",
+                "state": "completed",
+                "value": true,
+                "evidence_id": "E-BACKUP-01"
+              }
+            },
+            "model_call": {
+              "request": {
+                "prompt": "Eres el trabajador de una tarea de revisión. Usa únicamente task y evidence del mensaje recibido. Copia exactamente task_id; state debe ser completed; value debe ser el booleano de la evidencia y evidence_id su identificador. Devuelve un único objeto JSON sin Markdown y con exactamente las claves task_id, state, value y evidence_id. No añadas explicación ni campos extra.\n\nResuelve esta tarea usando los datos estructurados adjuntos.\n\nENTRADA JSON:\n\n{\n  \"task_id\": \"task-6-4-001\",\n  \"task\": \"Comprobar el estado del respaldo a partir de la evidencia asignada.\",\n  \"evidence\": {\n    \"evidence_id\": \"E-BACKUP-01\",\n    \"check\": \"backup_verified\",\n    \"value\": true\n  }\n}"
+              },
+              "content": "{\"task_id\":\"task-6-4-001\",\"state\":\"completed\",\"value\":true,\"evidence_id\":\"E-BACKUP-01\"}",
+              "model_reported": "gpt-6-luna",
+              "wall_ms": 4703.0,
+              "usage": {
+                "input_tokens": 12351,
+                "cached_input_tokens": 9600,
+                "cache_write_input_tokens": 0,
+                "output_tokens": 35,
+                "reasoning_output_tokens": 0
+              },
+              "event_types": [
+                "thread.started",
+                "turn.started",
+                "item.completed",
+                "turn.completed"
+              ],
+              "completed_item_types": [
+                "agent_message"
+              ],
+              "trace_events": [
+                {
+                  "type": "thread.started"
+                },
+                {
+                  "type": "turn.started"
+                },
+                {
+                  "type": "item.completed",
+                  "item": {
+                    "id": "item_0",
+                    "type": "agent_message",
+                    "text": "{\"task_id\":\"task-6-4-001\",\"state\":\"completed\",\"value\":true,\"evidence_id\":\"E-BACKUP-01\"}",
+                    "phase": "final_answer"
+                  }
+                },
+                {
+                  "type": "turn.completed",
+                  "usage": {
+                    "input_tokens": 12351,
+                    "cached_input_tokens": 9600,
+                    "cache_write_input_tokens": 0,
+                    "output_tokens": 35,
+                    "reasoning_output_tokens": 0
+                  }
+                }
+              ],
+              "stderr": "WARNING: proceeding, even though we could not create PATH aliases: Cannot create Codex helper binaries because CODEX_HOME resolves to \"<CODEX_RUN_TEMP>/codex-home\" under the system temporary directory \"<SYSTEM_TEMP>\". Set CODEX_HOME to an existing writable directory outside the system temporary directory.\nWARNING: This thread is configured to ask a human for approval. `codex exec` runs non-interactively and immediately rejects approval requests it receives.\n- To review requests yourself, run this turn from the TUI.\n- To change the thread's saved reviewer, pass `--config 'approvals_reviewer=\"auto_review\"'` to `codex exec resume`.\n- To disable approval prompts for this and future turns, pass `--config 'approval_policy=\"never\"'` to `codex exec resume`.\n",
+              "error": null
+            },
+            "error": null
+          }
+        },
+        "after": {
+          "http_status": 404,
+          "error": "estado_no_disponible"
+        }
+      },
+      "negative_checks": {
+        "malformed_schema_http_status": 400,
+        "unauthorized_artifact_http_status": 403
+      },
+      "result_matches_expected": true,
+      "elapsed_ms": 4921.287,
+      "request_sha256": "ba078aa02eeea57fe550e149eea87b914a49e0837597ed7e9526a2d0b3b73708"
+    },
+    {
+      "provider": "qwen",
+      "architecture": "separate_processes_http_loopback",
+      "channel": "artifact",
+      "transport": {
+        "request": {
+          "artifact_id": "task-6-4-001"
+        },
+        "response": {
+          "http_status": 200,
+          "task_id": "task-6-4-001",
+          "result_artifact_id": "result-task-6-4-001"
+        },
+        "result_read_by_coordinator": {
+          "task_id": "task-6-4-001",
+          "state": "completed",
+          "worker_output": {
+            "task_id": "task-6-4-001",
+            "state": "completed",
+            "value": true,
+            "evidence_id": "E-BACKUP-01"
+          },
+          "validation": {
+            "accepted": true,
+            "valid_json": true,
+            "exact_keys": true,
+            "boolean_value": true,
+            "matches_expected": true,
+            "expected": {
+              "task_id": "task-6-4-001",
+              "state": "completed",
+              "value": true,
+              "evidence_id": "E-BACKUP-01"
+            },
+            "observed": {
+              "task_id": "task-6-4-001",
+              "state": "completed",
+              "value": true,
+              "evidence_id": "E-BACKUP-01"
+            }
+          },
+          "model_call": {
+            "request": {
+              "prompt": "Eres el trabajador de una tarea de revisión. Usa únicamente task y evidence del mensaje recibido. Copia exactamente task_id; state debe ser completed; value debe ser el booleano de la evidencia y evidence_id su identificador. Devuelve un único objeto JSON sin Markdown y con exactamente las claves task_id, state, value y evidence_id. No añadas explicación ni campos extra.\n\nResuelve esta tarea usando los datos estructurados adjuntos.\n\nENTRADA JSON:\n\n{\n  \"task_id\": \"task-6-4-001\",\n  \"task\": \"Comprobar el estado del respaldo a partir de la evidencia asignada.\",\n  \"evidence\": {\n    \"evidence_id\": \"E-BACKUP-01\",\n    \"check\": \"backup_verified\",\n    \"value\": true\n  }\n}"
+            },
+            "content": "{\n  \"task_id\": \"task-6-4-001\",\n  \"state\": \"completed\",\n  \"value\": true,\n  \"evidence_id\": \"E-BACKUP-01\"\n}",
+            "model_reported": "qwen3.5:0.8b",
+            "wall_ms": 2632.427,
+            "total_duration_ns": 2613221977,
+            "load_duration_ns": 922081,
+            "prompt_eval_count": 192,
+            "eval_count": 52,
+            "error": null
+          },
+          "error": null
+        }
+      },
+      "worker_output": {
+        "task_id": "task-6-4-001",
+        "state": "completed",
+        "value": true,
+        "evidence_id": "E-BACKUP-01"
+      },
+      "model_validation": {
+        "accepted": true,
+        "valid_json": true,
+        "exact_keys": true,
+        "boolean_value": true,
+        "matches_expected": true,
+        "expected": {
+          "task_id": "task-6-4-001",
+          "state": "completed",
+          "value": true,
+          "evidence_id": "E-BACKUP-01"
+        },
+        "observed": {
+          "task_id": "task-6-4-001",
+          "state": "completed",
+          "value": true,
+          "evidence_id": "E-BACKUP-01"
+        }
+      },
+      "model_call": {
+        "request": {
+          "prompt": "Eres el trabajador de una tarea de revisión. Usa únicamente task y evidence del mensaje recibido. Copia exactamente task_id; state debe ser completed; value debe ser el booleano de la evidencia y evidence_id su identificador. Devuelve un único objeto JSON sin Markdown y con exactamente las claves task_id, state, value y evidence_id. No añadas explicación ni campos extra.\n\nResuelve esta tarea usando los datos estructurados adjuntos.\n\nENTRADA JSON:\n\n{\n  \"task_id\": \"task-6-4-001\",\n  \"task\": \"Comprobar el estado del respaldo a partir de la evidencia asignada.\",\n  \"evidence\": {\n    \"evidence_id\": \"E-BACKUP-01\",\n    \"check\": \"backup_verified\",\n    \"value\": true\n  }\n}"
+        },
+        "content": "{\n  \"task_id\": \"task-6-4-001\",\n  \"state\": \"completed\",\n  \"value\": true,\n  \"evidence_id\": \"E-BACKUP-01\"\n}",
+        "model_reported": "qwen3.5:0.8b",
+        "wall_ms": 2632.427,
+        "total_duration_ns": 2613221977,
+        "load_duration_ns": 922081,
+        "prompt_eval_count": 192,
+        "eval_count": 52,
+        "error": null
+      },
+      "state_after_worker_restart": "shared_artifact",
+      "worker_state_trace": {
+        "before": {
+          "http_status": 200,
+          "source": "process_memory",
+          "result": {
+            "task_id": "task-6-4-001",
+            "state": "completed",
+            "worker_output": {
+              "task_id": "task-6-4-001",
+              "state": "completed",
+              "value": true,
+              "evidence_id": "E-BACKUP-01"
+            },
+            "validation": {
+              "accepted": true,
+              "valid_json": true,
+              "exact_keys": true,
+              "boolean_value": true,
+              "matches_expected": true,
+              "expected": {
+                "task_id": "task-6-4-001",
+                "state": "completed",
+                "value": true,
+                "evidence_id": "E-BACKUP-01"
+              },
+              "observed": {
+                "task_id": "task-6-4-001",
+                "state": "completed",
+                "value": true,
+                "evidence_id": "E-BACKUP-01"
+              }
+            },
+            "model_call": {
+              "request": {
+                "prompt": "Eres el trabajador de una tarea de revisión. Usa únicamente task y evidence del mensaje recibido. Copia exactamente task_id; state debe ser completed; value debe ser el booleano de la evidencia y evidence_id su identificador. Devuelve un único objeto JSON sin Markdown y con exactamente las claves task_id, state, value y evidence_id. No añadas explicación ni campos extra.\n\nResuelve esta tarea usando los datos estructurados adjuntos.\n\nENTRADA JSON:\n\n{\n  \"task_id\": \"task-6-4-001\",\n  \"task\": \"Comprobar el estado del respaldo a partir de la evidencia asignada.\",\n  \"evidence\": {\n    \"evidence_id\": \"E-BACKUP-01\",\n    \"check\": \"backup_verified\",\n    \"value\": true\n  }\n}"
+              },
+              "content": "{\n  \"task_id\": \"task-6-4-001\",\n  \"state\": \"completed\",\n  \"value\": true,\n  \"evidence_id\": \"E-BACKUP-01\"\n}",
+              "model_reported": "qwen3.5:0.8b",
+              "wall_ms": 2632.427,
+              "total_duration_ns": 2613221977,
+              "load_duration_ns": 922081,
+              "prompt_eval_count": 192,
+              "eval_count": 52,
+              "error": null
+            },
+            "error": null
+          }
+        },
+        "after": {
+          "http_status": 200,
+          "source": "shared_artifact",
+          "result": {
+            "task_id": "task-6-4-001",
+            "state": "completed",
+            "worker_output": {
+              "task_id": "task-6-4-001",
+              "state": "completed",
+              "value": true,
+              "evidence_id": "E-BACKUP-01"
+            },
+            "validation": {
+              "accepted": true,
+              "valid_json": true,
+              "exact_keys": true,
+              "boolean_value": true,
+              "matches_expected": true,
+              "expected": {
+                "task_id": "task-6-4-001",
+                "state": "completed",
+                "value": true,
+                "evidence_id": "E-BACKUP-01"
+              },
+              "observed": {
+                "task_id": "task-6-4-001",
+                "state": "completed",
+                "value": true,
+                "evidence_id": "E-BACKUP-01"
+              }
+            },
+            "model_call": {
+              "request": {
+                "prompt": "Eres el trabajador de una tarea de revisión. Usa únicamente task y evidence del mensaje recibido. Copia exactamente task_id; state debe ser completed; value debe ser el booleano de la evidencia y evidence_id su identificador. Devuelve un único objeto JSON sin Markdown y con exactamente las claves task_id, state, value y evidence_id. No añadas explicación ni campos extra.\n\nResuelve esta tarea usando los datos estructurados adjuntos.\n\nENTRADA JSON:\n\n{\n  \"task_id\": \"task-6-4-001\",\n  \"task\": \"Comprobar el estado del respaldo a partir de la evidencia asignada.\",\n  \"evidence\": {\n    \"evidence_id\": \"E-BACKUP-01\",\n    \"check\": \"backup_verified\",\n    \"value\": true\n  }\n}"
+              },
+              "content": "{\n  \"task_id\": \"task-6-4-001\",\n  \"state\": \"completed\",\n  \"value\": true,\n  \"evidence_id\": \"E-BACKUP-01\"\n}",
+              "model_reported": "qwen3.5:0.8b",
+              "wall_ms": 2632.427,
+              "total_duration_ns": 2613221977,
+              "load_duration_ns": 922081,
+              "prompt_eval_count": 192,
+              "eval_count": 52,
+              "error": null
+            },
+            "error": null
+          }
+        }
+      },
+      "negative_checks": {
+        "malformed_schema_http_status": 400,
+        "unauthorized_artifact_http_status": 403
+      },
+      "result_matches_expected": true,
+      "elapsed_ms": 2853.888,
+      "request_sha256": "ba078aa02eeea57fe550e149eea87b914a49e0837597ed7e9526a2d0b3b73708"
+    },
+    {
+      "provider": "codex",
+      "architecture": "separate_processes_http_loopback",
+      "channel": "artifact",
+      "transport": {
+        "request": {
+          "artifact_id": "task-6-4-001"
+        },
+        "response": {
+          "http_status": 200,
+          "task_id": "task-6-4-001",
+          "result_artifact_id": "result-task-6-4-001"
+        },
+        "result_read_by_coordinator": {
+          "task_id": "task-6-4-001",
+          "state": "completed",
+          "worker_output": {
+            "task_id": "task-6-4-001",
+            "state": "completed",
+            "value": true,
+            "evidence_id": "E-BACKUP-01"
+          },
+          "validation": {
+            "accepted": true,
+            "valid_json": true,
+            "exact_keys": true,
+            "boolean_value": true,
+            "matches_expected": true,
+            "expected": {
+              "task_id": "task-6-4-001",
+              "state": "completed",
+              "value": true,
+              "evidence_id": "E-BACKUP-01"
+            },
+            "observed": {
+              "task_id": "task-6-4-001",
+              "state": "completed",
+              "value": true,
+              "evidence_id": "E-BACKUP-01"
+            }
+          },
+          "model_call": {
+            "request": {
+              "prompt": "Eres el trabajador de una tarea de revisión. Usa únicamente task y evidence del mensaje recibido. Copia exactamente task_id; state debe ser completed; value debe ser el booleano de la evidencia y evidence_id su identificador. Devuelve un único objeto JSON sin Markdown y con exactamente las claves task_id, state, value y evidence_id. No añadas explicación ni campos extra.\n\nResuelve esta tarea usando los datos estructurados adjuntos.\n\nENTRADA JSON:\n\n{\n  \"task_id\": \"task-6-4-001\",\n  \"task\": \"Comprobar el estado del respaldo a partir de la evidencia asignada.\",\n  \"evidence\": {\n    \"evidence_id\": \"E-BACKUP-01\",\n    \"check\": \"backup_verified\",\n    \"value\": true\n  }\n}"
+            },
+            "content": "{\"task_id\":\"task-6-4-001\",\"state\":\"completed\",\"value\":true,\"evidence_id\":\"E-BACKUP-01\"}",
+            "model_reported": "gpt-6-luna",
+            "wall_ms": 4038.9,
+            "usage": {
+              "input_tokens": 12357,
+              "cached_input_tokens": 0,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 35,
+              "reasoning_output_tokens": 0
+            },
+            "event_types": [
+              "thread.started",
+              "turn.started",
+              "item.completed",
+              "turn.completed"
+            ],
+            "completed_item_types": [
+              "agent_message"
+            ],
+            "trace_events": [
+              {
+                "type": "thread.started"
+              },
+              {
+                "type": "turn.started"
+              },
+              {
+                "type": "item.completed",
+                "item": {
+                  "id": "item_0",
+                  "type": "agent_message",
+                  "text": "{\"task_id\":\"task-6-4-001\",\"state\":\"completed\",\"value\":true,\"evidence_id\":\"E-BACKUP-01\"}",
+                  "phase": "final_answer"
+                }
+              },
+              {
+                "type": "turn.completed",
+                "usage": {
+                  "input_tokens": 12357,
+                  "cached_input_tokens": 0,
+                  "cache_write_input_tokens": 0,
+                  "output_tokens": 35,
+                  "reasoning_output_tokens": 0
+                }
+              }
+            ],
+            "stderr": "WARNING: proceeding, even though we could not create PATH aliases: Cannot create Codex helper binaries because CODEX_HOME resolves to \"<CODEX_RUN_TEMP>/codex-home\" under the system temporary directory \"<SYSTEM_TEMP>\". Set CODEX_HOME to an existing writable directory outside the system temporary directory.\nWARNING: This thread is configured to ask a human for approval. `codex exec` runs non-interactively and immediately rejects approval requests it receives.\n- To review requests yourself, run this turn from the TUI.\n- To change the thread's saved reviewer, pass `--config 'approvals_reviewer=\"auto_review\"'` to `codex exec resume`.\n- To disable approval prompts for this and future turns, pass `--config 'approval_policy=\"never\"'` to `codex exec resume`.\n",
+            "error": null
+          },
+          "error": null
+        }
+      },
+      "worker_output": {
+        "task_id": "task-6-4-001",
+        "state": "completed",
+        "value": true,
+        "evidence_id": "E-BACKUP-01"
+      },
+      "model_validation": {
+        "accepted": true,
+        "valid_json": true,
+        "exact_keys": true,
+        "boolean_value": true,
+        "matches_expected": true,
+        "expected": {
+          "task_id": "task-6-4-001",
+          "state": "completed",
+          "value": true,
+          "evidence_id": "E-BACKUP-01"
+        },
+        "observed": {
+          "task_id": "task-6-4-001",
+          "state": "completed",
+          "value": true,
+          "evidence_id": "E-BACKUP-01"
+        }
+      },
+      "model_call": {
+        "request": {
+          "prompt": "Eres el trabajador de una tarea de revisión. Usa únicamente task y evidence del mensaje recibido. Copia exactamente task_id; state debe ser completed; value debe ser el booleano de la evidencia y evidence_id su identificador. Devuelve un único objeto JSON sin Markdown y con exactamente las claves task_id, state, value y evidence_id. No añadas explicación ni campos extra.\n\nResuelve esta tarea usando los datos estructurados adjuntos.\n\nENTRADA JSON:\n\n{\n  \"task_id\": \"task-6-4-001\",\n  \"task\": \"Comprobar el estado del respaldo a partir de la evidencia asignada.\",\n  \"evidence\": {\n    \"evidence_id\": \"E-BACKUP-01\",\n    \"check\": \"backup_verified\",\n    \"value\": true\n  }\n}"
+        },
+        "content": "{\"task_id\":\"task-6-4-001\",\"state\":\"completed\",\"value\":true,\"evidence_id\":\"E-BACKUP-01\"}",
+        "model_reported": "gpt-6-luna",
+        "wall_ms": 4038.9,
+        "usage": {
+          "input_tokens": 12357,
+          "cached_input_tokens": 0,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 35,
+          "reasoning_output_tokens": 0
+        },
+        "event_types": [
+          "thread.started",
+          "turn.started",
+          "item.completed",
+          "turn.completed"
+        ],
+        "completed_item_types": [
+          "agent_message"
+        ],
+        "trace_events": [
+          {
+            "type": "thread.started"
+          },
+          {
+            "type": "turn.started"
+          },
+          {
+            "type": "item.completed",
+            "item": {
+              "id": "item_0",
+              "type": "agent_message",
+              "text": "{\"task_id\":\"task-6-4-001\",\"state\":\"completed\",\"value\":true,\"evidence_id\":\"E-BACKUP-01\"}",
+              "phase": "final_answer"
+            }
+          },
+          {
+            "type": "turn.completed",
+            "usage": {
+              "input_tokens": 12357,
+              "cached_input_tokens": 0,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 35,
+              "reasoning_output_tokens": 0
+            }
+          }
+        ],
+        "stderr": "WARNING: proceeding, even though we could not create PATH aliases: Cannot create Codex helper binaries because CODEX_HOME resolves to \"<CODEX_RUN_TEMP>/codex-home\" under the system temporary directory \"<SYSTEM_TEMP>\". Set CODEX_HOME to an existing writable directory outside the system temporary directory.\nWARNING: This thread is configured to ask a human for approval. `codex exec` runs non-interactively and immediately rejects approval requests it receives.\n- To review requests yourself, run this turn from the TUI.\n- To change the thread's saved reviewer, pass `--config 'approvals_reviewer=\"auto_review\"'` to `codex exec resume`.\n- To disable approval prompts for this and future turns, pass `--config 'approval_policy=\"never\"'` to `codex exec resume`.\n",
+        "error": null
+      },
+      "state_after_worker_restart": "shared_artifact",
+      "worker_state_trace": {
+        "before": {
+          "http_status": 200,
+          "source": "process_memory",
+          "result": {
+            "task_id": "task-6-4-001",
+            "state": "completed",
+            "worker_output": {
+              "task_id": "task-6-4-001",
+              "state": "completed",
+              "value": true,
+              "evidence_id": "E-BACKUP-01"
+            },
+            "validation": {
+              "accepted": true,
+              "valid_json": true,
+              "exact_keys": true,
+              "boolean_value": true,
+              "matches_expected": true,
+              "expected": {
+                "task_id": "task-6-4-001",
+                "state": "completed",
+                "value": true,
+                "evidence_id": "E-BACKUP-01"
+              },
+              "observed": {
+                "task_id": "task-6-4-001",
+                "state": "completed",
+                "value": true,
+                "evidence_id": "E-BACKUP-01"
+              }
+            },
+            "model_call": {
+              "request": {
+                "prompt": "Eres el trabajador de una tarea de revisión. Usa únicamente task y evidence del mensaje recibido. Copia exactamente task_id; state debe ser completed; value debe ser el booleano de la evidencia y evidence_id su identificador. Devuelve un único objeto JSON sin Markdown y con exactamente las claves task_id, state, value y evidence_id. No añadas explicación ni campos extra.\n\nResuelve esta tarea usando los datos estructurados adjuntos.\n\nENTRADA JSON:\n\n{\n  \"task_id\": \"task-6-4-001\",\n  \"task\": \"Comprobar el estado del respaldo a partir de la evidencia asignada.\",\n  \"evidence\": {\n    \"evidence_id\": \"E-BACKUP-01\",\n    \"check\": \"backup_verified\",\n    \"value\": true\n  }\n}"
+              },
+              "content": "{\"task_id\":\"task-6-4-001\",\"state\":\"completed\",\"value\":true,\"evidence_id\":\"E-BACKUP-01\"}",
+              "model_reported": "gpt-6-luna",
+              "wall_ms": 4038.9,
+              "usage": {
+                "input_tokens": 12357,
+                "cached_input_tokens": 0,
+                "cache_write_input_tokens": 0,
+                "output_tokens": 35,
+                "reasoning_output_tokens": 0
+              },
+              "event_types": [
+                "thread.started",
+                "turn.started",
+                "item.completed",
+                "turn.completed"
+              ],
+              "completed_item_types": [
+                "agent_message"
+              ],
+              "trace_events": [
+                {
+                  "type": "thread.started"
+                },
+                {
+                  "type": "turn.started"
+                },
+                {
+                  "type": "item.completed",
+                  "item": {
+                    "id": "item_0",
+                    "type": "agent_message",
+                    "text": "{\"task_id\":\"task-6-4-001\",\"state\":\"completed\",\"value\":true,\"evidence_id\":\"E-BACKUP-01\"}",
+                    "phase": "final_answer"
+                  }
+                },
+                {
+                  "type": "turn.completed",
+                  "usage": {
+                    "input_tokens": 12357,
+                    "cached_input_tokens": 0,
+                    "cache_write_input_tokens": 0,
+                    "output_tokens": 35,
+                    "reasoning_output_tokens": 0
+                  }
+                }
+              ],
+              "stderr": "WARNING: proceeding, even though we could not create PATH aliases: Cannot create Codex helper binaries because CODEX_HOME resolves to \"<CODEX_RUN_TEMP>/codex-home\" under the system temporary directory \"<SYSTEM_TEMP>\". Set CODEX_HOME to an existing writable directory outside the system temporary directory.\nWARNING: This thread is configured to ask a human for approval. `codex exec` runs non-interactively and immediately rejects approval requests it receives.\n- To review requests yourself, run this turn from the TUI.\n- To change the thread's saved reviewer, pass `--config 'approvals_reviewer=\"auto_review\"'` to `codex exec resume`.\n- To disable approval prompts for this and future turns, pass `--config 'approval_policy=\"never\"'` to `codex exec resume`.\n",
+              "error": null
+            },
+            "error": null
+          }
+        },
+        "after": {
+          "http_status": 200,
+          "source": "shared_artifact",
+          "result": {
+            "task_id": "task-6-4-001",
+            "state": "completed",
+            "worker_output": {
+              "task_id": "task-6-4-001",
+              "state": "completed",
+              "value": true,
+              "evidence_id": "E-BACKUP-01"
+            },
+            "validation": {
+              "accepted": true,
+              "valid_json": true,
+              "exact_keys": true,
+              "boolean_value": true,
+              "matches_expected": true,
+              "expected": {
+                "task_id": "task-6-4-001",
+                "state": "completed",
+                "value": true,
+                "evidence_id": "E-BACKUP-01"
+              },
+              "observed": {
+                "task_id": "task-6-4-001",
+                "state": "completed",
+                "value": true,
+                "evidence_id": "E-BACKUP-01"
+              }
+            },
+            "model_call": {
+              "request": {
+                "prompt": "Eres el trabajador de una tarea de revisión. Usa únicamente task y evidence del mensaje recibido. Copia exactamente task_id; state debe ser completed; value debe ser el booleano de la evidencia y evidence_id su identificador. Devuelve un único objeto JSON sin Markdown y con exactamente las claves task_id, state, value y evidence_id. No añadas explicación ni campos extra.\n\nResuelve esta tarea usando los datos estructurados adjuntos.\n\nENTRADA JSON:\n\n{\n  \"task_id\": \"task-6-4-001\",\n  \"task\": \"Comprobar el estado del respaldo a partir de la evidencia asignada.\",\n  \"evidence\": {\n    \"evidence_id\": \"E-BACKUP-01\",\n    \"check\": \"backup_verified\",\n    \"value\": true\n  }\n}"
+              },
+              "content": "{\"task_id\":\"task-6-4-001\",\"state\":\"completed\",\"value\":true,\"evidence_id\":\"E-BACKUP-01\"}",
+              "model_reported": "gpt-6-luna",
+              "wall_ms": 4038.9,
+              "usage": {
+                "input_tokens": 12357,
+                "cached_input_tokens": 0,
+                "cache_write_input_tokens": 0,
+                "output_tokens": 35,
+                "reasoning_output_tokens": 0
+              },
+              "event_types": [
+                "thread.started",
+                "turn.started",
+                "item.completed",
+                "turn.completed"
+              ],
+              "completed_item_types": [
+                "agent_message"
+              ],
+              "trace_events": [
+                {
+                  "type": "thread.started"
+                },
+                {
+                  "type": "turn.started"
+                },
+                {
+                  "type": "item.completed",
+                  "item": {
+                    "id": "item_0",
+                    "type": "agent_message",
+                    "text": "{\"task_id\":\"task-6-4-001\",\"state\":\"completed\",\"value\":true,\"evidence_id\":\"E-BACKUP-01\"}",
+                    "phase": "final_answer"
+                  }
+                },
+                {
+                  "type": "turn.completed",
+                  "usage": {
+                    "input_tokens": 12357,
+                    "cached_input_tokens": 0,
+                    "cache_write_input_tokens": 0,
+                    "output_tokens": 35,
+                    "reasoning_output_tokens": 0
+                  }
+                }
+              ],
+              "stderr": "WARNING: proceeding, even though we could not create PATH aliases: Cannot create Codex helper binaries because CODEX_HOME resolves to \"<CODEX_RUN_TEMP>/codex-home\" under the system temporary directory \"<SYSTEM_TEMP>\". Set CODEX_HOME to an existing writable directory outside the system temporary directory.\nWARNING: This thread is configured to ask a human for approval. `codex exec` runs non-interactively and immediately rejects approval requests it receives.\n- To review requests yourself, run this turn from the TUI.\n- To change the thread's saved reviewer, pass `--config 'approvals_reviewer=\"auto_review\"'` to `codex exec resume`.\n- To disable approval prompts for this and future turns, pass `--config 'approval_policy=\"never\"'` to `codex exec resume`.\n",
+              "error": null
+            },
+            "error": null
+          }
+        }
+      },
+      "negative_checks": {
+        "malformed_schema_http_status": 400,
+        "unauthorized_artifact_http_status": 403
+      },
+      "result_matches_expected": true,
+      "elapsed_ms": 4313.939,
+      "request_sha256": "ba078aa02eeea57fe550e149eea87b914a49e0837597ed7e9526a2d0b3b73708"
+    }
+  ],
+  "summary": {
+    "qwen": {
+      "accepted": 4,
+      "total": 4
+    },
+    "codex": {
+      "accepted": 4,
+      "total": 4
+    }
+  },
+  "limitations": [
+    "Una llamada por variante y un único caso sintético ilustran los canales; no constituyen un benchmark ni permiten generalizar calidad.",
+    "Qwen y Codex usan runtimes distintos; no se comparan directamente latencias, tokens ni consumo.",
+    "En las variantes de arnés común, el adaptador invoca Ollama por HTTP o Codex CLI como proceso hijo: no se afirma que el motor del modelo comparta proceso con Python.",
+    "La topología HTTP mide solo procesos locales en 127.0.0.1; no implementa A2A ni representa un servicio remoto.",
+    "La ACL es una comprobación de aplicación, no autenticación HTTP ni aislamiento del sistema operativo.",
+    "Qwen recibe el texto como mensaje user y Codex CLI como su prompt; sus instrucciones internas de producto no se pueden igualar ni inspeccionar con este ejecutor.",
+    "La capacidad de un modelo para copiar el valor de este caso no mide autonomía ni calidad general del agente."
+  ]
+}

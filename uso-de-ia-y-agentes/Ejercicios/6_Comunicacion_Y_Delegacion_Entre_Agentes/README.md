@@ -214,6 +214,39 @@ En las seis llamadas Codex solo se observó un elemento completado `agent_messag
 
 El trabajador es determinista: extrae un valor y su ID de evidencia. No llama a Ollama ni a otro modelo. El resultado `4_resultados_canales.json` guarda peticiones, respuestas, lecturas de artefactos, estados antes/después de reiniciar el trabajador, comprobaciones negativas y tiempos observados. Los tiempos solo sirven para inspeccionar esta corrida, no para comparar rendimiento.
 
+### Comparación live con Qwen y Codex
+
+`4_comparar_canales_modelos.py` conserva las cuatro rutas y usa el mismo caso, el mismo prompt visible y la misma rúbrica para ambos proveedores. El mensaje y el artefacto llevan el mismo objeto; en el modo artefacto el worker lee su contenido antes de construir el prompt. La prueba hace ocho llamadas, una por proveedor y ruta, de forma secuencial. El `self-check` recorre las ocho combinaciones con un proveedor simulado, sin llamar a modelos.
+
+Qwen recibe el prompt en un mensaje de usuario a Ollama. Codex CLI recibe ese mismo texto por `stdin` mediante `codex exec --json`; sus instrucciones internas de producto no se controlan ni se inspeccionan, así que la igualdad se refiere al texto visible, no al contexto interno completo. En las rutas de “mismo arnés”, el adaptador de Codex sigue arrancando un proceso CLI hijo. En las rutas HTTP, coordinador y worker Python sí están separados y se comunican solo en `127.0.0.1`.
+
+La prueba requiere Ollama y `qwen3.5:0.8b` ya instalados, al menos 3 GiB de `MemAvailable` en Linux y Codex CLI autenticado. No descarga modelos; consulta el modelo local y las credenciales antes de iniciar las llamadas. Los mensajes malformados y los artefactos no autorizados se prueban en el arnés sin invocar el modelo. El JSON `4_resultados_modelos_canales.json` guarda prompts, hashes, respuestas, validaciones, estado tras reinicio, trazas del CLI y tiempos. Codex usa `gpt-6-luna`, sandbox `read-only`, sesión efímera y esfuerzo `none`; Qwen usa temperatura 0, semilla 61, contexto 2048 y máximo de 128 tokens. No hay un límite de generación Codex comparable.
+
+Desde la raíz de `repo/`, inicia Ollama en una terminal:
+
+```bash
+OLLAMA_MODELS="$PWD/modelos/almacen" OLLAMA_HOST=127.0.0.1:11434 ollama serve
+```
+
+En otra terminal, compila, revisa las rutas simuladas y ejecuta la comparación real:
+
+```bash
+python3 -m py_compile uso-de-ia-y-agentes/Ejercicios/6_Comunicacion_Y_Delegacion_Entre_Agentes/4_comparar_canales_modelos.py
+python3 uso-de-ia-y-agentes/Ejercicios/6_Comunicacion_Y_Delegacion_Entre_Agentes/4_comparar_canales_modelos.py --self-check
+python3 uso-de-ia-y-agentes/Ejercicios/6_Comunicacion_Y_Delegacion_Entre_Agentes/4_comparar_canales_modelos.py --live
+```
+
+La corrida publicada aceptó las cuatro rutas en ambos proveedores:
+
+| Ruta | Qwen | Codex | Estado tras reiniciar el worker |
+|---|---:|---:|---|
+| Mismo arnés, mensaje JSON | 1/1 | 1/1 | No se reinició en esta variante. |
+| Mismo arnés, artefacto | 1/1 | 1/1 | No se reinició en esta variante. |
+| Procesos separados, HTTP + mensaje | 1/1 | 1/1 | Se perdió el estado en memoria (`404`). |
+| Procesos separados, HTTP + artefacto | 1/1 | 1/1 | El resultado persistió y pudo leerse del almacén. |
+
+Las ocho respuestas fueron `task_id=task-6-4-001`, `state=completed`, `value=true`, `evidence_id=E-BACKUP-01`. Los casos negativos dieron `400` por esquema inválido y `403` por artefacto no autorizado en HTTP. Qwen tardó 7,587 s en la primera llamada, que incluyó 3,930 s de carga; las tres siguientes tardaron 2,979/3,084/2,632 s. Codex tardó 3,473/3,730/4,703/4,039 s. Es una sola llamada por ruta y un caso sintético. Las latencias Qwen/Codex no son comparables: difieren runtime y servicio, y el CLI añade trabajo propio; se guardan para inspección, no como benchmark. Al terminar, detén Ollama con `Ctrl+C`.
+
 Desde la raíz de `repo/`, compila y ejecuta las comprobaciones:
 
 ```bash
