@@ -1,12 +1,12 @@
 version: 1
 estado_general: en-revision
-fase_actual: revision-apartado-6
+fase_actual: ampliacion-comparativa-codex-apartado-6
 publicacion: completada
-ultima_publicacion: "6.5 publicado: Agentes-de-IA/main 3e056c36d455fb09bbc5b23eb174f33bc8d4976e y Agentes-de-IA.wiki/master 11a6f045eae7357e62c5524fd2e68d73d3e0853a; HEADs remotos confirmados."
+ultima_publicacion: "Ampliación 6.1 Qwen/Codex: Agentes-de-IA/main a5c29c1d6f9354cc54cac205a20f4ba9c1fb9258 y Agentes-de-IA.wiki/master 711f898c14aa1e59e0b27e8e78ae4d8539735064; HEADs y archivos publicados verificados."
 repositorio_principal: publicado
 wiki_github: publicada
-unidad_actual: "Apartado 6 terminado y publicado; el tema continúa con el apartado 7 y el Trabajo Final pendientes"
-ultima_unidad_terminada: "Apartado 6 — Comunicación y delegación entre agentes; subapartados 6.1–6.5 validados y publicados."
+unidad_actual: "Ampliación comparativa Qwen/Codex del apartado 6: 6.1 publicado; 6.2 es el siguiente y 6.3–6.5 siguen pendientes"
+ultima_unidad_terminada: "Apartado 6 original (6.1–6.5) publicado; ampliación Codex de 6.1 validada y publicada."
 cambios_revision_locales_pendientes_publicacion: true
 temas:
   - tema: "Fundamentos y entrenamiento de modelos de IA"
@@ -26,8 +26,8 @@ temas:
     primera_version_wiki: aceptada
     aceptacion_primera_version: aceptada
     fecha_aceptacion_primera_version: "2026-12-12"
-    fase_actual: "Apartado 6 completo y publicado; primera versión teórica aceptada. Continúa el desarrollo del tema con el apartado 7 y el Trabajo Final pendientes"
-    subapartado_practico_actual: null
+    fase_actual: "Ampliación comparativa Qwen/Codex del apartado 6; 6.1 publicado y 6.2 es el siguiente subapartado"
+    subapartado_practico_actual: "6.2 — pendiente de concretar la prueba equivalente Qwen/Codex"
     fecha_aceptacion_reorganizacion_apartado_6: "2026-12-17"
     aceptacion_primera_version_apartado_6: aceptada
     fecha_aceptacion_primera_version_apartado_6: "2026-12-17"
@@ -37,6 +37,8 @@ temas:
     revision_6_publicacion: "Agentes-de-IA/main: 606c3ee publica idea-previa/2.APARTADOS, estado/STATUS.yaml y estado/PROGRESO.md. Agentes-de-IA.wiki/master: 4c828f2 publica la sección 6 y referencias cruzadas; be6e983 actualiza el índice local de la hoja. HEADs remotos confirmados. No se publicaron recursos prácticos."
     revision_6_1_validacion: "Qwen3.5:0.8b con Ollama 0.40.21/CPU, contexto 2048, temperatura 0, think=false y máximo 192 tokens; una llamada por condición. La condición completa devolvió JSON parseable con responsables/fechas correctos, pero A2 superó el límite de seis palabras. La incompleta indicó needs_clarification y no inventó nombre, pero omitió A1 y señaló A1.owner en vez de A2.owner. La vaga añadió documentos de referencia no presentes y se truncó al máximo. Una muestra sintética por condición no es benchmark. Self-check, compilación, help, JSON, SVG/XML, figura espejo y diff --check verificados. La primera corrida con 9B CPU coincidió con 66–114 s por llamada y lentitud del equipo; no hubo métricas de pico para atribuir causalidad. En la repetición 0.8B las llamadas duraron 8,35–28,30 s y Ollama quedó detenido; no se observó el bloqueo anterior."
     revision_6_1_publicacion: "Agentes-de-IA/main: b81b4d69bd8957234d40db3d31d718acbfab007b publica recursos, plan e índice README. Agentes-de-IA.wiki/master: 12bb3e57719179b7f1a58eb6f379478f653c62c5 publica sección/figura; 63eff9b6d627edbeae7ed4e5625666d67ebe4988 corrige URL del SVG. ls-remote confirmó HEADs y HTML/imagen HTTP 200. Ampliación de 6.1 sobre flujo síncrono, petición API, recorrido del código, comprobaciones y resultados publicada en a35a2d304aa66443cfd200ded4457034fada91cf; ls-remote y HTML público HTTP 200 verificados."
+    revision_6_1_codex_validacion: "Mismos tres casos y rúbrica que Qwen; el ejecutor verifica prompts idénticos antes de comparar. GPT-6 Luna vía Codex CLI 0.178.0-alpha.5, esfuerzo none, sandbox read-only, sesión efímera y tres llamadas secuenciales. Codex obtuvo 6/6 checks en contrato completo y 5/5 en contexto incompleto; caso vago no puntuable por contrato. Solo hubo agent_message; sin herramientas ejecutadas. Tiempos y tokens no son comparables entre arneses. py_compile, self-check, ayuda, JSON, prompts emparejados, diff y enlaces verificados. Se reutilizó la muestra Qwen existente; no se repitió inferencia Qwen."
+    revision_6_1_codex_publicacion: "Agentes-de-IA/main a5c29c1d6f9354cc54cac205a20f4ba9c1fb9258 (ejecutor, comparación JSON y README); Agentes-de-IA.wiki/master 711f898c14aa1e59e0b27e8e78ae4d8539735064 (sección 6.1). ls-remote confirmó ambos HEADs; Wiki renderizada y archivos raw de script, README y JSON devolvieron HTTP 200 y contienen los recursos esperados."
     revision_6_2_validacion: "Simulación determinista de la misma revisión en coordinador-especialista, handoff y pares. py_compile, --help, --self-check y dos ejecuciones con JSON idéntico verificados; tres salidas HOLD citan E1/E2 y los propietarios finales son coordinator, release_specialist e integrity_reviewer. La traza entre pares conserva desacuerdo GO/HOLD y regla de cierre. SVG válido como XML, copias repo/Wiki idénticas; Wiki sin TODO de 6.2 y enlaces locales comprobados; git diff --check limpio. Se consultaron las fuentes oficiales de OpenAI sobre agentes como herramientas/handoffs y la especificación A2A. No se usó modelo, red ni procesos separados: la prueba demuestra estructura de flujo, no calidad de agentes autónomos."
     revision_6_2_publicacion: "Agentes-de-IA/main: 63f9fb3cdd32927d6e2b2dff545b1b94c06ad653 publica simulador, caso, resultados, guía, figura e índice README. Agentes-de-IA.wiki/master: 05a4b5e documenta los tres patrones y añade el diagrama. Push confirmado; página, SVG, código y resultados públicos HTTP 200. El HTML contiene la sección y la URL de la figura. El commit Wiki 004583a detalla la validación del caso, el criterio `true`/HOLD, los 12 eventos y las invariantes del self-check."
     revision_6_3_validacion: "Self-check simulado, py_compile, JSON, SVG/XML, identidad de figuras repo/Wiki y git diff --check verificados. Ejecución live limitada: Qwen3.5:0.8b, Ollama 0.40.21/CPU, contexto 2048, temperatura 0, máximo 96 tokens, timeout 45 s, dos solicitudes concurrentes como máximo; seis peticiones en una pasada por patrón. Secuencial: 20,247 s (la primera petición incluyó 6,717 s de carga); segundo plano: 9,038 s; paralelo: 11,960 s. Solo las ventanas HTTP de la política paralela se solaparon. El log de Ollama mostró runner con -np 1, por lo que no se demostró inferencia simultánea. El modelo extrajo los valores y evidencias correctos, pero incumplió task_id y el tipo de check de B; la validación produjo needs_review y HOLD en los tres casos. Una muestra por patrón no es benchmark y el paso local C duró 0,006 ms, por lo que no se midió una mejora de latencia por segundo plano. Ollama se detuvo; no se descargó modelo. SVG validado como XML; no se pudo hacer render gráfico en este entorno."
