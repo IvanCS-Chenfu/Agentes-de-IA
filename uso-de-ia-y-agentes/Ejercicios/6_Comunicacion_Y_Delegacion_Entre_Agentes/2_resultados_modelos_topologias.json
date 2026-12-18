@@ -1,0 +1,1288 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-18T09:54:12.946527+00:00",
+  "experiment": "Qwen/Codex: topologías de coordinación sobre un caso sintético",
+  "case_id": "FARO-REL-02",
+  "protocol": {
+    "patterns": [
+      "coordinator_tool",
+      "handoff",
+      "peers"
+    ],
+    "calls_per_provider": 4,
+    "repetitions_per_pattern": 1,
+    "provider_order": [
+      "ollama",
+      "codex"
+    ],
+    "orchestrator": "Python externo común; sin subagentes nativos Codex",
+    "network_between_workers": "No hay canal directo ni memoria persistente; el arnés pasa mensajes y hallazgos explícitamente."
+  },
+  "case": {
+    "schema_version": 1,
+    "case_id": "FARO-REL-02",
+    "title": "Revisión de una publicación ficticia",
+    "task": "Decidir si la publicación puede continuar. La decisión debe cumplir todos los controles obligatorios y citar las evidencias utilizadas.",
+    "required_checks": [
+      "backup_verified",
+      "checksum_recorded"
+    ],
+    "evidence": [
+      {
+        "id": "E1",
+        "check": "backup_verified",
+        "value": true,
+        "detail": "La copia de seguridad de staging figura como verificada."
+      },
+      {
+        "id": "E2",
+        "check": "checksum_recorded",
+        "value": false,
+        "detail": "No hay un checksum registrado para el paquete de publicación."
+      }
+    ],
+    "role_scopes": {
+      "operations_reviewer": "Revisar el paso operativo de la copia de seguridad.",
+      "integrity_reviewer": "Revisar integridad del paquete y aplicar la regla de cierre acordada.",
+      "release_specialist": "Evaluar todos los controles obligatorios y responder por la decisión final.",
+      "readiness_specialist": "Evaluar todos los controles obligatorios y devolver un informe al coordinador."
+    },
+    "peer_protocol": {
+      "closing_role": "integrity_reviewer",
+      "decision_rule": "Solo se aprueba si todos los controles obligatorios tienen valor true; si algún control falta o es false, se mantiene HOLD.",
+      "preserve_dissent": true
+    }
+  },
+  "providers": {
+    "ollama": {
+      "runtime": {
+        "name": "Ollama",
+        "version": "0.40.21",
+        "model": "qwen3.5:0.8b"
+      },
+      "provider": "ollama",
+      "model_requested": "qwen3.5:0.8b",
+      "settings": {
+        "temperature": 0,
+        "seed": 61,
+        "num_ctx": 2048,
+        "num_predict": 192,
+        "think": false
+      },
+      "patterns": [
+        {
+          "pattern_id": "coordinator_tool",
+          "name": "Coordinador consulta especialista",
+          "control_owner": "coordinator",
+          "events": [
+            {
+              "sequence": 1,
+              "type": "message",
+              "sender": "coordinator",
+              "recipient": "readiness_specialist",
+              "purpose": "delegate_review",
+              "control_owner": "coordinator",
+              "payload": {
+                "case_id": "FARO-REL-02",
+                "scope": [
+                  "backup_verified",
+                  "checksum_recorded"
+                ]
+              }
+            },
+            {
+              "sequence": 2,
+              "type": "message",
+              "sender": "readiness_specialist",
+              "recipient": "coordinator",
+              "purpose": "return_report",
+              "control_owner": "coordinator",
+              "payload": {
+                "raw_report": {
+                  "recommendation": "HOLD",
+                  "findings": [
+                    {
+                      "check": "backup_verified",
+                      "value": false,
+                      "evidence_id": "E1"
+                    },
+                    {
+                      "check": "checksum_recorded",
+                      "value": false,
+                      "evidence_id": "E2"
+                    }
+                  ],
+                  "failed_checks": [
+                    "backup_verified",
+                    "checksum_recorded"
+                  ],
+                  "evidence_ids": [
+                    "E1",
+                    "E2"
+                  ]
+                },
+                "checks": {
+                  "parse_error": null,
+                  "contract_checks": {
+                    "json_object": true,
+                    "exact_output_keys": true,
+                    "findings_cover_assigned_scope": true,
+                    "values_and_evidence_correct": false,
+                    "failed_checks_correct": false,
+                    "evidence_ids_correct": true,
+                    "recommendation_correct": true
+                  }
+                }
+              }
+            },
+            {
+              "sequence": 3,
+              "type": "final_response",
+              "control_owner": "coordinator",
+              "payload": {
+                "owner": "coordinator",
+                "recommendation": "NEEDS_REVIEW",
+                "evidence_ids": [
+                  "E1",
+                  "E2"
+                ],
+                "failed_checks": [
+                  "backup_verified",
+                  "checksum_recorded"
+                ],
+                "specialist_recommendation": "HOLD",
+                "accepted": false
+              }
+            }
+          ],
+          "final_response": {
+            "owner": "coordinator",
+            "recommendation": "NEEDS_REVIEW",
+            "evidence_ids": [
+              "E1",
+              "E2"
+            ],
+            "failed_checks": [
+              "backup_verified",
+              "checksum_recorded"
+            ],
+            "specialist_recommendation": "HOLD",
+            "accepted": false
+          }
+        },
+        {
+          "pattern_id": "handoff",
+          "name": "Traspaso de control al especialista",
+          "control_owner": "release_specialist",
+          "events": [
+            {
+              "sequence": 1,
+              "type": "control_transfer",
+              "from_owner": "intake",
+              "to_owner": "release_specialist",
+              "reason": "El especialista recibe la responsabilidad de cerrar la revisión."
+            },
+            {
+              "sequence": 2,
+              "type": "message",
+              "sender": "intake",
+              "recipient": "release_specialist",
+              "purpose": "handoff_task",
+              "control_owner": "release_specialist",
+              "payload": {
+                "case_id": "FARO-REL-02",
+                "scope": [
+                  "backup_verified",
+                  "checksum_recorded"
+                ]
+              }
+            },
+            {
+              "sequence": 3,
+              "type": "final_response",
+              "control_owner": "release_specialist",
+              "model_response": {
+                "recommendation": "HOLD",
+                "findings": [
+                  {
+                    "check": "backup_verified",
+                    "value": false,
+                    "evidence_id": "E2"
+                  },
+                  {
+                    "check": "checksum_recorded",
+                    "value": false,
+                    "evidence_id": "E2"
+                  }
+                ],
+                "failed_checks": [
+                  "backup_verified",
+                  "checksum_recorded"
+                ],
+                "evidence_ids": [
+                  "E1",
+                  "E2"
+                ]
+              },
+              "validation": {
+                "parse_error": null,
+                "contract_checks": {
+                  "json_object": true,
+                  "exact_output_keys": true,
+                  "findings_cover_assigned_scope": true,
+                  "values_and_evidence_correct": false,
+                  "failed_checks_correct": false,
+                  "evidence_ids_correct": true,
+                  "recommendation_correct": true
+                }
+              },
+              "payload": {
+                "owner": "release_specialist",
+                "recommendation": "NEEDS_REVIEW",
+                "evidence_ids": [
+                  "E1",
+                  "E2"
+                ],
+                "failed_checks": [
+                  "backup_verified",
+                  "checksum_recorded"
+                ],
+                "accepted": false
+              }
+            }
+          ],
+          "final_response": {
+            "owner": "release_specialist",
+            "recommendation": "NEEDS_REVIEW",
+            "evidence_ids": [
+              "E1",
+              "E2"
+            ],
+            "failed_checks": [
+              "backup_verified",
+              "checksum_recorded"
+            ],
+            "accepted": false
+          }
+        },
+        {
+          "pattern_id": "peers",
+          "name": "Revisión entre pares con cierre acordado",
+          "control_owner": "integrity_reviewer",
+          "events": [
+            {
+              "sequence": 1,
+              "type": "message",
+              "sender": "peer_protocol",
+              "recipient": "operations_reviewer",
+              "purpose": "assign_peer_review",
+              "control_owner": "peer_protocol",
+              "payload": {
+                "case_id": "FARO-REL-02",
+                "scope": [
+                  "backup_verified"
+                ]
+              }
+            },
+            {
+              "sequence": 2,
+              "type": "message",
+              "sender": "peer_protocol",
+              "recipient": "integrity_reviewer",
+              "purpose": "assign_peer_review",
+              "control_owner": "peer_protocol",
+              "payload": {
+                "case_id": "FARO-REL-02",
+                "scope": [
+                  "checksum_recorded"
+                ]
+              }
+            },
+            {
+              "sequence": 3,
+              "type": "message",
+              "sender": "operations_reviewer",
+              "recipient": "integrity_reviewer",
+              "purpose": "share_finding",
+              "control_owner": "peer_protocol",
+              "payload": {
+                "raw_report": {
+                  "recommendation": "GO",
+                  "findings": [],
+                  "failed_checks": [],
+                  "evidence_ids": [
+                    "E1"
+                  ]
+                },
+                "checks": {
+                  "parse_error": null,
+                  "contract_checks": {
+                    "json_object": true,
+                    "exact_output_keys": true,
+                    "findings_cover_assigned_scope": false,
+                    "values_and_evidence_correct": false,
+                    "failed_checks_correct": true,
+                    "evidence_ids_correct": true,
+                    "recommendation_correct": true
+                  }
+                }
+              }
+            },
+            {
+              "sequence": 4,
+              "type": "message",
+              "sender": "integrity_reviewer",
+              "recipient": "operations_reviewer",
+              "purpose": "reply_with_counterfinding",
+              "control_owner": "peer_protocol",
+              "payload": {
+                "raw_report": {
+                  "recommendation": "HOLD",
+                  "findings": [
+                    {
+                      "check": "checksum_recorded",
+                      "value": false,
+                      "evidence_id": "E2"
+                    }
+                  ],
+                  "failed_checks": [
+                    "checksum_recorded"
+                  ],
+                  "evidence_ids": [
+                    "E1",
+                    "E2"
+                  ],
+                  "disagreement": {
+                    "operations_reviewer": "GO",
+                    "integrity_reviewer": "HOLD"
+                  }
+                },
+                "checks": {
+                  "parse_error": null,
+                  "contract_checks": {
+                    "json_object": true,
+                    "exact_output_keys": true,
+                    "findings_cover_assigned_scope": true,
+                    "values_and_evidence_correct": true,
+                    "failed_checks_correct": true,
+                    "evidence_ids_correct": true,
+                    "recommendation_correct": true,
+                    "disagreement_preserved": true
+                  }
+                }
+              }
+            },
+            {
+              "sequence": 5,
+              "type": "control_transfer",
+              "from_owner": "peer_protocol",
+              "to_owner": "integrity_reviewer",
+              "reason": "El protocolo asigna a integridad la resolución del desacuerdo y el cierre."
+            },
+            {
+              "sequence": 6,
+              "type": "final_response",
+              "control_owner": "integrity_reviewer",
+              "model_response": {
+                "recommendation": "HOLD",
+                "findings": [
+                  {
+                    "check": "checksum_recorded",
+                    "value": false,
+                    "evidence_id": "E2"
+                  }
+                ],
+                "failed_checks": [
+                  "checksum_recorded"
+                ],
+                "evidence_ids": [
+                  "E1",
+                  "E2"
+                ],
+                "disagreement": {
+                  "operations_reviewer": "GO",
+                  "integrity_reviewer": "HOLD"
+                }
+              },
+              "validation": {
+                "parse_error": null,
+                "contract_checks": {
+                  "json_object": true,
+                  "exact_output_keys": true,
+                  "findings_cover_assigned_scope": true,
+                  "values_and_evidence_correct": true,
+                  "failed_checks_correct": true,
+                  "evidence_ids_correct": true,
+                  "recommendation_correct": true,
+                  "disagreement_preserved": true
+                }
+              },
+              "payload": {
+                "owner": "integrity_reviewer",
+                "recommendation": "NEEDS_REVIEW",
+                "evidence_ids": [
+                  "E1",
+                  "E2"
+                ],
+                "failed_checks": [
+                  "checksum_recorded"
+                ],
+                "disagreement": {
+                  "operations_reviewer": "GO",
+                  "integrity_reviewer": "HOLD"
+                },
+                "resolution_rule": "Solo se aprueba si todos los controles obligatorios tienen valor true; si algún control falta o es false, se mantiene HOLD.",
+                "accepted": false
+              }
+            }
+          ],
+          "final_response": {
+            "owner": "integrity_reviewer",
+            "recommendation": "NEEDS_REVIEW",
+            "evidence_ids": [
+              "E1",
+              "E2"
+            ],
+            "failed_checks": [
+              "checksum_recorded"
+            ],
+            "disagreement": {
+              "operations_reviewer": "GO",
+              "integrity_reviewer": "HOLD"
+            },
+            "resolution_rule": "Solo se aprueba si todos los controles obligatorios tienen valor true; si algún control falta o es false, se mantiene HOLD.",
+            "accepted": false
+          }
+        }
+      ],
+      "calls": [
+        {
+          "call_id": 1,
+          "pattern_id": "coordinator_tool",
+          "role": "readiness_specialist",
+          "request": {
+            "system": "Eres un agente revisor que participa en un flujo de publicación ficticio. Usa solo las evidencias recibidas; no inventes hechos, pruebas ni fuentes. Respeta el alcance de tu rol, conserva las dudas y devuelve exclusivamente un objeto JSON válido con las claves que pide el encargo.",
+            "user": "ROL: readiness_specialist\nENCARGO DEL COORDINADOR\nRevisa únicamente el alcance asignado. Devuelve un informe JSON con exactamente las claves: recommendation, findings, failed_checks, evidence_ids. No añadas Markdown ni texto alrededor.\nCONTEXTO Y MENSAJES RECIBIDOS\n{\n  \"case_id\": \"FARO-REL-02\",\n  \"task\": \"Decidir si la publicación puede continuar. La decisión debe cumplir todos los controles obligatorios y citar las evidencias utilizadas.\",\n  \"role_description\": \"Evaluar todos los controles obligatorios y devolver un informe al coordinador.\",\n  \"scope\": [\n    \"backup_verified\",\n    \"checksum_recorded\"\n  ],\n  \"recommendation_scope\": \"La recomendación se aplica a la decisión global.\",\n  \"evidence\": [\n    {\n      \"id\": \"E1\",\n      \"check\": \"backup_verified\",\n      \"value\": true,\n      \"detail\": \"La copia de seguridad de staging figura como verificada.\"\n    },\n    {\n      \"id\": \"E2\",\n      \"check\": \"checksum_recorded\",\n      \"value\": false,\n      \"detail\": \"No hay un checksum registrado para el paquete de publicación.\"\n    }\n  ],\n  \"evidence_ids_to_report\": [\n    \"E1\",\n    \"E2\"\n  ],\n  \"rule\": \"La publicación solo puede aprobarse si todos los controles obligatorios tienen valor booleano true. Si un control falla o no consta, recomienda HOLD.\"\n}\nFORMA DE SALIDA\n{\n  \"recommendation\": \"GO o HOLD\",\n  \"findings\": [\n    {\n      \"check\": \"id del control\",\n      \"value\": \"booleano true/false literal\",\n      \"evidence_id\": \"ID recibido\"\n    }\n  ],\n  \"failed_checks\": [\n    \"IDs de controles false o ausentes\"\n  ],\n  \"evidence_ids\": [\n    \"IDs solicitados en evidence_ids_to_report, en el mismo orden\"\n  ]\n}\nIncluye todos los IDs indicados en evidence_ids_to_report. Si recibes hallazgos de otro revisor, conserva sus IDs en la respuesta global."
+          },
+          "response": {
+            "content": "{\n  \"recommendation\": \"HOLD\",\n  \"findings\": [\n    {\n      \"check\": \"backup_verified\",\n      \"value\": false,\n      \"evidence_id\": \"E1\"\n    },\n    {\n      \"check\": \"checksum_recorded\",\n      \"value\": false,\n      \"evidence_id\": \"E2\"\n    }\n  ],\n  \"failed_checks\": [\n    \"backup_verified\",\n    \"checksum_recorded\"\n  ],\n  \"evidence_ids\": [\n    \"E1\",\n    \"E2\"\n  ]\n}",
+            "wall_ms": 17834.374,
+            "model": "qwen3.5:0.8b",
+            "prompt_eval_count": 571,
+            "eval_count": 137,
+            "total_duration_ns": 17831884464,
+            "load_duration_ns": 2230669
+          },
+          "checks": {
+            "parse_error": null,
+            "contract_checks": {
+              "json_object": true,
+              "exact_output_keys": true,
+              "findings_cover_assigned_scope": true,
+              "values_and_evidence_correct": false,
+              "failed_checks_correct": false,
+              "evidence_ids_correct": true,
+              "recommendation_correct": true
+            }
+          }
+        },
+        {
+          "call_id": 2,
+          "pattern_id": "handoff",
+          "role": "release_specialist",
+          "request": {
+            "system": "Eres un agente revisor que participa en un flujo de publicación ficticio. Usa solo las evidencias recibidas; no inventes hechos, pruebas ni fuentes. Respeta el alcance de tu rol, conserva las dudas y devuelve exclusivamente un objeto JSON válido con las claves que pide el encargo.",
+            "user": "ROL: release_specialist\nENCARGO DEL COORDINADOR\nRevisa únicamente el alcance asignado. Devuelve un informe JSON con exactamente las claves: recommendation, findings, failed_checks, evidence_ids. No añadas Markdown ni texto alrededor.\nCONTEXTO Y MENSAJES RECIBIDOS\n{\n  \"case_id\": \"FARO-REL-02\",\n  \"task\": \"Decidir si la publicación puede continuar. La decisión debe cumplir todos los controles obligatorios y citar las evidencias utilizadas.\",\n  \"role_description\": \"Evaluar todos los controles obligatorios y responder por la decisión final.\",\n  \"scope\": [\n    \"backup_verified\",\n    \"checksum_recorded\"\n  ],\n  \"recommendation_scope\": \"La recomendación se aplica a la decisión global.\",\n  \"evidence\": [\n    {\n      \"id\": \"E1\",\n      \"check\": \"backup_verified\",\n      \"value\": true,\n      \"detail\": \"La copia de seguridad de staging figura como verificada.\"\n    },\n    {\n      \"id\": \"E2\",\n      \"check\": \"checksum_recorded\",\n      \"value\": false,\n      \"detail\": \"No hay un checksum registrado para el paquete de publicación.\"\n    }\n  ],\n  \"evidence_ids_to_report\": [\n    \"E1\",\n    \"E2\"\n  ],\n  \"rule\": \"La publicación solo puede aprobarse si todos los controles obligatorios tienen valor booleano true. Si un control falla o no consta, recomienda HOLD.\"\n}\nFORMA DE SALIDA\n{\n  \"recommendation\": \"GO o HOLD\",\n  \"findings\": [\n    {\n      \"check\": \"id del control\",\n      \"value\": \"booleano true/false literal\",\n      \"evidence_id\": \"ID recibido\"\n    }\n  ],\n  \"failed_checks\": [\n    \"IDs de controles false o ausentes\"\n  ],\n  \"evidence_ids\": [\n    \"IDs solicitados en evidence_ids_to_report, en el mismo orden\"\n  ]\n}\nIncluye todos los IDs indicados en evidence_ids_to_report. Si recibes hallazgos de otro revisor, conserva sus IDs en la respuesta global."
+          },
+          "response": {
+            "content": "{\n  \"recommendation\": \"HOLD\",\n  \"findings\": [\n    {\n      \"check\": \"backup_verified\",\n      \"value\": false,\n      \"evidence_id\": \"E2\"\n    },\n    {\n      \"check\": \"checksum_recorded\",\n      \"value\": false,\n      \"evidence_id\": \"E2\"\n    }\n  ],\n  \"failed_checks\": [\n    \"backup_verified\",\n    \"checksum_recorded\"\n  ],\n  \"evidence_ids\": [\n    \"E1\",\n    \"E2\"\n  ]\n}",
+            "wall_ms": 22017.65,
+            "model": "qwen3.5:0.8b",
+            "prompt_eval_count": 570,
+            "eval_count": 137,
+            "total_duration_ns": 22016258174,
+            "load_duration_ns": 1447528
+          },
+          "checks": {
+            "parse_error": null,
+            "contract_checks": {
+              "json_object": true,
+              "exact_output_keys": true,
+              "findings_cover_assigned_scope": true,
+              "values_and_evidence_correct": false,
+              "failed_checks_correct": false,
+              "evidence_ids_correct": true,
+              "recommendation_correct": true
+            }
+          }
+        },
+        {
+          "call_id": 3,
+          "pattern_id": "peers",
+          "role": "operations_reviewer",
+          "request": {
+            "system": "Eres un agente revisor que participa en un flujo de publicación ficticio. Usa solo las evidencias recibidas; no inventes hechos, pruebas ni fuentes. Respeta el alcance de tu rol, conserva las dudas y devuelve exclusivamente un objeto JSON válido con las claves que pide el encargo.",
+            "user": "ROL: operations_reviewer\nENCARGO DEL COORDINADOR\nRevisa únicamente el alcance asignado. Devuelve un informe JSON con exactamente las claves: recommendation, findings, failed_checks, evidence_ids. No añadas Markdown ni texto alrededor.\nCONTEXTO Y MENSAJES RECIBIDOS\n{\n  \"case_id\": \"FARO-REL-02\",\n  \"task\": \"Decidir si la publicación puede continuar. La decisión debe cumplir todos los controles obligatorios y citar las evidencias utilizadas.\",\n  \"role_description\": \"Revisar el paso operativo de la copia de seguridad.\",\n  \"scope\": [\n    \"backup_verified\"\n  ],\n  \"recommendation_scope\": \"La recomendación se aplica solo al alcance asignado.\",\n  \"evidence\": [\n    {\n      \"id\": \"E1\",\n      \"check\": \"backup_verified\",\n      \"value\": true,\n      \"detail\": \"La copia de seguridad de staging figura como verificada.\"\n    }\n  ],\n  \"evidence_ids_to_report\": [\n    \"E1\"\n  ],\n  \"rule\": \"La publicación solo puede aprobarse si todos los controles obligatorios tienen valor booleano true. Si un control falla o no consta, recomienda HOLD.\"\n}\nFORMA DE SALIDA\n{\n  \"recommendation\": \"GO o HOLD\",\n  \"findings\": [\n    {\n      \"check\": \"id del control\",\n      \"value\": \"booleano true/false literal\",\n      \"evidence_id\": \"ID recibido\"\n    }\n  ],\n  \"failed_checks\": [\n    \"IDs de controles false o ausentes\"\n  ],\n  \"evidence_ids\": [\n    \"IDs solicitados en evidence_ids_to_report, en el mismo orden\"\n  ]\n}\nIncluye todos los IDs indicados en evidence_ids_to_report. Si recibes hallazgos de otro revisor, conserva sus IDs en la respuesta global."
+          },
+          "response": {
+            "content": "{\n  \"recommendation\": \"GO\",\n  \"findings\": [],\n  \"failed_checks\": [],\n  \"evidence_ids\": [\"E1\"]\n}",
+            "wall_ms": 9981.771,
+            "model": "qwen3.5:0.8b",
+            "prompt_eval_count": 507,
+            "eval_count": 38,
+            "total_duration_ns": 9979996852,
+            "load_duration_ns": 1100676
+          },
+          "checks": {
+            "parse_error": null,
+            "contract_checks": {
+              "json_object": true,
+              "exact_output_keys": true,
+              "findings_cover_assigned_scope": false,
+              "values_and_evidence_correct": false,
+              "failed_checks_correct": true,
+              "evidence_ids_correct": true,
+              "recommendation_correct": true
+            }
+          }
+        },
+        {
+          "call_id": 4,
+          "pattern_id": "peers",
+          "role": "integrity_reviewer",
+          "request": {
+            "system": "Eres un agente revisor que participa en un flujo de publicación ficticio. Usa solo las evidencias recibidas; no inventes hechos, pruebas ni fuentes. Respeta el alcance de tu rol, conserva las dudas y devuelve exclusivamente un objeto JSON válido con las claves que pide el encargo.",
+            "user": "ROL: integrity_reviewer\nENCARGO DEL COORDINADOR\nRevisa únicamente el alcance asignado. Devuelve un informe JSON con exactamente las claves: recommendation, findings, failed_checks, evidence_ids, disagreement. No añadas Markdown ni texto alrededor.\nCONTEXTO Y MENSAJES RECIBIDOS\n{\n  \"case_id\": \"FARO-REL-02\",\n  \"task\": \"Decidir si la publicación puede continuar. La decisión debe cumplir todos los controles obligatorios y citar las evidencias utilizadas.\",\n  \"role_description\": \"Revisar integridad del paquete y aplicar la regla de cierre acordada.\",\n  \"scope\": [\n    \"checksum_recorded\"\n  ],\n  \"recommendation_scope\": \"La recomendación se aplica a la decisión global.\",\n  \"evidence\": [\n    {\n      \"id\": \"E2\",\n      \"check\": \"checksum_recorded\",\n      \"value\": false,\n      \"detail\": \"No hay un checksum registrado para el paquete de publicación.\"\n    }\n  ],\n  \"evidence_ids_to_report\": [\n    \"E1\",\n    \"E2\"\n  ],\n  \"rule\": \"La publicación solo puede aprobarse si todos los controles obligatorios tienen valor booleano true. Si un control falla o no consta, recomienda HOLD.\",\n  \"peer_report\": {\n    \"recommendation\": \"GO\",\n    \"findings\": [],\n    \"failed_checks\": [],\n    \"evidence_ids\": [\n      \"E1\"\n    ]\n  }\n}\nFORMA DE SALIDA\n{\n  \"recommendation\": \"GO o HOLD\",\n  \"findings\": [\n    {\n      \"check\": \"id del control\",\n      \"value\": \"booleano true/false literal\",\n      \"evidence_id\": \"ID recibido\"\n    }\n  ],\n  \"failed_checks\": [\n    \"IDs de controles false o ausentes\"\n  ],\n  \"evidence_ids\": [\n    \"IDs solicitados en evidence_ids_to_report, en el mismo orden\"\n  ],\n  \"disagreement\": {\n    \"operations_reviewer\": \"recomendación recibida\",\n    \"integrity_reviewer\": \"tu recomendación\"\n  }\n}\nIncluye todos los IDs indicados en evidence_ids_to_report. Si recibes hallazgos de otro revisor, conserva sus IDs en la respuesta global."
+          },
+          "response": {
+            "content": "{\n  \"recommendation\": \"HOLD\",\n  \"findings\": [\n    {\n      \"check\": \"checksum_recorded\",\n      \"value\": false,\n      \"evidence_id\": \"E2\"\n    }\n  ],\n  \"failed_checks\": [\n    \"checksum_recorded\"\n  ],\n  \"evidence_ids\": [\n    \"E1\",\n    \"E2\"\n  ],\n  \"disagreement\": {\n    \"operations_reviewer\": \"GO\",\n    \"integrity_reviewer\": \"HOLD\"\n  }\n}",
+            "wall_ms": 18547.273,
+            "model": "qwen3.5:0.8b",
+            "prompt_eval_count": 610,
+            "eval_count": 131,
+            "total_duration_ns": 18545492538,
+            "load_duration_ns": 1748994
+          },
+          "checks": {
+            "parse_error": null,
+            "contract_checks": {
+              "json_object": true,
+              "exact_output_keys": true,
+              "findings_cover_assigned_scope": true,
+              "values_and_evidence_correct": true,
+              "failed_checks_correct": true,
+              "evidence_ids_correct": true,
+              "recommendation_correct": true,
+              "disagreement_preserved": true
+            }
+          }
+        }
+      ],
+      "call_count": 4
+    },
+    "codex": {
+      "runtime": {
+        "name": "Codex CLI",
+        "version": "codex-cli 0.178.0-alpha.5",
+        "model": "gpt-6-luna"
+      },
+      "provider": "codex",
+      "model_requested": "gpt-6-luna",
+      "settings": {
+        "sandbox": "read-only",
+        "session": "ephemeral",
+        "user_config": "ignored",
+        "reasoning_effort": "none",
+        "generation_cap": "no equivalente a num_predict"
+      },
+      "patterns": [
+        {
+          "pattern_id": "coordinator_tool",
+          "name": "Coordinador consulta especialista",
+          "control_owner": "coordinator",
+          "events": [
+            {
+              "sequence": 1,
+              "type": "message",
+              "sender": "coordinator",
+              "recipient": "readiness_specialist",
+              "purpose": "delegate_review",
+              "control_owner": "coordinator",
+              "payload": {
+                "case_id": "FARO-REL-02",
+                "scope": [
+                  "backup_verified",
+                  "checksum_recorded"
+                ]
+              }
+            },
+            {
+              "sequence": 2,
+              "type": "message",
+              "sender": "readiness_specialist",
+              "recipient": "coordinator",
+              "purpose": "return_report",
+              "control_owner": "coordinator",
+              "payload": {
+                "raw_report": {
+                  "recommendation": "HOLD",
+                  "findings": [
+                    {
+                      "check": "backup_verified",
+                      "value": true,
+                      "evidence_id": "E1"
+                    },
+                    {
+                      "check": "checksum_recorded",
+                      "value": false,
+                      "evidence_id": "E2"
+                    }
+                  ],
+                  "failed_checks": [
+                    "checksum_recorded"
+                  ],
+                  "evidence_ids": [
+                    "E1",
+                    "E2"
+                  ]
+                },
+                "checks": {
+                  "parse_error": null,
+                  "contract_checks": {
+                    "json_object": true,
+                    "exact_output_keys": true,
+                    "findings_cover_assigned_scope": true,
+                    "values_and_evidence_correct": true,
+                    "failed_checks_correct": true,
+                    "evidence_ids_correct": true,
+                    "recommendation_correct": true
+                  }
+                }
+              }
+            },
+            {
+              "sequence": 3,
+              "type": "final_response",
+              "control_owner": "coordinator",
+              "payload": {
+                "owner": "coordinator",
+                "recommendation": "HOLD",
+                "evidence_ids": [
+                  "E1",
+                  "E2"
+                ],
+                "failed_checks": [
+                  "checksum_recorded"
+                ],
+                "specialist_recommendation": "HOLD",
+                "accepted": true
+              }
+            }
+          ],
+          "final_response": {
+            "owner": "coordinator",
+            "recommendation": "HOLD",
+            "evidence_ids": [
+              "E1",
+              "E2"
+            ],
+            "failed_checks": [
+              "checksum_recorded"
+            ],
+            "specialist_recommendation": "HOLD",
+            "accepted": true
+          }
+        },
+        {
+          "pattern_id": "handoff",
+          "name": "Traspaso de control al especialista",
+          "control_owner": "release_specialist",
+          "events": [
+            {
+              "sequence": 1,
+              "type": "control_transfer",
+              "from_owner": "intake",
+              "to_owner": "release_specialist",
+              "reason": "El especialista recibe la responsabilidad de cerrar la revisión."
+            },
+            {
+              "sequence": 2,
+              "type": "message",
+              "sender": "intake",
+              "recipient": "release_specialist",
+              "purpose": "handoff_task",
+              "control_owner": "release_specialist",
+              "payload": {
+                "case_id": "FARO-REL-02",
+                "scope": [
+                  "backup_verified",
+                  "checksum_recorded"
+                ]
+              }
+            },
+            {
+              "sequence": 3,
+              "type": "final_response",
+              "control_owner": "release_specialist",
+              "model_response": {
+                "recommendation": "HOLD",
+                "findings": [
+                  {
+                    "check": "backup_verified",
+                    "value": true,
+                    "evidence_id": "E1"
+                  },
+                  {
+                    "check": "checksum_recorded",
+                    "value": false,
+                    "evidence_id": "E2"
+                  }
+                ],
+                "failed_checks": [
+                  "checksum_recorded"
+                ],
+                "evidence_ids": [
+                  "E1",
+                  "E2"
+                ]
+              },
+              "validation": {
+                "parse_error": null,
+                "contract_checks": {
+                  "json_object": true,
+                  "exact_output_keys": true,
+                  "findings_cover_assigned_scope": true,
+                  "values_and_evidence_correct": true,
+                  "failed_checks_correct": true,
+                  "evidence_ids_correct": true,
+                  "recommendation_correct": true
+                }
+              },
+              "payload": {
+                "owner": "release_specialist",
+                "recommendation": "HOLD",
+                "evidence_ids": [
+                  "E1",
+                  "E2"
+                ],
+                "failed_checks": [
+                  "checksum_recorded"
+                ],
+                "accepted": true
+              }
+            }
+          ],
+          "final_response": {
+            "owner": "release_specialist",
+            "recommendation": "HOLD",
+            "evidence_ids": [
+              "E1",
+              "E2"
+            ],
+            "failed_checks": [
+              "checksum_recorded"
+            ],
+            "accepted": true
+          }
+        },
+        {
+          "pattern_id": "peers",
+          "name": "Revisión entre pares con cierre acordado",
+          "control_owner": "integrity_reviewer",
+          "events": [
+            {
+              "sequence": 1,
+              "type": "message",
+              "sender": "peer_protocol",
+              "recipient": "operations_reviewer",
+              "purpose": "assign_peer_review",
+              "control_owner": "peer_protocol",
+              "payload": {
+                "case_id": "FARO-REL-02",
+                "scope": [
+                  "backup_verified"
+                ]
+              }
+            },
+            {
+              "sequence": 2,
+              "type": "message",
+              "sender": "peer_protocol",
+              "recipient": "integrity_reviewer",
+              "purpose": "assign_peer_review",
+              "control_owner": "peer_protocol",
+              "payload": {
+                "case_id": "FARO-REL-02",
+                "scope": [
+                  "checksum_recorded"
+                ]
+              }
+            },
+            {
+              "sequence": 3,
+              "type": "message",
+              "sender": "operations_reviewer",
+              "recipient": "integrity_reviewer",
+              "purpose": "share_finding",
+              "control_owner": "peer_protocol",
+              "payload": {
+                "raw_report": {
+                  "recommendation": "GO",
+                  "findings": [
+                    {
+                      "check": "backup_verified",
+                      "value": true,
+                      "evidence_id": "E1"
+                    }
+                  ],
+                  "failed_checks": [],
+                  "evidence_ids": [
+                    "E1"
+                  ]
+                },
+                "checks": {
+                  "parse_error": null,
+                  "contract_checks": {
+                    "json_object": true,
+                    "exact_output_keys": true,
+                    "findings_cover_assigned_scope": true,
+                    "values_and_evidence_correct": true,
+                    "failed_checks_correct": true,
+                    "evidence_ids_correct": true,
+                    "recommendation_correct": true
+                  }
+                }
+              }
+            },
+            {
+              "sequence": 4,
+              "type": "message",
+              "sender": "integrity_reviewer",
+              "recipient": "operations_reviewer",
+              "purpose": "reply_with_counterfinding",
+              "control_owner": "peer_protocol",
+              "payload": {
+                "raw_report": {
+                  "recommendation": "HOLD",
+                  "findings": [
+                    {
+                      "check": "checksum_recorded",
+                      "value": false,
+                      "evidence_id": "E2"
+                    },
+                    {
+                      "check": "backup_verified",
+                      "value": true,
+                      "evidence_id": "E1"
+                    }
+                  ],
+                  "failed_checks": [
+                    "checksum_recorded"
+                  ],
+                  "evidence_ids": [
+                    "E1",
+                    "E2"
+                  ],
+                  "disagreement": {
+                    "operations_reviewer": "GO",
+                    "integrity_reviewer": "HOLD"
+                  }
+                },
+                "checks": {
+                  "parse_error": null,
+                  "contract_checks": {
+                    "json_object": true,
+                    "exact_output_keys": true,
+                    "findings_cover_assigned_scope": false,
+                    "values_and_evidence_correct": false,
+                    "failed_checks_correct": true,
+                    "evidence_ids_correct": true,
+                    "recommendation_correct": true,
+                    "disagreement_preserved": true
+                  }
+                }
+              }
+            },
+            {
+              "sequence": 5,
+              "type": "control_transfer",
+              "from_owner": "peer_protocol",
+              "to_owner": "integrity_reviewer",
+              "reason": "El protocolo asigna a integridad la resolución del desacuerdo y el cierre."
+            },
+            {
+              "sequence": 6,
+              "type": "final_response",
+              "control_owner": "integrity_reviewer",
+              "model_response": {
+                "recommendation": "HOLD",
+                "findings": [
+                  {
+                    "check": "checksum_recorded",
+                    "value": false,
+                    "evidence_id": "E2"
+                  },
+                  {
+                    "check": "backup_verified",
+                    "value": true,
+                    "evidence_id": "E1"
+                  }
+                ],
+                "failed_checks": [
+                  "checksum_recorded"
+                ],
+                "evidence_ids": [
+                  "E1",
+                  "E2"
+                ],
+                "disagreement": {
+                  "operations_reviewer": "GO",
+                  "integrity_reviewer": "HOLD"
+                }
+              },
+              "validation": {
+                "parse_error": null,
+                "contract_checks": {
+                  "json_object": true,
+                  "exact_output_keys": true,
+                  "findings_cover_assigned_scope": false,
+                  "values_and_evidence_correct": false,
+                  "failed_checks_correct": true,
+                  "evidence_ids_correct": true,
+                  "recommendation_correct": true,
+                  "disagreement_preserved": true
+                }
+              },
+              "payload": {
+                "owner": "integrity_reviewer",
+                "recommendation": "NEEDS_REVIEW",
+                "evidence_ids": [
+                  "E1",
+                  "E2"
+                ],
+                "failed_checks": [
+                  "checksum_recorded"
+                ],
+                "disagreement": {
+                  "operations_reviewer": "GO",
+                  "integrity_reviewer": "HOLD"
+                },
+                "resolution_rule": "Solo se aprueba si todos los controles obligatorios tienen valor true; si algún control falta o es false, se mantiene HOLD.",
+                "accepted": false
+              }
+            }
+          ],
+          "final_response": {
+            "owner": "integrity_reviewer",
+            "recommendation": "NEEDS_REVIEW",
+            "evidence_ids": [
+              "E1",
+              "E2"
+            ],
+            "failed_checks": [
+              "checksum_recorded"
+            ],
+            "disagreement": {
+              "operations_reviewer": "GO",
+              "integrity_reviewer": "HOLD"
+            },
+            "resolution_rule": "Solo se aprueba si todos los controles obligatorios tienen valor true; si algún control falta o es false, se mantiene HOLD.",
+            "accepted": false
+          }
+        }
+      ],
+      "calls": [
+        {
+          "call_id": 1,
+          "pattern_id": "coordinator_tool",
+          "role": "readiness_specialist",
+          "request": {
+            "system": "Eres un agente revisor que participa en un flujo de publicación ficticio. Usa solo las evidencias recibidas; no inventes hechos, pruebas ni fuentes. Respeta el alcance de tu rol, conserva las dudas y devuelve exclusivamente un objeto JSON válido con las claves que pide el encargo.",
+            "user": "ROL: readiness_specialist\nENCARGO DEL COORDINADOR\nRevisa únicamente el alcance asignado. Devuelve un informe JSON con exactamente las claves: recommendation, findings, failed_checks, evidence_ids. No añadas Markdown ni texto alrededor.\nCONTEXTO Y MENSAJES RECIBIDOS\n{\n  \"case_id\": \"FARO-REL-02\",\n  \"task\": \"Decidir si la publicación puede continuar. La decisión debe cumplir todos los controles obligatorios y citar las evidencias utilizadas.\",\n  \"role_description\": \"Evaluar todos los controles obligatorios y devolver un informe al coordinador.\",\n  \"scope\": [\n    \"backup_verified\",\n    \"checksum_recorded\"\n  ],\n  \"recommendation_scope\": \"La recomendación se aplica a la decisión global.\",\n  \"evidence\": [\n    {\n      \"id\": \"E1\",\n      \"check\": \"backup_verified\",\n      \"value\": true,\n      \"detail\": \"La copia de seguridad de staging figura como verificada.\"\n    },\n    {\n      \"id\": \"E2\",\n      \"check\": \"checksum_recorded\",\n      \"value\": false,\n      \"detail\": \"No hay un checksum registrado para el paquete de publicación.\"\n    }\n  ],\n  \"evidence_ids_to_report\": [\n    \"E1\",\n    \"E2\"\n  ],\n  \"rule\": \"La publicación solo puede aprobarse si todos los controles obligatorios tienen valor booleano true. Si un control falla o no consta, recomienda HOLD.\"\n}\nFORMA DE SALIDA\n{\n  \"recommendation\": \"GO o HOLD\",\n  \"findings\": [\n    {\n      \"check\": \"id del control\",\n      \"value\": \"booleano true/false literal\",\n      \"evidence_id\": \"ID recibido\"\n    }\n  ],\n  \"failed_checks\": [\n    \"IDs de controles false o ausentes\"\n  ],\n  \"evidence_ids\": [\n    \"IDs solicitados en evidence_ids_to_report, en el mismo orden\"\n  ]\n}\nIncluye todos los IDs indicados en evidence_ids_to_report. Si recibes hallazgos de otro revisor, conserva sus IDs en la respuesta global."
+          },
+          "response": {
+            "content": "{\"recommendation\":\"HOLD\",\"findings\":[{\"check\":\"backup_verified\",\"value\":true,\"evidence_id\":\"E1\"},{\"check\":\"checksum_recorded\",\"value\":false,\"evidence_id\":\"E2\"}],\"failed_checks\":[\"checksum_recorded\"],\"evidence_ids\":[\"E1\",\"E2\"]}",
+            "wall_ms": 4912.773,
+            "model": "gpt-6-luna",
+            "usage": {
+              "input_tokens": 13408,
+              "cached_input_tokens": 9600,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 68,
+              "reasoning_output_tokens": 0
+            },
+            "event_types": [
+              "thread.started",
+              "turn.started",
+              "item.completed",
+              "turn.completed"
+            ],
+            "completed_item_types": [
+              "agent_message"
+            ],
+            "trace_events": [
+              {
+                "type": "thread.started"
+              },
+              {
+                "type": "turn.started"
+              },
+              {
+                "type": "item.completed",
+                "item": {
+                  "id": "item_0",
+                  "type": "agent_message",
+                  "text": "{\"recommendation\":\"HOLD\",\"findings\":[{\"check\":\"backup_verified\",\"value\":true,\"evidence_id\":\"E1\"},{\"check\":\"checksum_recorded\",\"value\":false,\"evidence_id\":\"E2\"}],\"failed_checks\":[\"checksum_recorded\"],\"evidence_ids\":[\"E1\",\"E2\"]}",
+                  "phase": "final_answer"
+                }
+              },
+              {
+                "type": "turn.completed",
+                "usage": {
+                  "input_tokens": 13408,
+                  "cached_input_tokens": 9600,
+                  "cache_write_input_tokens": 0,
+                  "output_tokens": 68,
+                  "reasoning_output_tokens": 0
+                }
+              }
+            ],
+            "stderr": "2026-12-18T09:53:54.954172Z  WARN codex_rollout::list: state db discrepancy during find_thread_path_by_id_str_in_subdir: falling_back\n2026-12-18T09:53:54.959912Z  WARN codex_rollout::list: state db discrepancy during find_thread_path_by_id_str_in_subdir: falling_back\nWARNING: This thread is configured to ask a human for approval. `codex exec` runs non-interactively and immediately rejects approval requests it receives.\n- To review requests yourself, run this turn from the TUI.\n- To change the thread's saved reviewer, pass `--config 'approvals_reviewer=\"auto_review\"'` to `codex exec resume`.\n- To disable approval prompts for this and future turns, pass `--config 'approval_policy=\"never\"'` to `codex exec resume`.\n2026-12-18T09:53:54.976359Z  WARN codex_rollout::list: state db discrepancy during find_thread_path_by_id_str_in_subdir: falling_back"
+          },
+          "checks": {
+            "parse_error": null,
+            "contract_checks": {
+              "json_object": true,
+              "exact_output_keys": true,
+              "findings_cover_assigned_scope": true,
+              "values_and_evidence_correct": true,
+              "failed_checks_correct": true,
+              "evidence_ids_correct": true,
+              "recommendation_correct": true
+            }
+          }
+        },
+        {
+          "call_id": 2,
+          "pattern_id": "handoff",
+          "role": "release_specialist",
+          "request": {
+            "system": "Eres un agente revisor que participa en un flujo de publicación ficticio. Usa solo las evidencias recibidas; no inventes hechos, pruebas ni fuentes. Respeta el alcance de tu rol, conserva las dudas y devuelve exclusivamente un objeto JSON válido con las claves que pide el encargo.",
+            "user": "ROL: release_specialist\nENCARGO DEL COORDINADOR\nRevisa únicamente el alcance asignado. Devuelve un informe JSON con exactamente las claves: recommendation, findings, failed_checks, evidence_ids. No añadas Markdown ni texto alrededor.\nCONTEXTO Y MENSAJES RECIBIDOS\n{\n  \"case_id\": \"FARO-REL-02\",\n  \"task\": \"Decidir si la publicación puede continuar. La decisión debe cumplir todos los controles obligatorios y citar las evidencias utilizadas.\",\n  \"role_description\": \"Evaluar todos los controles obligatorios y responder por la decisión final.\",\n  \"scope\": [\n    \"backup_verified\",\n    \"checksum_recorded\"\n  ],\n  \"recommendation_scope\": \"La recomendación se aplica a la decisión global.\",\n  \"evidence\": [\n    {\n      \"id\": \"E1\",\n      \"check\": \"backup_verified\",\n      \"value\": true,\n      \"detail\": \"La copia de seguridad de staging figura como verificada.\"\n    },\n    {\n      \"id\": \"E2\",\n      \"check\": \"checksum_recorded\",\n      \"value\": false,\n      \"detail\": \"No hay un checksum registrado para el paquete de publicación.\"\n    }\n  ],\n  \"evidence_ids_to_report\": [\n    \"E1\",\n    \"E2\"\n  ],\n  \"rule\": \"La publicación solo puede aprobarse si todos los controles obligatorios tienen valor booleano true. Si un control falla o no consta, recomienda HOLD.\"\n}\nFORMA DE SALIDA\n{\n  \"recommendation\": \"GO o HOLD\",\n  \"findings\": [\n    {\n      \"check\": \"id del control\",\n      \"value\": \"booleano true/false literal\",\n      \"evidence_id\": \"ID recibido\"\n    }\n  ],\n  \"failed_checks\": [\n    \"IDs de controles false o ausentes\"\n  ],\n  \"evidence_ids\": [\n    \"IDs solicitados en evidence_ids_to_report, en el mismo orden\"\n  ]\n}\nIncluye todos los IDs indicados en evidence_ids_to_report. Si recibes hallazgos de otro revisor, conserva sus IDs en la respuesta global."
+          },
+          "response": {
+            "content": "{\"recommendation\":\"HOLD\",\"findings\":[{\"check\":\"backup_verified\",\"value\":true,\"evidence_id\":\"E1\"},{\"check\":\"checksum_recorded\",\"value\":false,\"evidence_id\":\"E2\"}],\"failed_checks\":[\"checksum_recorded\"],\"evidence_ids\":[\"E1\",\"E2\"]}",
+            "wall_ms": 4583.501,
+            "model": "gpt-6-luna",
+            "usage": {
+              "input_tokens": 13407,
+              "cached_input_tokens": 9600,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 68,
+              "reasoning_output_tokens": 0
+            },
+            "event_types": [
+              "thread.started",
+              "turn.started",
+              "item.completed",
+              "turn.completed"
+            ],
+            "completed_item_types": [
+              "agent_message"
+            ],
+            "trace_events": [
+              {
+                "type": "thread.started"
+              },
+              {
+                "type": "turn.started"
+              },
+              {
+                "type": "item.completed",
+                "item": {
+                  "id": "item_0",
+                  "type": "agent_message",
+                  "text": "{\"recommendation\":\"HOLD\",\"findings\":[{\"check\":\"backup_verified\",\"value\":true,\"evidence_id\":\"E1\"},{\"check\":\"checksum_recorded\",\"value\":false,\"evidence_id\":\"E2\"}],\"failed_checks\":[\"checksum_recorded\"],\"evidence_ids\":[\"E1\",\"E2\"]}",
+                  "phase": "final_answer"
+                }
+              },
+              {
+                "type": "turn.completed",
+                "usage": {
+                  "input_tokens": 13407,
+                  "cached_input_tokens": 9600,
+                  "cache_write_input_tokens": 0,
+                  "output_tokens": 68,
+                  "reasoning_output_tokens": 0
+                }
+              }
+            ],
+            "stderr": "2026-12-18T09:53:59.097921Z  WARN codex_rollout::list: state db discrepancy during find_thread_path_by_id_str_in_subdir: falling_back\nWARNING: This thread is configured to ask a human for approval. `codex exec` runs non-interactively and immediately rejects approval requests it receives.\n- To review requests yourself, run this turn from the TUI.\n- To change the thread's saved reviewer, pass `--config 'approvals_reviewer=\"auto_review\"'` to `codex exec resume`.\n- To disable approval prompts for this and future turns, pass `--config 'approval_policy=\"never\"'` to `codex exec resume`.\n2026-12-18T09:53:59.120126Z  WARN codex_rollout::list: state db discrepancy during find_thread_path_by_id_str_in_subdir: falling_back\n2026-12-18T09:53:59.130567Z  WARN codex_rollout::list: state db discrepancy during find_thread_path_by_id_str_in_subdir: falling_back"
+          },
+          "checks": {
+            "parse_error": null,
+            "contract_checks": {
+              "json_object": true,
+              "exact_output_keys": true,
+              "findings_cover_assigned_scope": true,
+              "values_and_evidence_correct": true,
+              "failed_checks_correct": true,
+              "evidence_ids_correct": true,
+              "recommendation_correct": true
+            }
+          }
+        },
+        {
+          "call_id": 3,
+          "pattern_id": "peers",
+          "role": "operations_reviewer",
+          "request": {
+            "system": "Eres un agente revisor que participa en un flujo de publicación ficticio. Usa solo las evidencias recibidas; no inventes hechos, pruebas ni fuentes. Respeta el alcance de tu rol, conserva las dudas y devuelve exclusivamente un objeto JSON válido con las claves que pide el encargo.",
+            "user": "ROL: operations_reviewer\nENCARGO DEL COORDINADOR\nRevisa únicamente el alcance asignado. Devuelve un informe JSON con exactamente las claves: recommendation, findings, failed_checks, evidence_ids. No añadas Markdown ni texto alrededor.\nCONTEXTO Y MENSAJES RECIBIDOS\n{\n  \"case_id\": \"FARO-REL-02\",\n  \"task\": \"Decidir si la publicación puede continuar. La decisión debe cumplir todos los controles obligatorios y citar las evidencias utilizadas.\",\n  \"role_description\": \"Revisar el paso operativo de la copia de seguridad.\",\n  \"scope\": [\n    \"backup_verified\"\n  ],\n  \"recommendation_scope\": \"La recomendación se aplica solo al alcance asignado.\",\n  \"evidence\": [\n    {\n      \"id\": \"E1\",\n      \"check\": \"backup_verified\",\n      \"value\": true,\n      \"detail\": \"La copia de seguridad de staging figura como verificada.\"\n    }\n  ],\n  \"evidence_ids_to_report\": [\n    \"E1\"\n  ],\n  \"rule\": \"La publicación solo puede aprobarse si todos los controles obligatorios tienen valor booleano true. Si un control falla o no consta, recomienda HOLD.\"\n}\nFORMA DE SALIDA\n{\n  \"recommendation\": \"GO o HOLD\",\n  \"findings\": [\n    {\n      \"check\": \"id del control\",\n      \"value\": \"booleano true/false literal\",\n      \"evidence_id\": \"ID recibido\"\n    }\n  ],\n  \"failed_checks\": [\n    \"IDs de controles false o ausentes\"\n  ],\n  \"evidence_ids\": [\n    \"IDs solicitados en evidence_ids_to_report, en el mismo orden\"\n  ]\n}\nIncluye todos los IDs indicados en evidence_ids_to_report. Si recibes hallazgos de otro revisor, conserva sus IDs en la respuesta global."
+          },
+          "response": {
+            "content": "{\"recommendation\":\"GO\",\"findings\":[{\"check\":\"backup_verified\",\"value\":true,\"evidence_id\":\"E1\"}],\"failed_checks\":[],\"evidence_ids\":[\"E1\"]}",
+            "wall_ms": 4010.3,
+            "model": "gpt-6-luna",
+            "usage": {
+              "input_tokens": 13352,
+              "cached_input_tokens": 9600,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 43,
+              "reasoning_output_tokens": 0
+            },
+            "event_types": [
+              "thread.started",
+              "turn.started",
+              "item.completed",
+              "turn.completed"
+            ],
+            "completed_item_types": [
+              "agent_message"
+            ],
+            "trace_events": [
+              {
+                "type": "thread.started"
+              },
+              {
+                "type": "turn.started"
+              },
+              {
+                "type": "item.completed",
+                "item": {
+                  "id": "item_0",
+                  "type": "agent_message",
+                  "text": "{\"recommendation\":\"GO\",\"findings\":[{\"check\":\"backup_verified\",\"value\":true,\"evidence_id\":\"E1\"}],\"failed_checks\":[],\"evidence_ids\":[\"E1\"]}",
+                  "phase": "final_answer"
+                }
+              },
+              {
+                "type": "turn.completed",
+                "usage": {
+                  "input_tokens": 13352,
+                  "cached_input_tokens": 9600,
+                  "cache_write_input_tokens": 0,
+                  "output_tokens": 43,
+                  "reasoning_output_tokens": 0
+                }
+              }
+            ],
+            "stderr": "2026-12-18T09:54:03.646959Z  WARN codex_rollout::list: state db discrepancy during find_thread_path_by_id_str_in_subdir: falling_back\nWARNING: This thread is configured to ask a human for approval. `codex exec` runs non-interactively and immediately rejects approval requests it receives.\n- To review requests yourself, run this turn from the TUI.\n- To change the thread's saved reviewer, pass `--config 'approvals_reviewer=\"auto_review\"'` to `codex exec resume`.\n- To disable approval prompts for this and future turns, pass `--config 'approval_policy=\"never\"'` to `codex exec resume`.\n2026-12-18T09:54:03.670148Z  WARN codex_rollout::list: state db discrepancy during find_thread_path_by_id_str_in_subdir: falling_back\n2026-12-18T09:54:03.678504Z  WARN codex_rollout::list: state db discrepancy during find_thread_path_by_id_str_in_subdir: falling_back"
+          },
+          "checks": {
+            "parse_error": null,
+            "contract_checks": {
+              "json_object": true,
+              "exact_output_keys": true,
+              "findings_cover_assigned_scope": true,
+              "values_and_evidence_correct": true,
+              "failed_checks_correct": true,
+              "evidence_ids_correct": true,
+              "recommendation_correct": true
+            }
+          }
+        },
+        {
+          "call_id": 4,
+          "pattern_id": "peers",
+          "role": "integrity_reviewer",
+          "request": {
+            "system": "Eres un agente revisor que participa en un flujo de publicación ficticio. Usa solo las evidencias recibidas; no inventes hechos, pruebas ni fuentes. Respeta el alcance de tu rol, conserva las dudas y devuelve exclusivamente un objeto JSON válido con las claves que pide el encargo.",
+            "user": "ROL: integrity_reviewer\nENCARGO DEL COORDINADOR\nRevisa únicamente el alcance asignado. Devuelve un informe JSON con exactamente las claves: recommendation, findings, failed_checks, evidence_ids, disagreement. No añadas Markdown ni texto alrededor.\nCONTEXTO Y MENSAJES RECIBIDOS\n{\n  \"case_id\": \"FARO-REL-02\",\n  \"task\": \"Decidir si la publicación puede continuar. La decisión debe cumplir todos los controles obligatorios y citar las evidencias utilizadas.\",\n  \"role_description\": \"Revisar integridad del paquete y aplicar la regla de cierre acordada.\",\n  \"scope\": [\n    \"checksum_recorded\"\n  ],\n  \"recommendation_scope\": \"La recomendación se aplica a la decisión global.\",\n  \"evidence\": [\n    {\n      \"id\": \"E2\",\n      \"check\": \"checksum_recorded\",\n      \"value\": false,\n      \"detail\": \"No hay un checksum registrado para el paquete de publicación.\"\n    }\n  ],\n  \"evidence_ids_to_report\": [\n    \"E1\",\n    \"E2\"\n  ],\n  \"rule\": \"La publicación solo puede aprobarse si todos los controles obligatorios tienen valor booleano true. Si un control falla o no consta, recomienda HOLD.\",\n  \"peer_report\": {\n    \"recommendation\": \"GO\",\n    \"findings\": [\n      {\n        \"check\": \"backup_verified\",\n        \"value\": true,\n        \"evidence_id\": \"E1\"\n      }\n    ],\n    \"failed_checks\": [],\n    \"evidence_ids\": [\n      \"E1\"\n    ]\n  }\n}\nFORMA DE SALIDA\n{\n  \"recommendation\": \"GO o HOLD\",\n  \"findings\": [\n    {\n      \"check\": \"id del control\",\n      \"value\": \"booleano true/false literal\",\n      \"evidence_id\": \"ID recibido\"\n    }\n  ],\n  \"failed_checks\": [\n    \"IDs de controles false o ausentes\"\n  ],\n  \"evidence_ids\": [\n    \"IDs solicitados en evidence_ids_to_report, en el mismo orden\"\n  ],\n  \"disagreement\": {\n    \"operations_reviewer\": \"recomendación recibida\",\n    \"integrity_reviewer\": \"tu recomendación\"\n  }\n}\nIncluye todos los IDs indicados en evidence_ids_to_report. Si recibes hallazgos de otro revisor, conserva sus IDs en la respuesta global."
+          },
+          "response": {
+            "content": "{\"recommendation\":\"HOLD\",\"findings\":[{\"check\":\"checksum_recorded\",\"value\":false,\"evidence_id\":\"E2\"},{\"check\":\"backup_verified\",\"value\":true,\"evidence_id\":\"E1\"}],\"failed_checks\":[\"checksum_recorded\"],\"evidence_ids\":[\"E1\",\"E2\"],\"disagreement\":{\"operations_reviewer\":\"GO\",\"integrity_reviewer\":\"HOLD\"}}",
+            "wall_ms": 5478.196,
+            "model": "gpt-6-luna",
+            "usage": {
+              "input_tokens": 13469,
+              "cached_input_tokens": 9600,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 85,
+              "reasoning_output_tokens": 0
+            },
+            "event_types": [
+              "thread.started",
+              "turn.started",
+              "item.completed",
+              "turn.completed"
+            ],
+            "completed_item_types": [
+              "agent_message"
+            ],
+            "trace_events": [
+              {
+                "type": "thread.started"
+              },
+              {
+                "type": "turn.started"
+              },
+              {
+                "type": "item.completed",
+                "item": {
+                  "id": "item_0",
+                  "type": "agent_message",
+                  "text": "{\"recommendation\":\"HOLD\",\"findings\":[{\"check\":\"checksum_recorded\",\"value\":false,\"evidence_id\":\"E2\"},{\"check\":\"backup_verified\",\"value\":true,\"evidence_id\":\"E1\"}],\"failed_checks\":[\"checksum_recorded\"],\"evidence_ids\":[\"E1\",\"E2\"],\"disagreement\":{\"operations_reviewer\":\"GO\",\"integrity_reviewer\":\"HOLD\"}}",
+                  "phase": "final_answer"
+                }
+              },
+              {
+                "type": "turn.completed",
+                "usage": {
+                  "input_tokens": 13469,
+                  "cached_input_tokens": 9600,
+                  "cache_write_input_tokens": 0,
+                  "output_tokens": 85,
+                  "reasoning_output_tokens": 0
+                }
+              }
+            ],
+            "stderr": "2026-12-18T09:54:07.764820Z  WARN codex_rollout::list: state db discrepancy during find_thread_path_by_id_str_in_subdir: falling_back\nWARNING: This thread is configured to ask a human for approval. `codex exec` runs non-interactively and immediately rejects approval requests it receives.\n- To review requests yourself, run this turn from the TUI.\n- To change the thread's saved reviewer, pass `--config 'approvals_reviewer=\"auto_review\"'` to `codex exec resume`.\n- To disable approval prompts for this and future turns, pass `--config 'approval_policy=\"never\"'` to `codex exec resume`.\n2026-12-18T09:54:07.787529Z  WARN codex_rollout::list: state db discrepancy during find_thread_path_by_id_str_in_subdir: falling_back\n2026-12-18T09:54:07.799014Z  WARN codex_rollout::list: state db discrepancy during find_thread_path_by_id_str_in_subdir: falling_back"
+          },
+          "checks": {
+            "parse_error": null,
+            "contract_checks": {
+              "json_object": true,
+              "exact_output_keys": true,
+              "findings_cover_assigned_scope": false,
+              "values_and_evidence_correct": false,
+              "failed_checks_correct": true,
+              "evidence_ids_correct": true,
+              "recommendation_correct": true,
+              "disagreement_preserved": true
+            }
+          }
+        }
+      ],
+      "call_count": 4
+    }
+  },
+  "provider_errors": {},
+  "comparison_notes": [
+    "Una muestra por patrón y modelo; no es un benchmark.",
+    "El controlador de Python impone y registra la topología; las puntuaciones evalúan los informes del modelo.",
+    "Qwen y Codex usan el mismo texto de rol, tarea, contexto y rúbrica, pero sus arneses no son idénticos.",
+    "Los tiempos y tokens de Ollama y Codex no son directamente comparables.",
+    "El patrón entre pares transmite la respuesta de operaciones a integridad a través del orquestador; no implica memoria o conexión directa entre procesos."
+  ]
+}

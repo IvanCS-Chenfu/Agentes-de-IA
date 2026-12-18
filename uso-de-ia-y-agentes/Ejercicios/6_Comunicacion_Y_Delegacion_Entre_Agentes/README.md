@@ -101,6 +101,47 @@ python3 uso-de-ia-y-agentes/Ejercicios/6_Comunicacion_Y_Delegacion_Entre_Agentes
 
 El primer comando verifica los invariantes sin escribir resultados; el segundo crea o reemplaza el JSON de trazas junto al programa. En el patrón entre pares, el revisor operativo recomienda `GO` dentro de su alcance y el revisor de integridad observa que falta el checksum. La regla común exige que ambos controles pasen, por lo que la decisión final es `HOLD` y conserva el desacuerdo original.
 
+### Comparación emparejada Qwen/Codex
+
+`2_comparar_topologias_modelos.py` somete los mismos tres patrones y el mismo caso `FARO-REL-02` a Qwen y Codex. Un único orquestador externo en Python prepara los mensajes de rol, entrega explícitamente a cada llamada los datos y hallazgos previos, registra quién conserva o recibe el control y valida las respuestas con la misma rúbrica. Se hacen cuatro llamadas secuenciales por proveedor: una para el especialista consultado, una para el especialista que recibe el *handoff* y dos para los revisores entre pares. El programa no usa subagentes nativos de Codex: compara cómo responden ambos sistemas dentro de esta coordinación común.
+
+#### Preparación y ejecución
+
+- Python 3.10 o posterior; sin paquetes externos.
+- Para Qwen, Ollama y `qwen3.5:0.8b` ya instalados. No se descargan modelos automáticamente. Desde la raíz de `repo/`, si se usa el almacén local del proyecto, inicia Ollama en una terminal:
+
+  ```bash
+  OLLAMA_MODELS="$PWD/modelos/almacen" OLLAMA_HOST=127.0.0.1:11434 ollama serve
+  ```
+
+- Para Codex, Codex CLI instalado y autenticado. La prueba registrada usa `gpt-6-luna`; cada sesión se inicia de forma efímera y con sandbox `read-only`.
+
+En otra terminal, desde la raíz de `repo/`, ejecuta las comprobaciones sin modelo y después la comparación:
+
+```bash
+python3 -m py_compile uso-de-ia-y-agentes/Ejercicios/6_Comunicacion_Y_Delegacion_Entre_Agentes/2_comparar_topologias_modelos.py
+python3 uso-de-ia-y-agentes/Ejercicios/6_Comunicacion_Y_Delegacion_Entre_Agentes/2_comparar_topologias_modelos.py --self-check
+python3 uso-de-ia-y-agentes/Ejercicios/6_Comunicacion_Y_Delegacion_Entre_Agentes/2_comparar_topologias_modelos.py --provider both --qwen-model qwen3.5:0.8b --codex-model gpt-6-luna --max-tokens 192 --timeout 120 --codex-timeout 300
+```
+
+La última orden realiza ocho llamadas en serie —cuatro por proveedor— y escribe o reemplaza `2_resultados_modelos_topologias.json`, que conserva prompts, respuestas, trazas de coordinación, validaciones y métricas que expone cada entorno. El self-check usa respuestas simuladas y no inicia Ollama ni Codex. También se puede elegir un proveedor con `--provider ollama` o `--provider codex`; esa modalidad no genera una comparación emparejada completa.
+
+#### Resultados de la ejecución registrada
+
+La muestra se ejecutó con Qwen3.5:0.8b en Ollama 0.40.21 sobre CPU, contexto 2048, temperatura 0, semilla 61, `think=false` y máximo de 192 tokens por respuesta. Codex CLI fue `0.178.0-alpha.5`, modelo `gpt-6-luna`, esfuerzo `none`, sesiones efímeras y sandbox de solo lectura. El proveedor Ollama se ejecutó primero. Una llamada por rol/patrón significa que no se estima variabilidad entre repeticiones.
+
+| Patrón | Qwen | Codex | Lectura con la rúbrica común |
+|---|---|---|---|
+| Coordinador consulta al especialista | `NEEDS_REVIEW`: marcó como falsa la copia verificada de E1 y señaló ambos controles como fallidos. | `HOLD`, aceptado: identificó E1 como verdadero y el checksum de E2 como ausente. | Codex entregó un informe que el coordinador pudo validar y sintetizar; Qwen produjo JSON válido pero con hechos incorrectos. |
+| *Handoff* al especialista | `NEEDS_REVIEW`: repitió la confusión de E1 y asignó E2 como evidencia para ambos controles. | `HOLD`, aceptado: el especialista identificó correctamente ambos controles y cerró la respuesta. | La transferencia de responsabilidad se registró en ambos casos; solo la salida de Codex cumplió el contrato factual completo. |
+| Revisión entre pares | `NEEDS_REVIEW`: operaciones devolvió `findings` vacío; integridad sí identificó E2, mantuvo `HOLD` y conservó el desacuerdo `GO`/`HOLD`. | `NEEDS_REVIEW`: operaciones produjo correctamente su hallazgo; integridad cerró en `HOLD` y conservó el desacuerdo, pero repitió el hallazgo de E1 dentro de `findings`, fuera de su alcance asignado. | La rúbrica exige hallazgos dentro del alcance declarado. La decisión global de Codex era correcta, pero el formato de su informe de cierre incumplió ese contrato. |
+
+La rúbrica estricta de alcance se mantiene: evita que un coordinador trate como propio un hallazgo no asignado sin distinguirlo del informe recibido. El revisor de cierre puede conservar el ID de evidencia del par en `evidence_ids`, como hizo Codex, pero sus elementos `findings` deben corresponder al alcance que recibió. La traza permite revisar la respuesta bruta y cada check, así que el resultado `NEEDS_REVIEW` no oculta que Codex llegó a la decisión global correcta.
+
+En esta corrida Codex pasó todos los checks de los dos primeros patrones; Qwen no pasó ninguno de los tres patrones como flujo aceptado. Esto describe una sola ejecución sobre un caso sintético, no una comparación general de modelos. Las duraciones y los contadores de tokens tampoco son comparables directamente: Qwen se ejecutó localmente en CPU y sus contadores pertenecen a Ollama; Codex CLI incluye el arnés del turno y no ofrece aquí un límite de generación equivalente a `num_predict=192`. En los eventos de Codex solo se observó una respuesta `agent_message`; no se ejecutaron herramientas.
+
+La prueba mide el comportamiento de roles bajo un orquestador externo compartido. No demuestra el comportamiento de subagentes nativos de Codex, no iguala los arneses internos y, con una repetición, no permite atribuir superioridad general. Los detalles completos están en `2_resultados_modelos_topologias.json`.
+
 ## 6.3. Comparar cuándo se espera y cuándo se continúa
 
 `3_ejecutar_patrones.py` compara dos subtareas independientes sobre la misma evidencia: A comprueba la copia de seguridad y B el checksum. En las tres políticas se realiza además el mismo paso local del coordinador: comprobar que cada control tiene evidencia antes de sintetizar.
