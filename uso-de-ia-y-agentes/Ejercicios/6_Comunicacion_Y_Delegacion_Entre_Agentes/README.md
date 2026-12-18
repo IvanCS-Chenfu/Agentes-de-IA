@@ -178,6 +178,31 @@ Se usó Qwen3.5:0.8b, Ollama 0.40.21 y CPU, una pasada por política. Las ventan
 
 Los tres patrones acabaron en `HOLD` y `needs_review`. Qwen devolvió JSON parseable y acertó el booleano y el ID de evidencia en A y B, pero escribió `task_id: "1"` en vez de `A`/`B`; en B además puso `check: true` en vez de `checksum_recorded`. La validación estricta rechazó los metadatos, así que el coordinador retuvo el resultado. Los tiempos (20,247 s, 9,038 s y 11,960 s) describen una sola muestra; la primera llamada incluyó 6,717 s de carga del modelo y no deben compararse como benchmark.
 
+### Comparación con Codex
+
+La modalidad Codex reutiliza `3_resultados_ejecucion.json`; no vuelve a llamar a Qwen. Antes de empezar, comprueba que el caso, el mensaje system, los seis prompts y las respuestas esperadas de esa referencia coinciden con el evaluador actual. Si no coinciden, se detiene para evitar una comparación con entradas distintas.
+
+Requiere Codex CLI instalado y autenticado. No hace falta iniciar Ollama mientras exista el JSON Qwen guardado. Desde la raíz de `repo/`:
+
+```bash
+python3 uso-de-ia-y-agentes/Ejercicios/6_Comunicacion_Y_Delegacion_Entre_Agentes/3_ejecutar_patrones.py --self-check
+python3 uso-de-ia-y-agentes/Ejercicios/6_Comunicacion_Y_Delegacion_Entre_Agentes/3_ejecutar_patrones.py --live --provider codex --codex-model gpt-6-luna --timeout 120
+```
+
+Se hacen seis llamadas a Codex, dos por política, con un máximo de dos procesos concurrentes en la condición paralela. Cada llamada usa `codex exec --json`, modelo `gpt-6-luna`, esfuerzo `none`, sandbox `read-only` y sesión efímera. Para no escribir en el `CODEX_HOME` del usuario, el ejecutor crea uno temporal por proceso y enlaza allí `auth.json` en solo lectura; el directorio se elimina al terminar. La comparación se guarda en `3_resultados_comparacion.json` y contiene la referencia Qwen, su SHA-256, los prompts y salidas Codex, eventos JSONL, tiempos y validaciones.
+
+| Política | Qwen: tareas válidas | Codex: tareas válidas | Resultado final Codex | Ventanas A/B de Codex en el cliente |
+|---|---:|---:|---|---|
+| Secuencial | 0/2 | 1/2 | `needs_review` / `HOLD` | Sin solapamiento. |
+| Segundo plano | 0/2 | 1/2 | `needs_review` / `HOLD` | A y B no se solapan; B sí coincide con la comprobación local C. |
+| Paralela | 0/2 | 2/2 | `complete` / `HOLD` | Las dos ventanas de proceso se solapan. |
+
+Los dos modelos devolvieron los valores y evidencias correctos para las seis subtareas de esta muestra. La validación estricta detectó metadatos incorrectos: Qwen escribió `task_id: "1"` en las seis respuestas y `check: true` para B; Codex escribió `task_id: "SUBTAREA A"` para A en secuencial y segundo plano, pero respetó `A` y `B` en el patrón paralelo. Por eso Codex completó el contrato en 4/6 tareas y Qwen en 0/6. La entrada identificaba A y B como subtareas, pero no decía literalmente que `task_id` tuviera que repetir esos IDs; esto limita cuánto se debe atribuir el fallo a los modelos frente a la precisión del contrato.
+
+Las duraciones observadas de Codex fueron 7,077 s (secuencial), 7,844 s (segundo plano) y 4,499 s (paralela). La comprobación C de segundo plano duró 0,062 ms, así que su solapamiento con B sirve para mostrar el ciclo, no un ahorro práctico de latencia. Aunque las ventanas de las dos llamadas Codex se solaparon en paralelo, la traza solo muestra procesos del CLI y no revela cómo el servicio ejecutó internamente las inferencias. Una sola muestra no es un benchmark; tampoco se comparan directamente los tiempos Qwen/Codex ni sus tokens, porque difieren el hardware, el servicio y el arnés. Codex no tiene en este ejecutor un límite de generación equivalente a `num_predict=96`.
+
+En las seis llamadas Codex solo se observó un elemento completado `agent_message`; no se ejecutaron herramientas. `stderr` registró avisos del CLI por usar un `CODEX_HOME` efímero y por la ejecución no interactiva. La tarea no necesitó aprobación ni acción de herramientas.
+
 ## 6.4. Comparar arneses, mensajes y artefactos
 
 `4_comparar_canales.py` ejecuta el mismo encargo sintético en cuatro variantes:
