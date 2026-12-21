@@ -5,9 +5,9 @@ Este ejercicio reúne dos comparaciones ya realizadas en el apartado 6. No llama
 ## Qué compara
 
 - **Contrato y contexto (6.1):** Qwen y Codex, con una muestra por proveedor en contrato completo, contexto incompleto y encargo vago. Cuenta checks booleanos aplicables. El caso vago queda como no puntuable porque no definía formato ni aceptación.
-- **Trabajo individual y colaboración (6.5):** tres repeticiones del mismo caso sintético por proveedor. Resume la media de campos correctos sobre seis y cuenta contratos válidos, decisiones `HOLD` correctas y ejecuciones aceptadas.
+- **Comparación principal (6.5):** tres condiciones sobre el mismo caso y la misma rúbrica, con tres repeticiones cada una: Qwen local individual, Qwen coordinado localmente mediante dos especialistas y una regla Python, y Codex CLI individual. Resume campos correctos, contratos válidos y ejecuciones aceptadas. El resultado adicional de Codex en equipo queda como contexto, fuera de las tres condiciones principales.
 
-Las dos tareas tienen métricas y repeticiones distintas; el programa las presenta por separado y no calcula un ganador global. Las tres repeticiones de 6.5 siguen siendo una muestra pequeña de un solo caso. Qwen usa Ollama local y Codex CLI incorpora otro arnés, por lo que tiempos y tokens no se comparan.
+La comparación principal mantiene caso, evidencia y rúbrica, pero las condiciones no cambian una sola variable: la condición coordinada reparte roles y entradas y hace más llamadas; Codex cambia también modelo, runtime y arnés. Por eso se puede describir la diferencia observada, pero no atribuirla a una única capa. 6.1 se presenta por separado y no se mezclan sus checks con los scores de 6.5. Las tres repeticiones de 6.5 siguen siendo una muestra pequeña de un caso; no se calcula un ganador global ni se comparan tiempos o tokens entre Ollama local y Codex CLI.
 
 ## Requisitos y ejecución
 
@@ -20,7 +20,7 @@ python3 uso-de-ia-y-agentes/Ejercicios/7_Evaluacion_Limites_Y_Seguridad/1_sintet
 python3 uso-de-ia-y-agentes/Ejercicios/7_Evaluacion_Limites_Y_Seguridad/1_sintetizar_evidencia.py
 ```
 
-`--self-check` prueba el conteo de checks aplicables, el caso no puntuable y la combinación de campos, contrato y decisión sin leer resultados reales. La segunda orden lee:
+`--self-check` prueba el conteo de checks aplicables, el caso no puntuable, la combinación de campos/contrato/decisión y que las tres condiciones principales tengan el mismo número de repeticiones y denominador, sin leer resultados reales. La segunda orden lee:
 
 - `6_Comunicacion_Y_Delegacion_Entre_Agentes/1_resultados_comparacion.json`
 - `6_Comunicacion_Y_Delegacion_Entre_Agentes/5_resultados_comparacion.json`
@@ -31,7 +31,7 @@ Escribe `1_sintesis_evidencia.json` junto al programa. Si falta un archivo, el J
 
 En 6.1, Qwen obtuvo 5/6 checks con contrato completo y 3/5 cuando faltaba un dato; Codex obtuvo 6/6 y 5/5. El caso vago no se puntúa.
 
-En 6.5, Qwen individual acertó en promedio 0/6 campos y su condición de dos especialistas 6/6, aunque el contrato de salida no fue válido en las tres repeticiones. Codex individual obtuvo 6/6 y fue aceptado en 3/3; con dos especialistas obtuvo 4/6 en promedio y no pasó el contrato. Esos conteos describen estas ejecuciones, no una tasa general ni una prueba de que una topología sea mejor.
+En la comparación principal de 6.5, Qwen individual acertó en promedio 0/6 campos; Qwen coordinado con dos especialistas, 6/6 pero sin contrato válido en 3/3; Codex individual, 6/6 con contrato válido y aceptación en 3/3. Codex en equipo obtuvo 4/6 y no pasó el contrato, pero queda como resultado suplementario. Estos conteos describen las ejecuciones guardadas, no una tasa general ni una prueba de que una topología sea mejor.
 
 La tabla visual resume los mismos datos:
 

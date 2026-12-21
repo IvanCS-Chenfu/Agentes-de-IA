@@ -2,7 +2,7 @@ version: 1
 estado_general: en-revision
 fase_actual: apartado-7.1-en-revision
 publicacion: completada
-ultima_publicacion: "Recursos de evaluación del apartado 7.1 en Agentes-de-IA/main y actualización de 7.1 en Agentes-de-IA.wiki/master."
+ultima_publicacion: "Comparación focal de tres condiciones comunes añadida a los recursos y a la sección 7.1 de la Wiki."
 repositorio_principal: publicado
 wiki_github: publicada
 unidad_actual: "Recursos de 7.1 publicados; pendiente de revisión del usuario"
@@ -28,7 +28,7 @@ temas:
     fecha_aceptacion_primera_version: "2026-12-12"
     fase_actual: "Apartado 6 terminado; recursos de 7.1 publicados y pendientes de revisión del usuario"
     subapartado_practico_actual: "7.1 — síntesis de evidencia existente; sin nuevas llamadas a modelos"
-    revision_7_1_validacion: "py_compile, --help, --self-check y generación del JSON verificados. Los SHA-256 de 6.1/6.5 coinciden con los archivos fuente; la salida separa checks aplicables/no puntuables y las tres repeticiones con campos, validez contractual y aceptación. SVG/XML válido y copias repo/Wiki idénticas; YAML STATUS parseado; git diff --check limpio. No se hicieron llamadas de modelo."
+    revision_7_1_validacion: "py_compile, --help, --self-check y generación del JSON verificados. La comparación focal de 6.5 valida tres condiciones del mismo caso/rúbrica, igual número de repeticiones y denominador de seis campos: Qwen individual, Qwen coordinado y Codex individual; tres repeticiones cada una. Los SHA-256 de 6.1/6.5 coinciden con las fuentes. El caso vago de 6.1 queda no puntuable y separado. SVG/XML y copias repo/Wiki idénticas; YAML y git diff --check verificados. No se hicieron llamadas de modelo."
     revision_7_1_publicacion: "Recursos, resultados, guía y figura en Agentes-de-IA/main; explicación y figura en Agentes-de-IA.wiki/master. Pendiente de revisión del usuario."
     aceptacion_apartado_6: aceptada
     fecha_aceptacion_apartado_6: "2026-12-18"

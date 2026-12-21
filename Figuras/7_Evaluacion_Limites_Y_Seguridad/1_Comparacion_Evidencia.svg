@@ -3,7 +3,7 @@
   <desc id="desc">La tabla muestra checks de contrato y contexto de una ejecución en el caso 6.1, y resultados de tres repeticiones en el caso 6.5. Los estudios se mantienen separados.</desc>
   <rect width="1120" height="650" fill="#f5f7fb" rx="18"/>
   <text x="42" y="52" font-family="sans-serif" font-size="27" font-weight="700" fill="#15243b">Dos comparaciones, dos métricas</text>
-  <text x="42" y="82" font-family="sans-serif" font-size="16" fill="#48576c">Síntesis de resultados existentes · no es un benchmark ni un ranking</text>
+  <text x="42" y="82" font-family="sans-serif" font-size="16" fill="#48576c">6.5 comparte caso y rúbrica en tres condiciones · 6.1 se presenta aparte</text>
   <rect x="36" y="108" width="1048" height="228" rx="12" fill="#ffffff" stroke="#cbd5e1"/>
   <text x="58" y="143" font-family="sans-serif" font-size="20" font-weight="700" fill="#17406d">6.1 · Contrato y contexto · n = 1 por sistema y condición</text>
   <text x="58" y="176" font-family="sans-serif" font-size="15" font-weight="700" fill="#526176">Condición</text>
@@ -21,7 +21,7 @@
   <text x="800" y="284" font-family="sans-serif" font-size="16" fill="#8a4b08">No puntuable</text>
   <text x="58" y="316" font-family="sans-serif" font-size="13" fill="#59687b">Sin formato ni criterio de aceptación; una muestra por condición.</text>
   <rect x="36" y="354" width="1048" height="238" rx="12" fill="#ffffff" stroke="#cbd5e1"/>
-  <text x="58" y="389" font-family="sans-serif" font-size="20" font-weight="700" fill="#17406d">6.5 · Individual frente a dos especialistas · n = 3</text>
+  <text x="58" y="389" font-family="sans-serif" font-size="20" font-weight="700" fill="#17406d">6.5 · Tres condiciones focales, mismo caso y rúbrica · n = 3</text>
   <text x="58" y="422" font-family="sans-serif" font-size="14" font-weight="700" fill="#526176">Sistema / condición</text>
   <text x="460" y="422" font-family="sans-serif" font-size="14" font-weight="700" fill="#526176">Media campos / 6</text>
   <text x="700" y="422" font-family="sans-serif" font-size="14" font-weight="700" fill="#526176">Contrato válido</text>
@@ -30,6 +30,7 @@
   <text x="58" y="461" font-family="sans-serif" font-size="15" fill="#203047">Qwen · individual</text><text x="490" y="461" font-family="sans-serif" font-size="15" fill="#203047">0 / 6</text><text x="730" y="461" font-family="sans-serif" font-size="15" fill="#203047">0 / 3</text><text x="930" y="461" font-family="sans-serif" font-size="15" fill="#203047">0 / 3</text>
   <text x="58" y="492" font-family="sans-serif" font-size="15" fill="#203047">Qwen · dos especialistas</text><text x="490" y="492" font-family="sans-serif" font-size="15" fill="#203047">6 / 6</text><text x="730" y="492" font-family="sans-serif" font-size="15" fill="#203047">0 / 3</text><text x="930" y="492" font-family="sans-serif" font-size="15" fill="#203047">0 / 3</text>
   <text x="58" y="523" font-family="sans-serif" font-size="15" fill="#203047">Codex · individual</text><text x="490" y="523" font-family="sans-serif" font-size="15" fill="#203047">6 / 6</text><text x="730" y="523" font-family="sans-serif" font-size="15" fill="#203047">3 / 3</text><text x="930" y="523" font-family="sans-serif" font-size="15" fill="#203047">3 / 3</text>
-  <text x="58" y="554" font-family="sans-serif" font-size="15" fill="#203047">Codex · dos especialistas</text><text x="490" y="554" font-family="sans-serif" font-size="15" fill="#203047">4 / 6</text><text x="730" y="554" font-family="sans-serif" font-size="15" fill="#203047">0 / 3</text><text x="930" y="554" font-family="sans-serif" font-size="15" fill="#203047">0 / 3</text>
-  <text x="58" y="620" font-family="sans-serif" font-size="14" fill="#48576c">Caso sintético único en 6.5; la colaboración hace más llamadas. No comparar tiempos o tokens entre servicios.</text>
+  <text x="58" y="554" font-family="sans-serif" font-size="15" fill="#203047">Codex · dos especialistas (suplemento)</text><text x="490" y="554" font-family="sans-serif" font-size="15" fill="#203047">4 / 6</text><text x="730" y="554" font-family="sans-serif" font-size="15" fill="#203047">0 / 3</text><text x="930" y="554" font-family="sans-serif" font-size="15" fill="#203047">0 / 3</text>
+  <text x="58" y="616" font-family="sans-serif" font-size="13" fill="#48576c">Tres ejecuciones de un caso sintético no son benchmark; la coordinación también cambia roles, contexto y llamadas.</text>
+  <text x="58" y="637" font-family="sans-serif" font-size="13" fill="#48576c">Codex añade otro modelo, runtime y arnés; no se atribuye la diferencia a una sola capa.</text>
 </svg>

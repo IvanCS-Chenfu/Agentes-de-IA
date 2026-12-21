@@ -130,6 +130,53 @@
           "accepted_run": 0
         }
       ],
+      "focused_comparison": {
+        "case_id": "6.5-cierre-de-respaldo-sintetico",
+        "case_sha256": "4c7517c5916e1cab917fe18cbf03ceb7b6b9fde772dd2d64fc05e7f6b0d00917",
+        "repetitions_per_condition": 3,
+        "fields_total_per_run": 6,
+        "rows": [
+          {
+            "provider": "Qwen",
+            "strategy": "individual",
+            "repetitions": 3,
+            "mean_fields_correct": 0.0,
+            "fields_total_per_run": 6,
+            "contract_valid": 0,
+            "correct_hold_decision": 0,
+            "accepted_run": 0,
+            "condition_label": "Qwen local individual (API de Ollama)"
+          },
+          {
+            "provider": "Qwen",
+            "strategy": "dos especialistas",
+            "repetitions": 3,
+            "mean_fields_correct": 6.0,
+            "fields_total_per_run": 6,
+            "contract_valid": 0,
+            "correct_hold_decision": 0,
+            "accepted_run": 0,
+            "condition_label": "Qwen local coordinado (dos especialistas + regla Python)"
+          },
+          {
+            "provider": "Codex",
+            "strategy": "individual",
+            "repetitions": 3,
+            "mean_fields_correct": 6.0,
+            "fields_total_per_run": 6,
+            "contract_valid": 3,
+            "correct_hold_decision": 3,
+            "accepted_run": 3,
+            "condition_label": "Codex CLI individual"
+          }
+        ],
+        "interpretation": [
+          "Las condiciones comparten caso, evidencia y rúbrica guardados en 6.5.",
+          "Qwen individual y Qwen coordinado aíslan parcialmente el paso de delegación, pero cambian el reparto de roles, las entradas y el número de llamadas.",
+          "Codex individual cambia también el modelo, runtime y arnés; no permite atribuir diferencias solo al modelo.",
+          "Tres repeticiones de un caso sintético no estiman rendimiento general."
+        ]
+      },
       "limitations": [
         "Tres repeticiones de un mismo caso sintético.",
         "La orquestación la ejecutó Python; no se probaron subagentes nativos de Codex.",

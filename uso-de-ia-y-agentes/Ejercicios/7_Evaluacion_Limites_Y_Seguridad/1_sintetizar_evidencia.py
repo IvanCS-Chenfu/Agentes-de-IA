@@ -128,6 +128,45 @@ def collaboration_rows(data: dict[str, Any]) -> list[dict[str, Any]]:
     return rows
 
 
+def focused_comparison(data: dict[str, Any]) -> dict[str, Any]:
+    """Select three existing conditions that share the 6.5 case and rubric."""
+    all_rows = collaboration_rows(data)
+    selections = (
+        ("Qwen", "individual", "Qwen local individual (API de Ollama)"),
+        ("Qwen", "dos especialistas", "Qwen local coordinado (dos especialistas + regla Python)"),
+        ("Codex", "individual", "Codex CLI individual"),
+    )
+    rows = []
+    for provider, strategy, label in selections:
+        match = next(
+            (row for row in all_rows if row["provider"] == provider and row["strategy"] == strategy),
+            None,
+        )
+        if match is None:
+            raise ValueError(f"Falta la condición focal {provider}/{strategy} de 6.5")
+        row = dict(match)
+        row["condition_label"] = label
+        rows.append(row)
+
+    repetitions = {row["repetitions"] for row in rows}
+    field_totals = {row["fields_total_per_run"] for row in rows}
+    if len(repetitions) != 1 or len(field_totals) != 1:
+        raise ValueError("Las condiciones focales de 6.5 no comparten repeticiones y rúbrica")
+    return {
+        "case_id": data.get("case_id"),
+        "case_sha256": data.get("case_sha256"),
+        "repetitions_per_condition": rows[0]["repetitions"],
+        "fields_total_per_run": rows[0]["fields_total_per_run"],
+        "rows": rows,
+        "interpretation": [
+            "Las condiciones comparten caso, evidencia y rúbrica guardados en 6.5.",
+            "Qwen individual y Qwen coordinado aíslan parcialmente el paso de delegación, pero cambian el reparto de roles, las entradas y el número de llamadas.",
+            "Codex individual cambia también el modelo, runtime y arnés; no permite atribuir diferencias solo al modelo.",
+            "Tres repeticiones de un caso sintético no estiman rendimiento general.",
+        ],
+    }
+
+
 def build_summary() -> dict[str, Any]:
     source_data = {}
     source_records = []
@@ -162,6 +201,7 @@ def build_summary() -> dict[str, Any]:
                 "task": "Análisis sintético individual frente a dos especialistas secuenciales",
                 "metric": "media de campos correctos sobre seis; conteos de contrato y decisión",
                 "rows": collaboration_rows(source_data["6.5"]),
+                "focused_comparison": focused_comparison(source_data["6.5"]),
                 "limitations": [
                     "Tres repeticiones de un mismo caso sintético.",
                     "La orquestación la ejecutó Python; no se probaron subagentes nativos de Codex.",
@@ -222,6 +262,28 @@ def self_check() -> None:
     assert rows[0]["accepted_run"] == 1
     assert rows[1]["accepted_run"] == 0
     assert rows[3]["accepted_run"] == 1
+    focused = focused_comparison(
+        {
+            "case_id": "self-check-case",
+            "case_sha256": "fixture",
+            **collaboration_fixture,
+        }
+    )
+    assert [row["provider"] for row in focused["rows"]] == ["Qwen", "Qwen", "Codex"]
+    assert focused["repetitions_per_condition"] == 1
+    collaboration_fixture["codex"]["results"].append(collaboration_fixture["codex"]["results"][0])
+    try:
+        focused_comparison(
+            {
+                "case_id": "self-check-case",
+                "case_sha256": "fixture",
+                **collaboration_fixture,
+            }
+        )
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("focused comparison must reject mismatched repetition counts")
 
 
 def main(argv: list[str] | None = None) -> int:
