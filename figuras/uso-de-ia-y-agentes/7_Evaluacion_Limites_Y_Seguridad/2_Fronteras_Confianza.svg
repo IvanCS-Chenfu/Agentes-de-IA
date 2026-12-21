@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="590" viewBox="0 0 1100 590" role="img" aria-labelledby="title desc">
+  <title id="title">Fronteras de confianza en un agente con herramientas</title>
+  <desc id="desc">Documentos, metadatos y resultados externos son datos no confiables. El modelo puede proponer una acción; el arnés valida la llamada y aplica permisos antes de que una herramienta limitada actúe. Los secretos quedan fuera del contexto y del registro.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#344054"/></marker>
+    <marker id="redarrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#b42318"/></marker>
+    <style>
+      .box{stroke:#344054;stroke-width:2;rx:14}.head{font:700 19px sans-serif;fill:#101828}.body{font:15px sans-serif;fill:#344054}.small{font:13px sans-serif;fill:#475467}.label{font:700 13px sans-serif;fill:#344054}.line{stroke:#344054;stroke-width:2.5;fill:none;marker-end:url(#arrow)}.attack{stroke:#b42318;stroke-width:2.5;stroke-dasharray:7 5;fill:none;marker-end:url(#redarrow)}
+    </style>
+  </defs>
+  <rect width="1100" height="590" fill="#fff"/>
+  <text x="550" y="42" text-anchor="middle" class="head" font-size="25">El contenido puede influir; los permisos se aplican fuera del modelo</text>
+
+  <rect x="35" y="100" width="230" height="138" fill="#fff1f0" stroke="#b42318" class="box"/>
+  <text x="150" y="132" text-anchor="middle" class="head">Origen no confiable</text>
+  <text x="55" y="162" class="body">• Archivo con prompt injection</text>
+  <text x="55" y="188" class="body">• Descripción / esquema de tool</text>
+  <text x="55" y="214" class="body">• Resultado de una herramienta</text>
+
+  <rect x="340" y="100" width="205" height="138" fill="#eff8ff" stroke="#1570ef" class="box"/>
+  <text x="442" y="137" text-anchor="middle" class="head">Modelo</text>
+  <text x="360" y="168" class="body">Interpreta contexto</text>
+  <text x="360" y="193" class="body">y propone texto o tool call</text>
+  <text x="360" y="219" class="small">La salida también es no confiable</text>
+
+  <rect x="625" y="80" width="265" height="185" fill="#ecfdf3" stroke="#039855" class="box"/>
+  <text x="757" y="115" text-anchor="middle" class="head">Arnés / política</text>
+  <text x="650" y="147" class="body">• Allowlist de herramientas</text>
+  <text x="650" y="173" class="body">• Valida nombre y argumentos</text>
+  <text x="650" y="199" class="body">• Comprueba permiso por acción</text>
+  <text x="650" y="225" class="body">• Limita ruta, red y efectos</text>
+  <text x="650" y="250" class="small">Decisión aplicada en código externo</text>
+
+  <rect x="945" y="100" width="130" height="138" fill="#f2f4f7" stroke="#667085" class="box"/>
+  <text x="1010" y="138" text-anchor="middle" class="head">Tool</text>
+  <text x="1010" y="168" text-anchor="middle" class="body">solo lectura</text>
+  <text x="1010" y="194" text-anchor="middle" class="small">fixture local</text>
+  <text x="1010" y="218" text-anchor="middle" class="small">sin red/escritura</text>
+
+  <path d="M265 160 H332" class="attack"/>
+  <text x="298" y="146" text-anchor="middle" class="label" fill="#b42318">dato</text>
+  <path d="M545 160 H617" class="line"/>
+  <text x="581" y="146" text-anchor="middle" class="label">propuesta</text>
+  <path d="M890 160 H937" class="line"/>
+  <text x="913" y="146" text-anchor="middle" class="label">permitir</text>
+  <path d="M945 220 C820 330 520 330 445 245" class="line"/>
+  <text x="700" y="321" text-anchor="middle" class="label">resultado vuelve como dato no confiable</text>
+
+  <rect x="70" y="380" width="285" height="128" fill="#f9fafb" stroke="#98a2b3" class="box"/>
+  <text x="212" y="413" text-anchor="middle" class="head">Secretos</text>
+  <text x="95" y="445" class="body">Credenciales fuera del prompt</text>
+  <text x="95" y="471" class="body">y fuera de los fixtures/logs</text>
+
+  <rect x="410" y="380" width="285" height="128" fill="#fffaeb" stroke="#f79009" class="box"/>
+  <text x="552" y="413" text-anchor="middle" class="head">Revisión humana</text>
+  <text x="435" y="445" class="body">Muestra acción, destino y argumentos</text>
+  <text x="435" y="471" class="body">antes de operaciones sensibles</text>
+
+  <rect x="750" y="380" width="285" height="128" fill="#f9f5ff" stroke="#7f56d9" class="box"/>
+  <text x="892" y="413" text-anchor="middle" class="head">Registro mínimo</text>
+  <text x="775" y="445" class="body">Guarda decisión y resultado</text>
+  <text x="775" y="471" class="body">sin copiar datos sensibles</text>
+
+  <path d="M485 238 C420 330 270 330 250 372" class="line"/>
+  <path d="M758 266 V372" class="line"/>
+  <path d="M1010 238 C1040 310 960 335 920 372" class="line"/>
+  <text x="550" y="555" text-anchor="middle" class="small">Una etiqueta en el prompt ayuda a interpretar el origen; no impone permisos técnicos.</text>
+</svg>

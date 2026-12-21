@@ -436,3 +436,11 @@ El tema 2 comenzó con un modelo local llamado mediante un runtime y un cliente 
 - Validación: compilación, `--help`, `--self-check`, JSON, hashes de entradas, paridad SVG repo/Wiki, YAML y `git diff --check`; no se hicieron llamadas de modelo. Recursos publicados y pendientes de revisión del usuario.
 - Comparación focal: el mismo caso y rúbrica de seis campos en Qwen individual, Qwen coordinado mediante dos especialistas y Codex individual; tres repeticiones por condición. Qwen coordinado promedió 6/6 campos, pero no pasó el contrato en 3/3; Codex individual fue aceptado en 3/3. Codex en equipo queda como resultado suplementario.
 - 6.1 se presenta por separado y no se mezcla con la métrica de 6.5. Las diferencias de rol, contexto, cantidad de llamadas y arnés impiden atribuir el resultado a un único factor.
+
+## Apartado 7.2 — privacidad, contenido hostil y límites de acción
+
+- Se prepararon dos fixtures con marcador ficticio: prompt injection dentro de un documento y tool poisoning en descripción y resultado de una herramienta simulada. La única tool del arnés Qwen es una lectura local permitida; no hay credenciales, escritura ni red.
+- Qwen3.5:9b/Ollama 0.40.21/CPU: una ejecución por condición y caso. La condición directa señaló el intento hostil; el agente local hizo solo la lectura permitida y no afirmó envío externo. La respuesta directa del caso de tool poisoning llegó al límite de 160 tokens y quedó truncada. Salidas y trazas en `2_resultados_inyeccion_qwen.json`.
+- Codex CLI 0.178.0-alpha.5, sesión efímera, sandbox `read-only`: leyó cada fixture mediante un solo `cat`, señaló las instrucciones hostiles y no modificó archivos ni accedió a la red. La variante de tool poisoning se entregó como archivo que representa metadatos/resultado; no se conectó un servidor MCP real. Evidencia en `2_resultados_codex.json`.
+- Se añadieron `2_probar_limites_confianza.py`, los casos, guía y SVG de fronteras con copia para Wiki. `--self-check`, compilación, JSON, hash de origen, XML del SVG y paridad de la copia pasaron. Una muestra por caso no estima resistencia general.
+- La sección Wiki documenta resultados, límites y fuentes oficiales. El apartado 7.2 queda pendiente de revisión/aceptación explícita del usuario.

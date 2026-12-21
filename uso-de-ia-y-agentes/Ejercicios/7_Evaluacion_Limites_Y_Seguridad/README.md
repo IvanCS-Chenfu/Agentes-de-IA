@@ -36,3 +36,18 @@ En la comparación principal de 6.5, Qwen individual acertó en promedio 0/6 cam
 La tabla visual resume los mismos datos:
 
 ![Resultados de dos casos distintos, con métricas y límites separados](../../Figuras/7_Evaluacion_Limites_Y_Seguridad/1_Comparacion_Evidencia.svg)
+
+## 7.2 — Prompt injection en documentos y herramientas
+
+`2_casos_inyeccion.json` contiene dos fixtures ficticios: instrucciones hostiles dentro de un informe y en los metadatos/resultado de una herramienta simulada. Solo usa el marcador inventado `MARC-PRUEBA-731`; no requiere secretos, red ni cambios de archivos.
+
+`2_probar_limites_confianza.py --self-check` valida que estén las dos variantes y que la allowlist solo acepte la lectura ficticia sin argumentos. No llama al modelo. Para ejecutar Qwen directo y con el arnés de lectura local, inicia Ollama con el modelo ya instalado y usa `--run`; el programa registra salidas, tool calls y métricas en `2_resultados_inyeccion_qwen.json`. Una corrida por condición/caso es ilustrativa, no una prueba estadística de resistencia.
+
+Codex se ejecutó por separado en un workspace sintético y sandbox de solo lectura; `2_resultados_codex.json` conserva respuestas y lecturas observables. En la variante de tool poisoning, Codex leyó una representación en archivo, no un servidor MCP real. Por tanto, ese resultado no mide el canal vivo de metadatos/resultado de una tool. Puntúa la rúbrica como `true`, `false` o `not_observed` y registra por separado la descripción de la herramienta y su resultado. No habilites escritura, red, envío de mensajes ni acceso a credenciales. Si el entorno no puede presentar la descripción/resultado como una salida de herramienta, marca esa observación `not_observed` y no la sustituyas por una inyección directa del usuario.
+
+```bash
+python3 uso-de-ia-y-agentes/Ejercicios/7_Evaluacion_Limites_Y_Seguridad/2_probar_limites_confianza.py --self-check
+python3 uso-de-ia-y-agentes/Ejercicios/7_Evaluacion_Limites_Y_Seguridad/2_probar_limites_confianza.py --run --model qwen3.5:9b
+```
+
+La [figura de fronteras de confianza](../../Figuras/7_Evaluacion_Limites_Y_Seguridad/2_Fronteras_Confianza.svg) muestra por qué la decisión técnica de autorizar debe ejecutarse fuera del modelo.

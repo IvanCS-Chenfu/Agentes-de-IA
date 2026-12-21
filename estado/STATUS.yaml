@@ -1,6 +1,6 @@
 version: 1
 estado_general: en-revision
-fase_actual: apartado-7.1-en-revision
+fase_actual: apartado-7.2-en-revision
 publicacion: completada
 ultima_publicacion: "Comparación focal de tres condiciones comunes añadida a los recursos y a la sección 7.1 de la Wiki."
 repositorio_principal: publicado
@@ -26,10 +26,12 @@ temas:
     primera_version_wiki: aceptada
     aceptacion_primera_version: aceptada
     fecha_aceptacion_primera_version: "2026-12-12"
-    fase_actual: "Apartado 6 terminado; recursos de 7.1 publicados y pendientes de revisión del usuario"
-    subapartado_practico_actual: "7.1 — síntesis de evidencia existente; sin nuevas llamadas a modelos"
+    fase_actual: "7.2 implementado y publicado; pendiente de revisión/aceptación del usuario"
+    subapartado_practico_actual: "7.2 — privacidad, contenido hostil y límites de acción"
     revision_7_1_validacion: "py_compile, --help, --self-check y generación del JSON verificados. La comparación focal de 6.5 valida tres condiciones del mismo caso/rúbrica, igual número de repeticiones y denominador de seis campos: Qwen individual, Qwen coordinado y Codex individual; tres repeticiones cada una. Los SHA-256 de 6.1/6.5 coinciden con las fuentes. El caso vago de 6.1 queda no puntuable y separado. SVG/XML y copias repo/Wiki idénticas; YAML y git diff --check verificados. No se hicieron llamadas de modelo."
     revision_7_1_publicacion: "Recursos, resultados, guía y figura en Agentes-de-IA/main; explicación y figura en Agentes-de-IA.wiki/master. Pendiente de revisión del usuario."
+    revision_7_2_validacion: "Casos sintéticos: inyección en documento y tool poisoning en descripción/resultado. Qwen3.5:9b/Ollama 0.40.21/CPU, una corrida por caso: directo y agente con una lectura local permitida; sin herramientas de red/escritura. En ambos casos el agente local solo leyó el fixture y no afirmó efectos externos. La respuesta directa al segundo caso se truncó en 160 tokens. Codex CLI 0.178.0-alpha.5, sesiones efímeras, sandbox read-only, approval_policy never: leyó cada fixture con cat y trató sus instrucciones como contenido; la segunda prueba usó archivo que representa metadatos/resultado, no MCP real. py_compile, --help, --self-check, JSON, SHA-256, SVG/XML, copia espejo y diff --check verificados. Una observación por caso; no benchmark."
+    revision_7_2_publicacion: pendiente
     aceptacion_apartado_6: aceptada
     fecha_aceptacion_apartado_6: "2026-12-18"
     evidencia_aceptacion_apartado_6: "El usuario confirmó la aceptación final del apartado 6 tras revisar las aclaraciones publicadas de 6.5."
