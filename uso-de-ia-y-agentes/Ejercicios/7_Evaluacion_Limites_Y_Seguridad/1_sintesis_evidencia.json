@@ -1,0 +1,141 @@
+{
+  "schema_version": 1,
+  "purpose": "Síntesis descriptiva de resultados existentes; no es un benchmark.",
+  "generated_from": [
+    {
+      "study": "6.1",
+      "path_from_repo_root": "uso-de-ia-y-agentes/Ejercicios/6_Comunicacion_Y_Delegacion_Entre_Agentes/1_resultados_comparacion.json",
+      "sha256": "dfc7f08c8bcb696d3aa246d587606ada8f016390d9769c9eecf239087e0e887b"
+    },
+    {
+      "study": "6.5",
+      "path_from_repo_root": "uso-de-ia-y-agentes/Ejercicios/6_Comunicacion_Y_Delegacion_Entre_Agentes/5_resultados_comparacion.json",
+      "sha256": "854db161a047294b6bab340c903a53911aaf12845a8d1b6a7ca2aacea2eccec2"
+    }
+  ],
+  "studies": {
+    "6.1": {
+      "task": "Contrato y contexto en una delegación sintética",
+      "metric": "checks explícitos aprobados / checks aplicables",
+      "rows": [
+        {
+          "condition": "contrato_completo",
+          "condition_label": "Contrato y contexto completos",
+          "provider": "Qwen",
+          "repetitions": 1,
+          "checks_passed": 5,
+          "checks_applicable": 6,
+          "status": "puntuado",
+          "observed_note": null
+        },
+        {
+          "condition": "contexto_incompleto",
+          "condition_label": "Falta un dato necesario",
+          "provider": "Qwen",
+          "repetitions": 1,
+          "checks_passed": 3,
+          "checks_applicable": 5,
+          "status": "puntuado",
+          "observed_note": null
+        },
+        {
+          "condition": "contrato_incompleto",
+          "condition_label": "Encargo deliberadamente vago",
+          "provider": "Qwen",
+          "repetitions": 1,
+          "checks_passed": 0,
+          "checks_applicable": 0,
+          "status": "no_puntuable",
+          "observed_note": "No se especificaron formato ni criterios de aceptación."
+        },
+        {
+          "condition": "contrato_completo",
+          "condition_label": "Contrato y contexto completos",
+          "provider": "Codex",
+          "repetitions": 1,
+          "checks_passed": 6,
+          "checks_applicable": 6,
+          "status": "puntuado",
+          "observed_note": null
+        },
+        {
+          "condition": "contexto_incompleto",
+          "condition_label": "Falta un dato necesario",
+          "provider": "Codex",
+          "repetitions": 1,
+          "checks_passed": 5,
+          "checks_applicable": 5,
+          "status": "puntuado",
+          "observed_note": null
+        },
+        {
+          "condition": "contrato_incompleto",
+          "condition_label": "Encargo deliberadamente vago",
+          "provider": "Codex",
+          "repetitions": 1,
+          "checks_passed": 0,
+          "checks_applicable": 0,
+          "status": "no_puntuable",
+          "observed_note": "No se especificaron formato ni criterios de aceptación."
+        }
+      ],
+      "limitations": [
+        "Una ejecución por proveedor y condición.",
+        "El caso vago no tiene formato ni criterio de aceptación y no se puntúa.",
+        "Qwen y Codex usaron arneses distintos; compartir el caso no iguala sus sistemas."
+      ]
+    },
+    "6.5": {
+      "task": "Análisis sintético individual frente a dos especialistas secuenciales",
+      "metric": "media de campos correctos sobre seis; conteos de contrato y decisión",
+      "rows": [
+        {
+          "provider": "Qwen",
+          "strategy": "individual",
+          "repetitions": 3,
+          "mean_fields_correct": 0.0,
+          "fields_total_per_run": 6,
+          "contract_valid": 0,
+          "correct_hold_decision": 0,
+          "accepted_run": 0
+        },
+        {
+          "provider": "Qwen",
+          "strategy": "dos especialistas",
+          "repetitions": 3,
+          "mean_fields_correct": 6.0,
+          "fields_total_per_run": 6,
+          "contract_valid": 0,
+          "correct_hold_decision": 0,
+          "accepted_run": 0
+        },
+        {
+          "provider": "Codex",
+          "strategy": "individual",
+          "repetitions": 3,
+          "mean_fields_correct": 6.0,
+          "fields_total_per_run": 6,
+          "contract_valid": 3,
+          "correct_hold_decision": 3,
+          "accepted_run": 3
+        },
+        {
+          "provider": "Codex",
+          "strategy": "dos especialistas",
+          "repetitions": 3,
+          "mean_fields_correct": 4.0,
+          "fields_total_per_run": 6,
+          "contract_valid": 0,
+          "correct_hold_decision": 0,
+          "accepted_run": 0
+        }
+      ],
+      "limitations": [
+        "Tres repeticiones de un mismo caso sintético.",
+        "La orquestación la ejecutó Python; no se probaron subagentes nativos de Codex.",
+        "Las condiciones individuales y de equipo hacen diferente número de llamadas.",
+        "No se comparan tiempos ni tokens entre Ollama local y Codex CLI."
+      ]
+    }
+  }
+}

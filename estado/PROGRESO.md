@@ -427,3 +427,10 @@ El tema 2 comenzó con un modelo local llamado mediante un runtime y un cliente 
 - Validación: compilación, self-check sin proveedores, seis ejecuciones live, JSON, rúbrica y control negativo; Ollama se detuvo al acabar. Nueve llamadas Codex y nueve Qwen en total. Caso único sintético, no benchmark; tiempos y contadores de proveedores no comparables.
 - Los resultados detallados están en `5_resultados_comunicacion_cruzada.json`; el ejecutor es `5_probar_comunicacion_cruzada.py`. La Wiki explica ambos flujos, el mediador, los resultados y límites. La ampliación publicada queda pendiente de revisión/aceptación del usuario.
 - Aclaración añadida: en Qwen → Codex, la tool call solo incluye `case_id`; Python arma la petición fija de integridad y adjunta E2/E3. Qwen decide llamar, pero no redacta la tarea detallada para Codex. Esta diferencia está documentada en Wiki, guía y mapa curricular.
+
+## Apartado 7.1 — síntesis reproducible de evidencia
+
+- Se añadió `1_sintetizar_evidencia.py` para resumir, sin llamadas a modelos, dos comparaciones ya guardadas en 6.1 y 6.5. El JSON de salida conserva las rutas y SHA-256 de los resultados fuente.
+- 6.1 mantiene checks aplicables por condición y deja el encargo vago como no puntuable. 6.5 resume tres repeticiones por proveedor y estrategia mediante campos correctos, contrato válido y decisión aceptada. No se combinan ambos estudios ni se comparan tiempos/tokens entre sus entornos.
+- Se publican la guía de ejecución y figura tabular SVG en `repo/`; la explicación y figura se integran en 7.1 de la Wiki. El mapa curricular registra los recursos realizados.
+- Validación: compilación, `--help`, `--self-check`, JSON, hashes de entradas, paridad SVG repo/Wiki, YAML y `git diff --check`; no se hicieron llamadas de modelo. Recursos publicados y pendientes de revisión del usuario.

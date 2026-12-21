@@ -1,11 +1,11 @@
 version: 1
 estado_general: en-revision
-fase_actual: ampliacion-6-5-comunicacion-cruzada-en-revision
+fase_actual: apartado-7.1-en-revision
 publicacion: completada
-ultima_publicacion: "Ampliación de comunicación cruzada 6.5: ejecutor, resultados, guía y mapa curricular en Agentes-de-IA/main; explicación y enlaces en Agentes-de-IA.wiki/master."
+ultima_publicacion: "Recursos de evaluación del apartado 7.1 en Agentes-de-IA/main y actualización de 7.1 en Agentes-de-IA.wiki/master."
 repositorio_principal: publicado
 wiki_github: publicada
-unidad_actual: "Ampliación de comunicación cruzada Codex/Qwen en 6.5 publicada; pendiente de revisión del usuario antes de volver al apartado 7"
+unidad_actual: "Recursos de 7.1 publicados; pendiente de revisión del usuario"
 ultima_unidad_terminada: "Apartado 6 completo, incluida la ampliación comparativa Qwen/Codex 6.1–6.5; aceptación final del usuario el 18 de diciembre de 2026."
 cambios_revision_locales_pendientes_publicacion: false
 temas:
@@ -26,8 +26,10 @@ temas:
     primera_version_wiki: aceptada
     aceptacion_primera_version: aceptada
     fecha_aceptacion_primera_version: "2026-12-12"
-    fase_actual: "Apartado 6 original aceptado y publicado; nueva prueba de comunicación cruzada 6.5 publicada y pendiente de revisión del usuario"
-    subapartado_practico_actual: "Revisión de la ampliación de comunicación cruzada Codex/Qwen en 6.5"
+    fase_actual: "Apartado 6 terminado; recursos de 7.1 publicados y pendientes de revisión del usuario"
+    subapartado_practico_actual: "7.1 — síntesis de evidencia existente; sin nuevas llamadas a modelos"
+    revision_7_1_validacion: "py_compile, --help, --self-check y generación del JSON verificados. Los SHA-256 de 6.1/6.5 coinciden con los archivos fuente; la salida separa checks aplicables/no puntuables y las tres repeticiones con campos, validez contractual y aceptación. SVG/XML válido y copias repo/Wiki idénticas; YAML STATUS parseado; git diff --check limpio. No se hicieron llamadas de modelo."
+    revision_7_1_publicacion: "Recursos, resultados, guía y figura en Agentes-de-IA/main; explicación y figura en Agentes-de-IA.wiki/master. Pendiente de revisión del usuario."
     aceptacion_apartado_6: aceptada
     fecha_aceptacion_apartado_6: "2026-12-18"
     evidencia_aceptacion_apartado_6: "El usuario confirmó la aceptación final del apartado 6 tras revisar las aclaraciones publicadas de 6.5."
