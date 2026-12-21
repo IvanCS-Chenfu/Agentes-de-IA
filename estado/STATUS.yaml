@@ -1,13 +1,13 @@
 version: 1
 estado_general: en-revision
-fase_actual: apartado-7-pendiente-de-acuerdo
+fase_actual: ampliacion-6-5-comunicacion-cruzada-en-revision
 publicacion: completada
-ultima_publicacion: "Agentes-de-IA/main: registro de aceptación/cierre del apartado 6; recursos y mapa en b7ba86e; Agentes-de-IA.wiki/master a429bd6 (precisiones metodológicas de 6.5)."
+ultima_publicacion: "Ampliación de comunicación cruzada 6.5: ejecutor, resultados, guía y mapa curricular en Agentes-de-IA/main; explicación y enlaces en Agentes-de-IA.wiki/master."
 repositorio_principal: publicado
 wiki_github: publicada
-unidad_actual: "Apartado 6 terminado y publicado; siguiente paso: acordar el apartado 7"
+unidad_actual: "Ampliación de comunicación cruzada Codex/Qwen en 6.5 publicada; pendiente de revisión del usuario antes de volver al apartado 7"
 ultima_unidad_terminada: "Apartado 6 completo, incluida la ampliación comparativa Qwen/Codex 6.1–6.5; aceptación final del usuario el 18 de diciembre de 2026."
-cambios_revision_locales_pendientes_publicacion: true
+cambios_revision_locales_pendientes_publicacion: false
 temas:
   - tema: "Fundamentos y entrenamiento de modelos de IA"
     estado: en-revision
@@ -26,8 +26,8 @@ temas:
     primera_version_wiki: aceptada
     aceptacion_primera_version: aceptada
     fecha_aceptacion_primera_version: "2026-12-12"
-    fase_actual: "Apartado 6 terminado y publicado; pendiente acordar la propuesta del apartado 7"
-    subapartado_practico_actual: null
+    fase_actual: "Apartado 6 original aceptado y publicado; nueva prueba de comunicación cruzada 6.5 publicada y pendiente de revisión del usuario"
+    subapartado_practico_actual: "Revisión de la ampliación de comunicación cruzada Codex/Qwen en 6.5"
     aceptacion_apartado_6: aceptada
     fecha_aceptacion_apartado_6: "2026-12-18"
     evidencia_aceptacion_apartado_6: "El usuario confirmó la aceptación final del apartado 6 tras revisar las aclaraciones publicadas de 6.5."
@@ -60,6 +60,7 @@ temas:
     revision_6_5_codex_validacion: "Ampliación comparativa 6.5: Codex CLI 0.178.0-alpha.5/GPT-6 Luna, esfuerzo none, sesiones efímeras, sandbox read-only; nueve llamadas secuenciales en tres repeticiones. Se reutilizó el caso y la rúbrica Qwen y el ejecutor verificó prompts exactos antes de llamar. Individual: Codex 6/6 hechos, contrato válido y HOLD correcto en 3/3; Qwen 0/6 y NEEDS_REVIEW en 3/3. Dos especialistas: Codex 4/6, contrato inválido y NEEDS_REVIEW en 3/3 porque respaldo devolvió false/ID vacío; integridad acertó 4/4. Qwen 6/6 hechos, pero fences Markdown inválidos y NEEDS_REVIEW en 3/3. Sin herramientas observadas. Tiempos/tokens no comparables; caso sintético y tres repeticiones no son benchmark. py_compile, self-check, JSON, prompts y diff --check verificados."
     revision_6_5_codex_publicacion: "Agentes-de-IA/main 870408959cef13394afc5481820b7bc86a9c0398 (ejecutor Codex, resultados JSON y guía); Agentes-de-IA.wiki/master 621ae962b7fc4898e0b951ab3f5e6012703da850 (método, resultados, límites y enlaces). Pushes confirmados; estado actualizado."
     revision_6_5_auditoria_documental: "Tras la revisión global, 6.5 aclara que cada especialista produce campos parciales que el arnés combina en el objeto agregado de seis campos; justifica la ejecución secuencial para aislar el efecto de dividir fuentes y mantener fija la concurrencia. El mapa curricular registra los recursos comparativos Qwen/Codex de 6.1–6.5, casos, resultados y límites de atribución a Codex. git diff --check, YAML, 13 referencias a recursos y ancla interna a 6.3 verificados. Plan publicado en main b7ba86e y Wiki en master a429bd6. El usuario aceptó el apartado 6 el 2026-12-18."
+    revision_6_5_comunicacion_cruzada_validacion: "Ampliación live Qwen/Codex mediante mediador Python, tres repeticiones por dirección. Codex→Qwen→Codex: 3/3 delegaciones válidas; Qwen usó fences Markdown, devolvió null para checksum_evidence_id y confundió referencias; Codex final obtuvo 4/6, 5/6 y 4/6; contrato válido 0/3 y NEEDS_REVIEW 3/3. Qwen→Codex→Qwen: 3/3 tool calls válidas; Codex acertó los cuatro campos de integridad; Qwen final obtuvo 5/6 hechos en cada ronda, pero fences Markdown y backup_verified=false; contrato válido 0/3 y NEEDS_REVIEW 3/3. Control malformado rechaza correctamente. Nueve llamadas Codex y nueve Qwen; Ollama 0.40.21/Qwen3.5:0.8b CPU, Codex CLI 0.178.0-alpha.5/GPT-6 Luna. El self-check no contacta modelos; py_compile, self-check, seis ejecuciones live y JSON validados. Un caso sintético y tres repeticiones no son benchmark; métricas de proveedores no comparables. La adición queda pendiente de revisión/aceptación del usuario."
     revision_6_cierre: "El usuario aceptó el apartado 6 completo el 18 de diciembre de 2026. Sus cinco subapartados, pruebas comparativas Qwen/Codex, explicaciones, código, resultados, figuras y correcciones de 6.5 están publicados. Validaciones del código y resultados constan en revision_6_1–revision_6_5; la auditoría documental verificó los 13 recursos del mapa, el enlace interno a 6.3, ausencia de TODOs en 6.5, YAML y git diff --check. Última publicación de contenido: main b7ba86e; Wiki a429bd6. El apartado 7 queda pendiente de acuerdo."
     fecha_aceptacion_reorganizacion_apartado_4: "2026-12-15"
     revision_planificacion_apartado_4: "Plan aceptado: 4.1 instrucciones de proyecto; 4.2 skills en Codex/Claude; 4.3 COMPORTAMIENTO.md en Qwen; 4.4 carga de skills en el arnés Qwen; 4.5 pruebas comparativas. El contenido y los recursos de cada subapartado se acordarán individualmente antes de implementarlos. El 4.1 publicado anteriormente se revisará para alinearlo con el nuevo alcance."

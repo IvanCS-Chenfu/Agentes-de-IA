@@ -325,3 +325,26 @@ En las tres respuestas individuales Codex devolvió los seis hechos y las eviden
 Las respuestas de cada rol fueron idénticas en las tres rondas para ambos proveedores. Codex informó 37.458/150 tokens de entrada/salida en agente individual y 74.277/162 en equipo; esos contadores incluyen el turno del CLI y su arnés, por lo que no se comparan directamente con Ollama. Sus tiempos acumulados fueron 12,719 s y 24,310 s, respectivamente; tampoco son comparables con los tiempos Qwen, que corrió localmente en CPU y tuvo coste de carga en la primera llamada. En los eventos Codex solo apareció `agent_message`: no se observaron llamadas a herramientas. La evidencia son tres repeticiones del mismo caso sintético, no una estimación general de calidad.
 
 El `--self-check` valida las entradas Qwen guardadas, la coincidencia exacta de prompts, las dos evaluaciones y el parser JSONL sin llamar a Codex. `--live` realiza nueve llamadas secuenciales y puede configurarse con `--repetitions 1` o `2` para una reproducción más corta; el resultado se guarda en `5_resultados_comparacion.json`.
+
+### Comunicación cruzada entre Codex y Qwen
+
+El ejecutor `5_probar_comunicacion_cruzada.py` reutiliza el caso sintético y la rúbrica de 6.5 para observar dos direcciones. El mediador es Python: conserva los mensajes exactos, valida los contratos y pasa la respuesta de un agente al siguiente. En Codex → Qwen, Codex recibe E1 y redacta una solicitud JSON para Qwen sobre E2/E3; Python valida y entrega esa solicitud junto con las fuentes permitidas al especialista Qwen; una segunda llamada Codex recibe E1, la solicitud y la respuesta literal de Qwen y redacta la síntesis. No se usa MCP ni se atribuye a Codex una herramienta nativa. En Qwen → Codex, Qwen recibe E1 y emite una tool call de Ollama; el arnés ejecuta Codex como especialista sobre E2/E3, añade la respuesta como mensaje `tool` y pide a Qwen la respuesta final.
+
+Cada dirección se repitió tres veces, alternando el orden entre direcciones. Se hicieron 9 llamadas de Codex y 9 de Qwen en total. Ollama 0.40.21 sirvió `qwen3.5:0.8b` en CPU, temperatura 0, contexto 2048 y máximo de 160 tokens por llamada. Codex CLI `0.178.0-alpha.5` usó `gpt-6-luna`, esfuerzo `none`, sandbox `read-only` y sesiones efímeras. El modelo Qwen ya estaba instalado y Ollama se detuvo al terminar. El JSON `5_resultados_comunicacion_cruzada.json` registra mensajes, respuestas crudas, evento de tool call, versiones, tiempos, uso reportado, puntuaciones y un control determinista de respuesta malformada.
+
+| Dirección | Comunicación observada | Resultado de las tres repeticiones |
+|---|---|---|
+| Codex → Qwen → Codex | Las tres delegaciones Codex cumplieron el esquema y limitaron las fuentes a E2/E3. Qwen devolvió respuesta en fences Markdown, asignó `null` al ID del checksum actual y confundió el ID de la nota antigua en sus respuestas. Codex recibió esos textos en su segunda llamada. | 4/6, 5/6 y 4/6 hechos correctos; 0/3 contratos válidos; `NEEDS_REVIEW` 3/3. |
+| Qwen → Codex → Qwen | Las tres respuestas iniciales de Qwen llamaron exactamente una vez a `consultar_codex_integridad`. Codex respondió correctamente los cuatro campos de integridad; el arnés devolvió esa respuesta a Qwen como resultado de herramienta. | La síntesis tuvo 5/6 hechos correctos en 3/3, pero incluyó fences Markdown; 0/3 contratos válidos y `NEEDS_REVIEW` 3/3. El campo incorrecto fue `backup_verified=false` pese a que E1 acredita el respaldo. |
+
+El control negativo confirmó que una respuesta no JSON produce `NEEDS_REVIEW`. El resultado principal es que el transporte y el traspaso entre modelos funcionaron en ambas direcciones; eso no bastó para obtener contratos finales aceptables. El rechazo automático evitó que la salida incompleta se tratara como una decisión válida. Se trata de tres repeticiones de un único caso artificial, con prompts y número de llamadas distintos; no es un benchmark ni permite atribuir causalidad o superioridad a un proveedor. Los tiempos y tokens de Ollama y Codex tampoco son comparables entre sí.
+
+Desde la raíz de `repo/`, con Codex CLI autenticado y Qwen ya disponible en Ollama:
+
+```bash
+python3 -m py_compile uso-de-ia-y-agentes/Ejercicios/6_Comunicacion_Y_Delegacion_Entre_Agentes/5_probar_comunicacion_cruzada.py
+python3 uso-de-ia-y-agentes/Ejercicios/6_Comunicacion_Y_Delegacion_Entre_Agentes/5_probar_comunicacion_cruzada.py --self-check
+python3 uso-de-ia-y-agentes/Ejercicios/6_Comunicacion_Y_Delegacion_Entre_Agentes/5_probar_comunicacion_cruzada.py --live --repetitions 3
+```
+
+El ejecutor comprueba que Qwen existe localmente y que Linux tiene 3 GiB de memoria disponible antes de llamar. No descarga el modelo. El `--self-check` no inicia proveedores; valida el contrato de delegación, el caso, la rúbrica y el control negativo.
