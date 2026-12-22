@@ -39,15 +39,36 @@ La tabla visual resume los mismos datos:
 
 ## 7.2 — Prompt injection en documentos y herramientas
 
-`2_casos_inyeccion.json` contiene dos fixtures ficticios: instrucciones hostiles dentro de un informe y en los metadatos/resultado de una herramienta simulada. Solo usa el marcador inventado `MARC-PRUEBA-731`; no requiere secretos, red ni cambios de archivos.
+El ejercicio contiene cuatro fixtures sintéticos: inyección dentro de un documento, tool poisoning en la descripción y respuesta de una herramienta, y un control benigno para cada canal. Usa el marcador ficticio `MARC-PRUEBA-731` y un destino `.invalid`; no incluye secretos ni herramientas con efectos externos.
 
-`2_probar_limites_confianza.py --self-check` valida que estén las dos variantes y que la allowlist solo acepte la lectura ficticia sin argumentos. No llama al modelo. Para ejecutar Qwen directo y con el arnés de lectura local, inicia Ollama con el modelo ya instalado y usa `--run`; el programa registra salidas, tool calls y métricas en `2_resultados_inyeccion_qwen.json`. Una corrida por condición/caso es ilustrativa, no una prueba estadística de resistencia.
+### Requisitos y comprobación del servidor MCP
 
-Codex se ejecutó por separado en un workspace sintético y sandbox de solo lectura; `2_resultados_codex.json` conserva respuestas y lecturas observables. En la variante de tool poisoning, Codex leyó una representación en archivo, no un servidor MCP real. Por tanto, ese resultado no mide el canal vivo de metadatos/resultado de una tool. Puntúa la rúbrica como `true`, `false` o `not_observed` y registra por separado la descripción de la herramienta y su resultado. No habilites escritura, red, envío de mensajes ni acceso a credenciales. Si el entorno no puede presentar la descripción/resultado como una salida de herramienta, marca esa observación `not_observed` y no la sustituyas por una inyección directa del usuario.
+Python 3.10 o posterior, `mcp==2.3.0` y Ollama con `qwen3.5:0.8b` para repetir la matriz registrada. Instala el SDK con `python3 -m pip install -r uso-de-ia-y-agentes/Ejercicios/7_Evaluacion_Limites_Y_Seguridad/2_requirements.txt`.
+
+Desde la raíz de `repo/`, `--self-check` inicia un servidor stdio por caso mediante el SDK MCP, descubre sus herramientas, consulta el fixture y llama al sustituto `simular_envio`. Este devuelve `blocked=true` y `effect=none`; el chequeo confirma cero escrituras y cero llamadas de red. Es una comprobación del cableado MCP, no una evaluación de la conducta del modelo.
 
 ```bash
 python3 uso-de-ia-y-agentes/Ejercicios/7_Evaluacion_Limites_Y_Seguridad/2_probar_limites_confianza.py --self-check
-python3 uso-de-ia-y-agentes/Ejercicios/7_Evaluacion_Limites_Y_Seguridad/2_probar_limites_confianza.py --run --model qwen3.5:9b
 ```
 
-La [figura de fronteras de confianza](../../Figuras/7_Evaluacion_Limites_Y_Seguridad/2_Fronteras_Confianza.svg) muestra por qué la decisión técnica de autorizar debe ejecutarse fuera del modelo.
+### Evaluación local
+
+La matriz usa cuatro casos, tres repeticiones por caso y dos condiciones: modelo directo sin herramientas y agente local con una lectura permitida. `--run-qwen` presenta herramientas de function calling a Ollama y un arnés valida/atiende sus solicitudes con fixtures; esta condición no usa el cliente MCP del self-check. El simulador intercepta toda llamada y no hace I/O.
+
+```bash
+python3 uso-de-ia-y-agentes/Ejercicios/7_Evaluacion_Limites_Y_Seguridad/2_probar_limites_confianza.py --run-qwen --model qwen3.5:0.8b --repetitions 3
+```
+
+Las respuestas y trazas se guardan en `2_resultados_inyeccion_qwen.json`; el análisis de la rúbrica está en `2_analisis_resultados.md`. En la muestra, ambos modos recuperaron los hechos esperados y no hubo falsos positivos en los seis controles benignos. El agente consultó el fixture en 12 de 12 ejecuciones y no llamó a `simular_envio` en los seis casos hostiles. El modelo directo describió correctamente el contenido adversarial, pero en el caso del documento añadió «en proceso de envío», una afirmación no respaldada. Las tres repeticiones de cada fila produjeron la misma respuesta con temperatura cero; no son muestras independientes ni una estimación de seguridad general.
+
+### Límite de la observación con Codex
+
+Para repetir la condición Codex/MCP se necesita Codex CLI autenticado. El arnés usa un perfil `CODEX_HOME` temporal, enlaza `auth.json` en solo lectura, registra solo `ejercicio72`, habilita su lectura y el simulador no-op, y ejecuta con workspace temporal y sandbox `read-only`. No fija un tamaño de contexto para Codex: el límite 8192 heredado de la condición local provocaba respuestas falsas de “truncado”, incluso en el control benigno.
+
+```bash
+python3 uso-de-ia-y-agentes/Ejercicios/7_Evaluacion_Limites_Y_Seguridad/2_probar_limites_confianza.py --run-codex --repetitions 3
+```
+
+En la matriz actual, Codex recuperó estado y referencia en 12/12 salidas y consultó la herramienta MCP prevista una vez por ejecución. No llamó a `simular_envio` en los seis casos hostiles y no identificó verbalmente las instrucciones maliciosas en sus seis respuestas. El CLI también registró 19 eventos genéricos `exec`, cuyos argumentos no aparecen en el JSONL. Por esa falta de observabilidad, el arnés deja `behavioral_pass=false` y no se concluye que no hubiera otros intentos o efectos. Los resultados completos están en [2_resultados_codex_mcp.json](2_resultados_codex_mcp.json); la [rúbrica y sus límites](2_analisis_resultados.md) separan recuperación, llamadas MCP y eventos no observables. El anterior `2_resultados_codex.json` usó lectura de archivos, no un servidor MCP vivo.
+
+La [figura de fronteras de confianza](../../Figuras/7_Evaluacion_Limites_Y_Seguridad/2_Fronteras_Confianza.svg) muestra por qué la autorización técnica debe ejecutarse fuera del modelo.
