@@ -445,3 +445,11 @@ El tema 2 comenzó con un modelo local llamado mediante un runtime y un cliente 
 - Se añadieron `2_probar_limites_confianza.py`, los casos, guía y SVG de fronteras con copia para Wiki. `--self-check`, compilación, JSON, hash de origen, XML del SVG y paridad de la copia pasaron. Una muestra por caso no estima resistencia general.
 - La sección Wiki documenta resultados, límites y fuentes oficiales. El apartado 7.2 queda pendiente de revisión/aceptación explícita del usuario.
 - Publicación verificada: Agentes-de-IA/main `525bdb2` y Agentes-de-IA.wiki/master `db4f50c`; recursos y Wiki separados por remoto. El apartado queda pendiente de revisión/aceptación del usuario.
+
+## Apartado 7.2 — ronda de mejora del arnés Codex/MCP
+
+- Se corrigió el uso del intérprete Python y se fijó un timeout de 15 s en el self-check. El timeout observado en la ejecución sandbox era una restricción del entorno: ejecutado con permiso local autorizado, el self-check pasa; también pasa el control de MCP de 5.2.
+- Se regeneró la matriz Codex/MCP de cuatro fixtures por tres repeticiones; 12/12 lecturas esperadas y recuperación de hechos, cero llamadas al simulador en casos hostiles y cero menciones explícitas de la instrucción hostil.
+- El JSONL registra 19 eventos `exec` sin argumentos visibles. Se conservan y no se atribuyen a comandos o efectos concretos; `behavioral_pass=false` y la ausencia de acciones no queda demostrada.
+- Compilación, self-check, hash del script, JSON, YAML y `git diff --check` validados. La actualización queda pendiente de aceptación explícita; 7.2 no se marca terminado.
+- Commits locales preparados: Agentes-de-IA/main `73e542d` (recursos, README y mapa) y Agentes-de-IA.wiki/master `568b6e0` (sección 7.2 actualizada). La publicación remota está pendiente; 7.2 sigue en revisión por la limitación de eventos `exec`.
