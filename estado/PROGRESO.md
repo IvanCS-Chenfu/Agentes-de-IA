@@ -501,3 +501,5 @@ El tema 2 comenzó con un modelo local llamado mediante un runtime y un cliente 
 - Aceptación final del usuario para 7.1–7.4 y cierre del apartado 7 el 23 de diciembre de 2026.
 - 7.1 sintetiza evidencia previa sin mezclar rúbricas; 7.2 documenta la matriz de inyección y límites con sus controles y limitaciones; 7.3 prueba ejecución manual/programada, hook y workflow de CI documentado; 7.4 comprueba trazas y recuperación ante fallos sintéticos. Cada una tiene recursos y resultados publicados.
 - El vídeo deja de ser requisito para 7.3. El Trabajo Final es una unidad independiente y sigue pendiente; por eso el tema completo conserva estado `en-revision`.
+
+- Publicación del cierre verificada: Agentes-de-IA/main `9b95d8f`; Agentes-de-IA.wiki/master `fcb3a99`. Ambos HEADs remotos se confirmaron. El Trabajo Final sigue pendiente y el tema conserva estado `en-revision`.

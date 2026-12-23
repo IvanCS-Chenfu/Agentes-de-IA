@@ -7,7 +7,7 @@ repositorio_principal: publicado
 wiki_github: publicada
 unidad_actual: "Apartado 7 terminado y publicado; el Trabajo Final del tema sigue pendiente"
 ultima_unidad_terminada: "Apartado 7 — 7.1–7.4, aceptación final del usuario el 23 de diciembre de 2026."
-cambios_revision_locales_pendientes_publicacion: true
+cambios_revision_locales_pendientes_publicacion: false
 temas:
   - tema: "Fundamentos y entrenamiento de modelos de IA"
     estado: en-revision
@@ -130,7 +130,7 @@ temas:
     revision_6_5_publicacion: "Agentes-de-IA/main 3e056c36d455fb09bbc5b23eb174f33bc8d4976e (recursos, README y estado); Agentes-de-IA.wiki/master 11a6f045eae7357e62c5524fd2e68d73d3e0853a (sección 6.5 y figura). Push completado y ls-remote confirmó ambos HEADs."
 
     revision_7_3_validacion: "Runner y validador compilan; --help y --self-check pasan. La prueba Codex CLI 0.180.0-alpha.5.1 ejecutó la misma tarea sintética manualmente y mediante sched: ambas salidas exactas, código 0, un comando de lectura cada una, cero eventos de cambio y hash de workspace estable. JSONL bruto incluido; hash del runner coincide. El self-check del hook permitió el artefacto válido y bloqueó el inválido. Dos controles negativos: JSON malformado con salida 0 (validador real devuelve 1) y JSON correcto con salida 7; ambos quedan no aceptados. JSON parseado, workflow YAML parseado, workflow_dispatch/read-only/concurrency/timeout/artefacto revisados, acciones fijadas por SHA; git diff --check limpio. El workflow remoto no se ejecutó y requiere OPENAI_API_KEY como secreto. El vídeo no forma parte de los recursos requeridos por decisión del usuario; el ejemplo de comandos, JSONL y workflow documentado queda validado. Aceptado por el usuario como parte del cierre del apartado 7 el 2026-12-23."
-    revision_7_3_publicacion: "Ampliación de controles negativos publicada: Agentes-de-IA/main d8a18cd añade prueba de JSON malformado y salida de proceso 7; Agentes-de-IA.wiki/master 8847253 documenta la compuerta y el alcance. La posterior adición de 7.4 al índice de la página principal se publicó en Wiki/master c3dd2ba. Aceptado por el usuario como parte del cierre del apartado 7 el 2026-12-23."
+    revision_7_3_publicacion: "Prueba y recursos publicados en Agentes-de-IA/main d8a18cd; Wiki con la ampliación publicada en 8847253 y 7.4 añadido al índice en c3dd2ba. La retirada del vídeo como requisito se publicó en Wiki/master fcb3a99 y el cierre en main 9b95d8f. Aceptado por el usuario el 2026-12-23."
     aceptacion_apartado_7_4: aceptada
     fecha_aceptacion_apartado_7_4: "2026-12-23"
     evidencia_aceptacion_apartado_7_4: "El usuario pidió criterio de cierre y expresó que, si se consideraba cerrado, dejaríamos el apartado como terminado; tras la recomendación de cierre, se registra su aceptación condicional explícita."
@@ -146,4 +146,4 @@ temas:
     aceptacion_apartado_7: aceptada
     fecha_aceptacion_apartado_7: "2026-12-23"
     evidencia_aceptacion_apartado_7: "El usuario condicionó el cierre del apartado 7 a la valoración de 7.1–7.3. Se aceptaron sus pruebas y limitaciones documentadas; el vídeo de 7.3 se retiró de los recursos requeridos a petición del usuario. El Trabajo Final permanece como unidad separada pendiente."
-    revision_7_publicacion: "Pendiente de publicar la retirada del vídeo requerido y el cierre del apartado 7."
+    revision_7_publicacion: "Agentes-de-IA/main 9b95d8f y Agentes-de-IA.wiki/master fcb3a99 publican el cierre aceptado del apartado 7 y la retirada del vídeo obligatorio de 7.3. Pushes realizados; HEADs remotos verificados. El Trabajo Final del tema sigue pendiente."
