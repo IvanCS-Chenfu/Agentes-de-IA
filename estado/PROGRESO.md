@@ -478,3 +478,5 @@ El tema 2 comenzó con un modelo local llamado mediante un runtime y un cliente 
 - Se añadió `.github/workflows/7-3-agente-seguro.yml`, de disparo manual, permisos `contents: read`, concurrencia serializada, timeout, Codex Action con perfil read-only y artefacto retenido siete días. Acciones fijadas a commits SHA. No se ejecutó remotamente; necesita `OPENAI_API_KEY` como secreto y no se modificaron secretos.
 - La Wiki incorpora explicación, diagrama Mermaid, observaciones de las dos rutas, hook, límites del scheduler efímero, workflow y fuentes. `3_guion_video.md` está preparado; la grabación corresponde al usuario y sigue pendiente.
 - Validación: py_compile, ayuda, self-check, JSON, YAML del workflow y `git diff --check`; hashes del arnés comprobados. El apartado permanece en revisión hasta aceptación explícita.
+
+- Publicación verificada: Agentes-de-IA/main `a9af53f` y Agentes-de-IA.wiki/master `9f1bbbe`; ambos remotos apuntan a esos commits. 7.3 queda publicado y pendiente de revisión/aceptación explícita.
