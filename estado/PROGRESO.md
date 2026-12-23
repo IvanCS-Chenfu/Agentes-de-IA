@@ -482,3 +482,5 @@ El tema 2 comenzó con un modelo local llamado mediante un runtime y un cliente 
 - El apartado permanece en revisión hasta aceptación explícita.
 
 - Publicación verificada: Agentes-de-IA/main `a9af53f` y Agentes-de-IA.wiki/master `9f1bbbe`; ambos remotos apuntan a esos commits. 7.3 queda publicado y pendiente de revisión/aceptación explícita.
+
+- Ampliación publicada: Agentes-de-IA/main `d8a18cd` y Agentes-de-IA.wiki/master `8847253`; ambos HEADs se comprobaron tras el push.
