@@ -7,7 +7,7 @@ repositorio_principal: publicado
 wiki_github: publicada
 unidad_actual: "7.4 — observabilidad, fiabilidad y operación; recursos publicados y pendiente de revisión/aceptación explícita del usuario"
 ultima_unidad_terminada: "Apartado 6 completo, incluida la ampliación comparativa Qwen/Codex 6.1–6.5; aceptación final del usuario el 18 de diciembre de 2026."
-cambios_revision_locales_pendientes_publicacion: true
+cambios_revision_locales_pendientes_publicacion: false
 temas:
   - tema: "Fundamentos y entrenamiento de modelos de IA"
     estado: en-revision
@@ -133,4 +133,4 @@ temas:
     revision_7_3_publicacion: "Ampliación de controles negativos publicada: Agentes-de-IA/main d8a18cd añade prueba de JSON malformado y salida de proceso 7; Agentes-de-IA.wiki/master 8847253 documenta la compuerta y el alcance. La posterior adición de 7.4 al índice de la página principal se publicó en Wiki/master c3dd2ba. El apartado permanece en revisión hasta aceptación explícita."
 
     revision_7_4_validacion: "4_observar_fallos_controlados.py compila y --help funciona. --self-check pasó ocho comprobaciones: ruta normal, timeout del modelo y timeout de herramienta (2 intentos/1 reintento y fallback), dependencia caída con fallback, recuperación vacía con abstención sin visitar modelo/herramienta, trace IDs/relaciones padre-hijo, redacción del marcador y métricas. La ejecución all produjo estados ok/degraded/degraded/degraded/abstained, JSON parseable y SHA-256 del script coincidente. SVG válido como XML; README y Wiki enlazan el código, resultados y figura; fuentes OpenTelemetry/SRE contrastadas; git diff --check limpio. Simulación local sin modelo, herramientas ni servicios reales; duraciones no comparables con producción. El apartado permanece en revisión hasta aceptación explícita."
-    revision_7_4_publicacion: "Pendiente de push tras validación final."
+    revision_7_4_publicacion: "Agentes-de-IA/main 89bd67c publica código, resultados, figura, README, mapa y estado; Agentes-de-IA.wiki/master c7ef738 publica explicación, tabla y figura. Pushes realizados; HEADs remotos verificados. El apartado permanece en revisión hasta aceptación explícita."
