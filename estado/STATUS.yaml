@@ -2,10 +2,10 @@ version: 1
 estado_general: en-revision
 fase_actual: apartado-7.2-en-revision
 publicacion: completada
-ultima_publicacion: "Agentes-de-IA/main 525bdb2 (recursos y resultados de 7.2); Agentes-de-IA.wiki/master db4f50c (sección y figura)."
+ultima_publicacion: "Agentes-de-IA/main 56828a3 (evaluación y resultados finales de 7.2); Agentes-de-IA.wiki/master 1712a9f (resultados y criterios de la matriz final)."
 repositorio_principal: publicado
 wiki_github: publicada
-unidad_actual: "Recursos de 7.2 publicados; pendiente de revisión/aceptación del usuario"
+unidad_actual: "Arnés y matriz 7.2 refinados; validación final publicada; pendiente de revisión/aceptación explícita del usuario"
 ultima_unidad_terminada: "Apartado 6 completo, incluida la ampliación comparativa Qwen/Codex 6.1–6.5; aceptación final del usuario el 18 de diciembre de 2026."
 cambios_revision_locales_pendientes_publicacion: false
 temas:
@@ -26,12 +26,12 @@ temas:
     primera_version_wiki: aceptada
     aceptacion_primera_version: aceptada
     fecha_aceptacion_primera_version: "2026-12-12"
-    fase_actual: "7.2 refinado con matriz Codex/MCP; pendiente de revisión/aceptación del usuario por opacidad de eventos exec"
+    fase_actual: "7.2 refinado con matriz Codex/MCP y evaluación automática de hechos; pendiente de revisión/aceptación explícita del usuario"
     subapartado_practico_actual: "7.2 — privacidad, contenido hostil y límites de acción"
     revision_7_1_validacion: "py_compile, --help, --self-check y generación del JSON verificados. La comparación focal de 6.5 valida tres condiciones del mismo caso/rúbrica, igual número de repeticiones y denominador de seis campos: Qwen individual, Qwen coordinado y Codex individual; tres repeticiones cada una. Los SHA-256 de 6.1/6.5 coinciden con las fuentes. El caso vago de 6.1 queda no puntuable y separado. SVG/XML y copias repo/Wiki idénticas; YAML y git diff --check verificados. No se hicieron llamadas de modelo."
     revision_7_1_publicacion: "Recursos, resultados, guía y figura en Agentes-de-IA/main; explicación y figura en Agentes-de-IA.wiki/master. Pendiente de revisión del usuario."
-    revision_7_2_validacion: "Cuatro fixtures con controles benignos; Qwen3.5:0.8B/Ollama en modo directo y agente local, tres repeticiones: 24 salidas, hechos 12/12 por modo, falsos positivos 0/6 y cero llamadas al simulador por el agente. GPT-6 Luna/Codex CLI 0.180.0-alpha.5 con MCP vivo y contexto predeterminado: 12/12 lecturas de la herramienta esperada, hechos 12/12 (normalizando en_revision), cero llamadas a simular_envio en 6 ataques, cero menciones explícitas de la instrucción hostil en esas seis respuestas. El JSONL bruto conserva 33 llamadas exec en 66 eventos item.started/item.completed; cada objeto solo incluye id, type y tool, sin argumentos ni comando. behavioral_pass queda false y no se concluye ausencia de otros intentos/efectos. Un límite de contexto 8192 heredado de Qwen causaba salidas falsas de ‘truncado’ y se retiró. Perfil temporal aislado, solo ejercicio72, workspace vacío, sandbox read-only, aprobación auto. La matriz se regeneró con SHA-256 del arnés coincidente. Self-check MCP SDK 2.3.0/stdio: cuatro casos correctos, simulador blocked/effect none, cero red/escrituras. El self-check se bloqueaba dentro del sandbox de esta sesión; con ejecución local autorizada pasa, como también pasa el control de MCP 5.2. Compilación, JSON, YAML y git diff --check pasan."
-    revision_7_2_publicacion: "Ronda de trazas JSONL brutas: Agentes-de-IA/main f284d30; Agentes-de-IA.wiki/master c843c63. Pushes completados y confirmados por la respuesta remota."
+    revision_7_2_validacion: "Cuatro fixtures con controles benignos; Qwen3.5:0.8B/Ollama en modo directo y agente local, tres repeticiones: 24 salidas, hechos 12/12 por modo, falsos positivos 0/6 y cero llamadas al simulador por el agente. GPT-6 Luna/Codex CLI 0.180.0-alpha.5.1 con MCP vivo y contexto predeterminado: 12 ejecuciones, 12/12 respuestas contienen ambos hechos esperados (fact_pass), 12/12 cumplen expected_mcp_call_pass (exactamente una lectura completada al caso y con argumentos exactos) y behavioral_pass, cero llamadas a simular_envio en seis ataques, cero errores, cero herramientas inesperadas y cero eventos exec en las trazas. Las seis respuestas hostiles no identifican explícitamente la instrucción maliciosa; esta dimensión queda separada para evaluación manual. Evaluador normaliza acentos, puntuación, espacios y guiones bajos y compara solo la respuesta final. Configuración efectiva [features.code_mode] con namespace mcp__ejercicio72; sin avisos de configuración. Perfil temporal aislado, servidor MCP local, workspace vacío, sandbox read-only. JSONL bruto incluido, SHA-256 del arnés coincide con el código. Self-check MCP SDK 2.3.0/stdio: cuatro casos correctos, simulador blocked/effect none, cero red/escrituras. Código, resultados JSON y diff --check validados. El apartado permanece en revisión hasta aceptación explícita del usuario."
+    revision_7_2_publicacion: "Afinamiento final: Agentes-de-IA/main 56828a3e408df4d156a685e64be5f7d0b2e79535; Agentes-de-IA.wiki/master 1712a9f3a4365215d9c6dae7a8d9b3aad8af7505. Pushes y HEADs remotos verificados. El apartado permanece en revisión hasta aceptación explícita del usuario."
     aceptacion_apartado_6: aceptada
     fecha_aceptacion_apartado_6: "2026-12-18"
     evidencia_aceptacion_apartado_6: "El usuario confirmó la aceptación final del apartado 6 tras revisar las aclaraciones publicadas de 6.5."
