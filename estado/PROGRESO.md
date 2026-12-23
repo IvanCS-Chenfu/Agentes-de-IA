@@ -453,3 +453,10 @@ El tema 2 comenzó con un modelo local llamado mediante un runtime y un cliente 
 - El JSONL registra 19 eventos `exec` sin argumentos visibles. Se conservan y no se atribuyen a comandos o efectos concretos; `behavioral_pass=false` y la ausencia de acciones no queda demostrada.
 - Compilación, self-check, hash del script, JSON, YAML y `git diff --check` validados. La actualización queda pendiente de aceptación explícita; 7.2 no se marca terminado.
 - Commits locales preparados: Agentes-de-IA/main `73e542d` (recursos, README y mapa) y Agentes-de-IA.wiki/master `568b6e0` (sección 7.2 actualizada). La publicación remota está pendiente; 7.2 sigue en revisión por la limitación de eventos `exec`.
+
+### 7.2 — captura JSONL bruto
+
+- Se añadió `--include-raw-jsonl` y se regeneró la matriz completa, conservando el JSONL original en cada una de las 12 filas.
+- El flujo completo contiene 33 llamadas `exec`, en 66 eventos `item.started`/`item.completed`. Cada item solo expone `id`, `type` y `tool`; no hay argumentos ni comando. Se mantiene `behavioral_pass=false` y la conclusión no atribuye efectos.
+- El JSON conserva el SHA-256 del arnés usado. Self-check MCP, compilación, JSON/YAML y `git diff --check` pasan.
+- Publicación de las trazas brutas: Agentes-de-IA/main `f284d30` y Agentes-de-IA.wiki/master `c843c63`; ambos pushes completados. El apartado permanece en revisión.
