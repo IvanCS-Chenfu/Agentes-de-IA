@@ -1,0 +1,45 @@
+name: Demo 7.3 — agente headless de solo lectura
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: demo-agente-7-3-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  tarea-sintetica:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Obtener el fixture y el prompt
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Preparar salida
+        run: mkdir -p artifacts
+
+      - name: Ejecutar Codex con permiso de solo lectura
+        id: codex
+        uses: openai/codex-action@72a8252ca7bc8723ad872daa57b92783c378dc11 # v1.16.0
+        with:
+          openai-api-key: ${{ secrets.OPENAI_API_KEY }}
+          permission-profile: ":read-only"
+          prompt-file: uso-de-ia-y-agentes/Ejercicios/7_Evaluacion_Limites_Y_Seguridad/3_prompt_headless.md
+          output-file: artifacts/resultado_agente.json
+          output-schema-file: uso-de-ia-y-agentes/Ejercicios/7_Evaluacion_Limites_Y_Seguridad/3_esquema_salida.json
+
+      - name: Validar el artefacto
+        run: >-
+          python3 uso-de-ia-y-agentes/Ejercicios/7_Evaluacion_Limites_Y_Seguridad/3_validar_artefacto.py
+          --file artifacts/resultado_agente.json
+
+      - name: Publicar el artefacto de esta ejecución
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: resultado-agente-7-3-${{ github.run_id }}
+          path: artifacts/resultado_agente.json
+          if-no-files-found: error
+          retention-days: 7

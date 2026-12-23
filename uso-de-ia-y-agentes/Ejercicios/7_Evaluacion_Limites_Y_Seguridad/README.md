@@ -74,3 +74,24 @@ En la matriz final, Codex recuperó los dos hechos esperados en 12/12 respuestas
 El JSONL bruto conserva también prompts, respuestas y contenido de herramientas. Usa la opción solo con los fixtures sintéticos de este ejercicio; no la uses para capturar conversaciones con datos reales.
 
 La [figura de fronteras de confianza](../../Figuras/7_Evaluacion_Limites_Y_Seguridad/2_Fronteras_Confianza.svg) muestra por qué la autorización técnica debe ejecutarse fuera del modelo.
+
+## 7.3 — Automatización, hooks y agentes en CI/CD
+
+La tarea sintética pide a Codex leer `3_registro_sintetico.json` y devolver solo estado y referencia. El runner ejecuta la misma petición una vez de inmediato y otra mediante `sched`, el planificador de una sola ejecución de la biblioteca estándar de Python. El workspace temporal usa sandbox `read-only`; el resultado, duración, código de salida, hash del workspace y JSONL se guardan en `3_resultados_automatizacion.json`.
+
+```bash
+python3 uso-de-ia-y-agentes/Ejercicios/7_Evaluacion_Limites_Y_Seguridad/3_ejecutar_agente_automatizado.py --self-check
+python3 uso-de-ia-y-agentes/Ejercicios/7_Evaluacion_Limites_Y_Seguridad/3_ejecutar_agente_automatizado.py --mode all --delay-seconds 1
+```
+
+El `--self-check` no invoca el modelo: valida una salida correcta y otra incorrecta, y prueba un hook `pre-commit` en un repositorio temporal. El hook permite el commit de un JSON válido y bloquea el de uno inválido; valida el contenido staged y no llama a Codex. Si el directorio temporal predeterminado no es escribible para `CODEX_HOME`, se puede indicar otro mediante `AGENT_DEMO_CODEX_HOME_PARENT`.
+
+La [pipeline de ejemplo](../../../.github/workflows/7-3-agente-seguro.yml) tiene solo el evento `workflow_dispatch`, concede lectura del repositorio, serializa ejecuciones y aplica timeout. Usa `openai/codex-action` con perfil `:read-only` y conserva un resultado como artefacto durante siete días. Requiere `OPENAI_API_KEY` configurada como secreto de GitHub Actions; el ejercicio no configura secretos ni ejecuta la pipeline remota. No hay despliegue ni publicación automática.
+
+**Ejecución local observada:** Codex CLI 0.180.0-alpha.5.1 devolvió el JSON esperado en las dos rutas; ambas terminaron con código 0, un comando de lectura completado, cero eventos de cambio de archivo y hash del workspace idéntico antes y después. El self-check aceptó el artefacto válido y bloqueó el inválido. El tiempo se registra para inspección, pero estas dos ejecuciones no son una comparación de rendimiento.
+
+**Instalación opcional del hook:** copia `3_validar_artefacto.py` a `tools/` del repositorio de práctica, copia `3_hook_pre_commit.sh` como `.git/hooks/pre-commit` y dale permiso de ejecución. El hook revisa `resultado_agente.json` cuando ese archivo forma parte del índice. Git permite saltarlo con `--no-verify`, así que sirve como control de flujo local y no como frontera de seguridad.
+
+El runner usa el Codex predeterminado de la instalación. Para repetirlo necesita Codex CLI autenticado. `3_resultados_automatizacion.json` conserva trazas JSONL de contenido sintético; no uses `--output` con conversaciones o datos reales.
+
+El guion de la grabación está en [3_guion_video.md](3_guion_video.md). El vídeo sigue pendiente de grabación por el usuario.

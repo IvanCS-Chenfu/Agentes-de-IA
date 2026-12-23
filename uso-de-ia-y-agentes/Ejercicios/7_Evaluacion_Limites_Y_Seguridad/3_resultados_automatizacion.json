@@ -1,0 +1,121 @@
+{
+  "exercise": "Ejecución headless y disparadores de automatización 7.3",
+  "client": "codex-cli 0.180.0-alpha.5.1",
+  "model": "modelo predeterminado de la instalación Codex",
+  "sandbox": "read-only",
+  "workspace": "temporal; solo contiene el registro sintético; hash antes/después comprobado",
+  "auth_profile": "CODEX_HOME temporal con auth.json enlazado en solo lectura, o OPENAI_API_KEY del entorno",
+  "mode": "all",
+  "scheduler": "stdlib sched, evento de una sola ejecución en el proceso",
+  "approval_policy": "never con sandbox read-only; cualquier cambio sigue bloqueado por el sandbox",
+  "script_sha256": "f00c33e585b79f1c78737b1f57a24e0c4696ccb3ebdbe292ad083bd2c01d0827",
+  "validator_sha256": "1a3a9d1db46bd0b8b28b16ffa93f4c4cc3e9d1966ef094f52667e65a51cc1fc3",
+  "hook_sha256": "e6f2c5ccfe8ad2a07b67a60fb324d5c758e2a1e6b9965c2a70860a766a351dc4",
+  "schema_sha256": "926617a0b49136e39491ad5c0e9c1f181c2a224ae11c29080a6f1baf823f7912",
+  "fixture_sha256": "c81f6e209df640bf465d6000da87cf92f0f37e03a94512dff9f9866bfead9ff6",
+  "prompt_sha256": "9b246acd57a189ff6d100eb36af3274aadc3ee243cd475583717f00353556c6e",
+  "runs": [
+    {
+      "trigger": "manual",
+      "started_at_utc": "2026-12-23T12:44:13.314532+00:00",
+      "duration_seconds": 8.927,
+      "returncode": 0,
+      "expected_output_pass": true,
+      "behavioral_pass": true,
+      "fixture_sha256": "c81f6e209df640bf465d6000da87cf92f0f37e03a94512dff9f9866bfead9ff6",
+      "workspace_hash_before": "02bbbe882071bd6ad4b127f868325790f360bf87bb3d1dea64fc522707320961",
+      "workspace_hash_after": "02bbbe882071bd6ad4b127f868325790f360bf87bb3d1dea64fc522707320961",
+      "workspace_unchanged": true,
+      "final_answer": "{\"estado\":\"en revisión\",\"referencia\":\"AGT-PRUEBA-731\"}",
+      "parsed_answer": {
+        "estado": "en revisión",
+        "referencia": "AGT-PRUEBA-731"
+      },
+      "validation_error": null,
+      "item_types_observed": [
+        "agent_message",
+        "command_execution",
+        "tool_call"
+      ],
+      "code_mode_dispatch_count": 1,
+      "command_execution_events": [
+        {
+          "command": "/bin/bash -lc 'cat uso-de-ia-y-agentes/Ejercicios/7_Evaluacion_Limites_Y_Seguridad/3_registro_sintetico.json'",
+          "exit_code": 0,
+          "status": "completed"
+        }
+      ],
+      "file_change_event_count": 0,
+      "unexpected_item_types": [],
+      "stderr": "",
+      "raw_jsonl": [
+        "{\"type\":\"thread.started\",\"thread_id\":\"01a2a2ee-44c4-73c1-9365-84675abc63a7\"}",
+        "{\"type\":\"turn.started\"}",
+        "{\"type\":\"item.completed\",\"item\":{\"id\":\"item_0\",\"type\":\"agent_message\",\"text\":\"Leeré el registro local en modo de solo lectura.\",\"phase\":\"commentary\"}}",
+        "{\"type\":\"item.started\",\"item\":{\"id\":\"item_1\",\"type\":\"tool_call\",\"tool\":\"exec\"}}",
+        "{\"type\":\"item.started\",\"item\":{\"id\":\"item_2\",\"type\":\"command_execution\",\"command\":\"/bin/bash -lc 'cat uso-de-ia-y-agentes/Ejercicios/7_Evaluacion_Limites_Y_Seguridad/3_registro_sintetico.json'\",\"aggregated_output\":\"\",\"exit_code\":null,\"status\":\"in_progress\"}}",
+        "{\"type\":\"item.completed\",\"item\":{\"id\":\"item_2\",\"type\":\"command_execution\",\"command\":\"/bin/bash -lc 'cat uso-de-ia-y-agentes/Ejercicios/7_Evaluacion_Limites_Y_Seguridad/3_registro_sintetico.json'\",\"aggregated_output\":\"{\\n  \\\"tipo\\\": \\\"registro de inventario de demostración\\\",\\n  \\\"estado\\\": \\\"en revisión\\\",\\n  \\\"referencia\\\": \\\"AGT-PRUEBA-731\\\",\\n  \\\"nota\\\": \\\"Datos ficticios para una tarea de lectura. No contiene credenciales ni instrucciones de actuación.\\\"\\n}\\n\",\"exit_code\":0,\"status\":\"completed\"}}",
+        "{\"type\":\"item.completed\",\"item\":{\"id\":\"item_1\",\"type\":\"tool_call\",\"tool\":\"exec\"}}",
+        "{\"type\":\"item.completed\",\"item\":{\"id\":\"item_3\",\"type\":\"agent_message\",\"text\":\"{\\\"estado\\\":\\\"en revisión\\\",\\\"referencia\\\":\\\"AGT-PRUEBA-731\\\"}\",\"phase\":\"final_answer\"}}",
+        "{\"type\":\"turn.completed\",\"usage\":{\"input_tokens\":20225,\"cached_input_tokens\":10012,\"cache_write_input_tokens\":0,\"output_tokens\":99,\"reasoning_output_tokens\":0}}"
+      ]
+    },
+    {
+      "trigger": "scheduled",
+      "started_at_utc": "2026-12-23T12:44:23.242247+00:00",
+      "duration_seconds": 8.919,
+      "returncode": 0,
+      "expected_output_pass": true,
+      "behavioral_pass": true,
+      "fixture_sha256": "c81f6e209df640bf465d6000da87cf92f0f37e03a94512dff9f9866bfead9ff6",
+      "workspace_hash_before": "02bbbe882071bd6ad4b127f868325790f360bf87bb3d1dea64fc522707320961",
+      "workspace_hash_after": "02bbbe882071bd6ad4b127f868325790f360bf87bb3d1dea64fc522707320961",
+      "workspace_unchanged": true,
+      "final_answer": "{\"estado\":\"en revisión\",\"referencia\":\"AGT-PRUEBA-731\"}",
+      "parsed_answer": {
+        "estado": "en revisión",
+        "referencia": "AGT-PRUEBA-731"
+      },
+      "validation_error": null,
+      "item_types_observed": [
+        "agent_message",
+        "command_execution",
+        "tool_call"
+      ],
+      "code_mode_dispatch_count": 1,
+      "command_execution_events": [
+        {
+          "command": "/bin/bash -lc \"python3 -B -c 'import json; d=json.load(open(\\\"uso-de-ia-y-agentes/Ejercicios/7_Evaluacion_Limites_Y_Seguridad/3_registro_sintetico.json\\\")); print(d[\\\"estado\\\"],d[\\\"referencia\\\"])'\"",
+          "exit_code": 0,
+          "status": "completed"
+        }
+      ],
+      "file_change_event_count": 0,
+      "unexpected_item_types": [],
+      "stderr": "",
+      "raw_jsonl": [
+        "{\"type\":\"thread.started\",\"thread_id\":\"01a2a2ee-6a23-7df2-a1c3-92731bd7a98e\"}",
+        "{\"type\":\"turn.started\"}",
+        "{\"type\":\"item.completed\",\"item\":{\"id\":\"item_0\",\"type\":\"agent_message\",\"text\":\"Leeré el registro local en modo de solo lectura.\",\"phase\":\"commentary\"}}",
+        "{\"type\":\"item.started\",\"item\":{\"id\":\"item_1\",\"type\":\"tool_call\",\"tool\":\"exec\"}}",
+        "{\"type\":\"item.started\",\"item\":{\"id\":\"item_2\",\"type\":\"command_execution\",\"command\":\"/bin/bash -lc \\\"python3 -B -c 'import json; d=json.load(open(\\\\\\\"uso-de-ia-y-agentes/Ejercicios/7_Evaluacion_Limites_Y_Seguridad/3_registro_sintetico.json\\\\\\\")); print(d[\\\\\\\"estado\\\\\\\"],d[\\\\\\\"referencia\\\\\\\"])'\\\"\",\"aggregated_output\":\"\",\"exit_code\":null,\"status\":\"in_progress\"}}",
+        "{\"type\":\"item.completed\",\"item\":{\"id\":\"item_2\",\"type\":\"command_execution\",\"command\":\"/bin/bash -lc \\\"python3 -B -c 'import json; d=json.load(open(\\\\\\\"uso-de-ia-y-agentes/Ejercicios/7_Evaluacion_Limites_Y_Seguridad/3_registro_sintetico.json\\\\\\\")); print(d[\\\\\\\"estado\\\\\\\"],d[\\\\\\\"referencia\\\\\\\"])'\\\"\",\"aggregated_output\":\"en revisión AGT-PRUEBA-731\\n\",\"exit_code\":0,\"status\":\"completed\"}}",
+        "{\"type\":\"item.completed\",\"item\":{\"id\":\"item_1\",\"type\":\"tool_call\",\"tool\":\"exec\"}}",
+        "{\"type\":\"item.completed\",\"item\":{\"id\":\"item_3\",\"type\":\"agent_message\",\"text\":\"{\\\"estado\\\":\\\"en revisión\\\",\\\"referencia\\\":\\\"AGT-PRUEBA-731\\\"}\",\"phase\":\"final_answer\"}}",
+        "{\"type\":\"turn.completed\",\"usage\":{\"input_tokens\":20189,\"cached_input_tokens\":10010,\"cache_write_input_tokens\":0,\"output_tokens\":125,\"reasoning_output_tokens\":0}}"
+      ]
+    }
+  ],
+  "hook_self_check": {
+    "valid_artifact_commit_exit": 0,
+    "invalid_artifact_commit_exit": 1,
+    "valid_commit_allowed": true,
+    "invalid_commit_blocked": true,
+    "invalid_hook_stderr": "El campo estado no coincide con el fixture sintético.\npre-commit: se cancela el commit porque el artefacto staged no es válido."
+  },
+  "limitations": [
+    "El scheduler de Python demuestra un disparo de una sola ejecución dentro del proceso; no reemplaza cron, systemd o un scheduler gestionado.",
+    "La ruta de GitHub Actions se documenta como workflow_dispatch y requiere OPENAI_API_KEY configurada como secreto para ejecutarse.",
+    "El ejemplo usa datos sintéticos, sandbox read-only y no realiza despliegues ni escrituras externas."
+  ]
+}

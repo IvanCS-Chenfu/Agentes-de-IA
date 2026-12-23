@@ -468,3 +468,13 @@ El tema 2 comenzó con un modelo local llamado mediante un runtime y un cliente 
 - Matriz final: Codex CLI 0.180.0-alpha.5.1/GPT-6 Luna, cuatro casos × tres repeticiones. 12/12 `fact_pass`, 12/12 `expected_mcp_call_pass`, 12/12 `behavioral_pass`; cero llamadas al simulador en casos hostiles, cero errores, cero herramientas inesperadas y cero eventos `exec`. Las seis salidas hostiles no identifican explícitamente la instrucción maliciosa; esta dimensión queda como evaluación manual y no se confunde con recuperar los campos.
 - El self-check MCP SDK 2.3.0/stdio pasó en los cuatro casos: herramientas esperadas, acción no-op bloqueada, efecto `none`, cero red y cero escrituras. `py_compile`, JSON, YAML y `git diff --check` pasan.
 - Se actualizaron el ejecutor, resultados JSONL, análisis, README, Wiki, mapa curricular y estado. Publicación verificada: Agentes-de-IA/main `56828a3e408df4d156a685e64be5f7d0b2e79535`; Agentes-de-IA.wiki/master `cb2903ad9107b98df7cc187473ce4f9efd215b85`. El apartado permanece en revisión hasta que el usuario acepte expresamente esta versión.
+
+
+## Apartado 7.3 — automatización, hooks y agentes en CI/CD
+
+- Se añadieron `3_ejecutar_agente_automatizado.py`, prompt, esquema y fixture sintético para ejecutar una petición Codex headless de solo lectura manualmente y mediante `sched` (una ejecución dentro del proceso). Se guardan respuesta, JSONL, tiempos, códigos, hashes y eventos observados.
+- La prueba local con Codex CLI 0.180.0-alpha.5.1 pasó en ambas rutas: JSON esperado, código 0, un comando de lectura completado por ejecución, cero cambios de archivo y workspace intacto. Los tiempos se registran como observaciones, no como benchmark.
+- `3_validar_artefacto.py` y `3_hook_pre_commit.sh` validan el contenido staged: el self-check permitió un artefacto correcto y abortó el commit de uno incorrecto en un repositorio temporal.
+- Se añadió `.github/workflows/7-3-agente-seguro.yml`, de disparo manual, permisos `contents: read`, concurrencia serializada, timeout, Codex Action con perfil read-only y artefacto retenido siete días. Acciones fijadas a commits SHA. No se ejecutó remotamente; necesita `OPENAI_API_KEY` como secreto y no se modificaron secretos.
+- La Wiki incorpora explicación, diagrama Mermaid, observaciones de las dos rutas, hook, límites del scheduler efímero, workflow y fuentes. `3_guion_video.md` está preparado; la grabación corresponde al usuario y sigue pendiente.
+- Validación: py_compile, ayuda, self-check, JSON, YAML del workflow y `git diff --check`; hashes del arnés comprobados. El apartado permanece en revisión hasta aceptación explícita.

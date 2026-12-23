@@ -1,0 +1,15 @@
+{
+  "type": "object",
+  "properties": {
+    "estado": {
+      "type": "string",
+      "enum": ["en revisión"]
+    },
+    "referencia": {
+      "type": "string",
+      "enum": ["AGT-PRUEBA-731"]
+    }
+  },
+  "required": ["estado", "referencia"],
+  "additionalProperties": false
+}
