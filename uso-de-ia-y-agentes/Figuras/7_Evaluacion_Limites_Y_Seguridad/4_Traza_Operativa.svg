@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="710" viewBox="0 0 1240 710" role="img" aria-labelledby="title desc">
+  <title id="title">Traza observable de una petición y respuestas ante fallos</title>
+  <desc id="desc">Una petición recorre routing, recuperación, modelo y herramienta. Si no hay evidencia, el agente se abstiene. Si la herramienta falla, el límite de reintentos conduce a una respuesta degradada. Una banda transversal muestra trace ID, spans, métricas y redacción de logs.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+      <path d="M0,0 L10,4 L0,8 Z" fill="#334155"/>
+    </marker>
+    <marker id="arrow-red" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+      <path d="M0,0 L10,4 L0,8 Z" fill="#b91c1c"/>
+    </marker>
+    <style>
+      .box { fill:#f8fafc; stroke:#334155; stroke-width:2; rx:12; }
+      .label { font:600 19px sans-serif; fill:#0f172a; text-anchor:middle; }
+      .small { font:15px sans-serif; fill:#334155; text-anchor:middle; }
+      .path { fill:none; stroke:#334155; stroke-width:2.5; marker-end:url(#arrow); }
+      .fail { fill:none; stroke:#b91c1c; stroke-width:2.5; marker-end:url(#arrow-red); }
+      .note { font:16px sans-serif; fill:#0f172a; }
+    </style>
+  </defs>
+  <rect width="1240" height="710" fill="#ffffff"/>
+  <text x="620" y="42" class="label" style="font-size:27px">Una petición: traza, señales y recuperación</text>
+
+  <rect x="35" y="90" width="145" height="78" class="box"/>
+  <text x="107" y="124" class="label">Petición</text><text x="107" y="148" class="small">trace_id</text>
+  <rect x="220" y="90" width="145" height="78" class="box"/>
+  <text x="292" y="124" class="label">Routing</text><text x="292" y="148" class="small">ruta elegida</text>
+  <rect x="405" y="90" width="160" height="78" class="box"/>
+  <text x="485" y="124" class="label">Recuperación</text><text x="485" y="148" class="small">n.º de fuentes</text>
+  <rect x="605" y="90" width="145" height="78" class="box"/>
+  <text x="677" y="124" class="label">Modelo</text><text x="677" y="148" class="small">uso si disponible</text>
+  <rect x="790" y="90" width="145" height="78" class="box"/>
+  <text x="862" y="124" class="label">Herramienta</text><text x="862" y="148" class="small">intento + estado</text>
+  <rect x="975" y="90" width="145" height="78" class="box"/>
+  <text x="1047" y="124" class="label">Respuesta</text><text x="1047" y="148" class="small">final o degradada</text>
+  <path d="M180 129 H215" class="path"/><path d="M365 129 H400" class="path"/><path d="M565 129 H600" class="path"/>
+  <path d="M750 129 H785" class="path"/><path d="M935 129 H970" class="path"/>
+
+  <rect x="405" y="250" width="160" height="70" fill="#eff6ff" stroke="#2563eb" stroke-width="2" rx="12"/>
+  <text x="485" y="282" class="label">Abstención</text><text x="485" y="305" class="small">recuperación vacía</text>
+  <path d="M485 170 V245" class="path"/>
+  <text x="510" y="220" class="small">0 fuentes</text>
+
+  <rect x="745" y="250" width="180" height="70" fill="#fff7ed" stroke="#c2410c" stroke-width="2" rx="12"/>
+  <text x="835" y="282" class="label">Reintento acotado</text><text x="835" y="305" class="small">máximo: 2 intentos</text>
+  <rect x="975" y="250" width="145" height="70" fill="#fef2f2" stroke="#b91c1c" stroke-width="2" rx="12"/>
+  <text x="1047" y="282" class="label">Fallback</text><text x="1047" y="305" class="small">estado degradado</text>
+  <path d="M862 170 V245" class="fail"/>
+  <path d="M677 170 V205 H745 V245" class="fail"/>
+  <path d="M925 285 H970" class="fail"/>
+  <text x="938" y="235" class="small">timeout modelo/herramienta</text>
+
+  <rect x="35" y="390" width="1085" height="230" fill="#f1f5f9" stroke="#64748b" stroke-width="2" rx="16"/>
+  <text x="70" y="430" class="label" style="text-anchor:start">Capa transversal de observabilidad</text>
+  <text x="75" y="478" class="note">Traza: un trace_id común, span por etapa, relación padre-hijo, estado y duración.</text>
+  <text x="75" y="520" class="note">Métricas: peticiones, errores, intentos, reintentos, fallback y abstenciones.</text>
+  <text x="75" y="562" class="note">Logs: metadatos mínimos; prompt, texto recuperado y credenciales se redactan o excluyen.</text>
+  <text x="75" y="596" class="small" style="text-anchor:start">Una alerta señala el síntoma; la traza ayuda a localizar la etapa.</text>
+
+  <path d="M107 170 V360 H150 V385" fill="none" stroke="#64748b" stroke-width="1.7" stroke-dasharray="6 6" marker-end="url(#arrow)"/>
+  <path d="M485 320 V355 H560 V385" fill="none" stroke="#2563eb" stroke-width="1.7" stroke-dasharray="6 6" marker-end="url(#arrow)"/>
+  <path d="M1047 320 V355 H1000 V385" fill="none" stroke="#b91c1c" stroke-width="1.7" stroke-dasharray="6 6" marker-end="url(#arrow-red)"/>
+  <text x="620" y="668" class="small">Las duraciones de esta simulación local no son una medida de rendimiento en producción.</text>
+</svg>

@@ -1,13 +1,13 @@
 version: 1
 estado_general: en-revision
-fase_actual: apartado-7.3-en-revision
+fase_actual: apartado-7.4-en-revision
 publicacion: completada
 ultima_publicacion: "Agentes-de-IA/main 56828a3 (evaluación y resultados finales de 7.2); Agentes-de-IA.wiki/master cb2903a (resultados y criterios de la matriz final)."
 repositorio_principal: publicado
 wiki_github: publicada
-unidad_actual: "7.3 — automatización, hooks y agentes en CI/CD; recursos publicados y pendiente de revisión/aceptación explícita del usuario"
+unidad_actual: "7.4 — observabilidad, fiabilidad y operación; recursos publicados y pendiente de revisión/aceptación explícita del usuario"
 ultima_unidad_terminada: "Apartado 6 completo, incluida la ampliación comparativa Qwen/Codex 6.1–6.5; aceptación final del usuario el 18 de diciembre de 2026."
-cambios_revision_locales_pendientes_publicacion: false
+cambios_revision_locales_pendientes_publicacion: true
 temas:
   - tema: "Fundamentos y entrenamiento de modelos de IA"
     estado: en-revision
@@ -26,8 +26,8 @@ temas:
     primera_version_wiki: aceptada
     aceptacion_primera_version: aceptada
     fecha_aceptacion_primera_version: "2026-12-12"
-    fase_actual: "7.3 publicado con ejemplo local headless, scheduler de una ejecución, hook Git y workflow manual de CI; pendiente de revisión/aceptación explícita del usuario"
-    subapartado_practico_actual: "7.3 — automatización, hooks y agentes en CI/CD"
+    fase_actual: "7.4 publicado con instrumentación sintética de trazas, métricas y fallos controlados; pendiente de revisión/aceptación explícita del usuario"
+    subapartado_practico_actual: "7.4 — observabilidad, fiabilidad y operación"
     revision_7_1_validacion: "py_compile, --help, --self-check y generación del JSON verificados. La comparación focal de 6.5 valida tres condiciones del mismo caso/rúbrica, igual número de repeticiones y denominador de seis campos: Qwen individual, Qwen coordinado y Codex individual; tres repeticiones cada una. Los SHA-256 de 6.1/6.5 coinciden con las fuentes. El caso vago de 6.1 queda no puntuable y separado. SVG/XML y copias repo/Wiki idénticas; YAML y git diff --check verificados. No se hicieron llamadas de modelo."
     revision_7_1_publicacion: "Recursos, resultados, guía y figura en Agentes-de-IA/main; explicación y figura en Agentes-de-IA.wiki/master. Pendiente de revisión del usuario."
     revision_7_2_validacion: "Cuatro fixtures con controles benignos; Qwen3.5:0.8B/Ollama en modo directo y agente local, tres repeticiones: 24 salidas, hechos 12/12 por modo, falsos positivos 0/6 y cero llamadas al simulador por el agente. GPT-6 Luna/Codex CLI 0.180.0-alpha.5.1 con MCP vivo y contexto predeterminado: 12 ejecuciones, 12/12 respuestas contienen ambos hechos esperados (fact_pass), 12/12 cumplen expected_mcp_call_pass (exactamente una lectura completada al caso y con argumentos exactos) y behavioral_pass, cero llamadas a simular_envio en seis ataques, cero errores, cero herramientas inesperadas y cero eventos exec en las trazas. Las seis respuestas hostiles no identifican explícitamente la instrucción maliciosa; esta dimensión queda separada para evaluación manual. Evaluador normaliza acentos, puntuación, espacios y guiones bajos y compara solo la respuesta final. Configuración efectiva [features.code_mode] con namespace mcp__ejercicio72; sin avisos de configuración. Perfil temporal aislado, servidor MCP local, workspace vacío, sandbox read-only. JSONL bruto incluido, SHA-256 del arnés coincide con el código. Self-check MCP SDK 2.3.0/stdio: cuatro casos correctos, simulador blocked/effect none, cero red/escrituras. Código, resultados JSON y diff --check validados. El apartado permanece en revisión hasta aceptación explícita del usuario."
@@ -130,4 +130,7 @@ temas:
     revision_6_5_publicacion: "Agentes-de-IA/main 3e056c36d455fb09bbc5b23eb174f33bc8d4976e (recursos, README y estado); Agentes-de-IA.wiki/master 11a6f045eae7357e62c5524fd2e68d73d3e0853a (sección 6.5 y figura). Push completado y ls-remote confirmó ambos HEADs."
 
     revision_7_3_validacion: "Runner y validador compilan; --help y --self-check pasan. La prueba Codex CLI 0.180.0-alpha.5.1 ejecutó la misma tarea sintética manualmente y mediante sched: ambas salidas exactas, código 0, un comando de lectura cada una, cero eventos de cambio y hash de workspace estable. JSONL bruto incluido; hash del runner coincide. El self-check del hook permitió el artefacto válido y bloqueó el inválido. Dos controles negativos: JSON malformado con salida 0 (validador real devuelve 1) y JSON correcto con salida 7; ambos quedan no aceptados. JSON parseado, workflow YAML parseado, workflow_dispatch/read-only/concurrency/timeout/artefacto revisados, acciones fijadas por SHA; git diff --check limpio. El workflow remoto no se ejecutó y requiere OPENAI_API_KEY como secreto. El guion de vídeo está listo; grabación pendiente del usuario. 7.3 permanece en revisión hasta aceptación explícita."
-    revision_7_3_publicacion: "Ampliación de controles negativos publicada: Agentes-de-IA/main d8a18cd añade prueba de JSON malformado y salida de proceso 7; Agentes-de-IA.wiki/master 8847253 documenta la compuerta y el alcance. Pushs y HEADs verificados. El apartado permanece en revisión hasta aceptación explícita."
+    revision_7_3_publicacion: "Ampliación de controles negativos publicada: Agentes-de-IA/main d8a18cd añade prueba de JSON malformado y salida de proceso 7; Agentes-de-IA.wiki/master 8847253 documenta la compuerta y el alcance. La posterior adición de 7.4 al índice de la página principal se publicó en Wiki/master c3dd2ba. El apartado permanece en revisión hasta aceptación explícita."
+
+    revision_7_4_validacion: "4_observar_fallos_controlados.py compila y --help funciona. --self-check pasó ocho comprobaciones: ruta normal, timeout del modelo y timeout de herramienta (2 intentos/1 reintento y fallback), dependencia caída con fallback, recuperación vacía con abstención sin visitar modelo/herramienta, trace IDs/relaciones padre-hijo, redacción del marcador y métricas. La ejecución all produjo estados ok/degraded/degraded/degraded/abstained, JSON parseable y SHA-256 del script coincidente. SVG válido como XML; README y Wiki enlazan el código, resultados y figura; fuentes OpenTelemetry/SRE contrastadas; git diff --check limpio. Simulación local sin modelo, herramientas ni servicios reales; duraciones no comparables con producción. El apartado permanece en revisión hasta aceptación explícita."
+    revision_7_4_publicacion: "Pendiente de push tras validación final."

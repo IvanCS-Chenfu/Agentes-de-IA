@@ -95,3 +95,26 @@ La [pipeline de ejemplo](../../../.github/workflows/7-3-agente-seguro.yml) tiene
 El runner usa el Codex predeterminado de la instalación. Para repetirlo necesita Codex CLI autenticado. `3_resultados_automatizacion.json` conserva trazas JSONL de contenido sintético; no uses `--output` con conversaciones o datos reales.
 
 El guion de la grabación está en [3_guion_video.md](3_guion_video.md). El vídeo sigue pendiente de grabación por el usuario.
+
+## 7.4 — Observabilidad y recuperación ante fallos
+
+`4_observar_fallos_controlados.py` usa una cadena sintética de routing, recuperación, modelo y herramienta. No llama a un modelo ni a servicios. Registra spans JSON correlacionados con `trace_id`, duración local, estado, intentos, errores, fallback, abstención y redacciones. No conserva prompts, documentos ni respuestas; el uso de tokens figura como no disponible.
+
+Desde la raíz de `repo/`:
+
+```bash
+python3 uso-de-ia-y-agentes/Ejercicios/7_Evaluacion_Limites_Y_Seguridad/4_observar_fallos_controlados.py --self-check
+python3 uso-de-ia-y-agentes/Ejercicios/7_Evaluacion_Limites_Y_Seguridad/4_observar_fallos_controlados.py --scenario all
+```
+
+`--self-check` comprueba la ruta normal, los timeouts de modelo y herramienta con máximo de dos intentos, la caída persistente de herramienta con fallback, la recuperación vacía con abstención, la jerarquía de spans y la redacción del marcador sintético. La segunda orden guarda los cinco casos en `4_resultados_observabilidad.json`.
+
+| Caso | Resultado | Intentos/reintentos | Respuesta de control |
+|---|---|---:|---|
+| `healthy` | `ok` | 1/0 | Completa la ruta sintética. |
+| `model-timeout` | `degraded` | 2/1 | Agota los intentos del modelo simulado y usa fallback. |
+| `tool-timeout` | `degraded` | 2/1 | Detiene los reintentos y usa fallback. |
+| `tool-down` | `degraded` | 2/1 | Marca el error persistente y usa fallback. |
+| `retrieval-empty` | `abstained` | 0/0 | No llama al modelo ni a la herramienta. |
+
+La [figura de trazas y fallos](../../Figuras/7_Evaluacion_Limites_Y_Seguridad/4_Traza_Operativa.svg) resume las rutas. Las duraciones registradas miden solo este código local inmediato; no son latencias de un modelo ni un benchmark. El redactor por nombre de campo es una demostración y requiere revisión antes de usarlo con telemetría real.

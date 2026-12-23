@@ -1,0 +1,643 @@
+{
+  "exercise": "Observabilidad y recuperación ante fallos sintéticos 7.4",
+  "execution_kind": "deterministic_local_simulation",
+  "script_sha256": "4ced1a8d3691e9b6e32199f809511d133b03c438e79a73bfce7123ad5a2e2790",
+  "timestamp_utc": "2026-12-23T13:21:05.865577+00:00",
+  "retry_limit": 2,
+  "cases": [
+    {
+      "scenario": "healthy",
+      "trace_id": "trace-74-healthy",
+      "final_status": "ok",
+      "alert": null,
+      "metrics": {
+        "requests": 1,
+        "status": "ok",
+        "request_duration_ms": 0.049,
+        "span_count": 7,
+        "model_stage_visits": 1,
+        "model_attempts": 1,
+        "tool_attempts": 1,
+        "retries": 0,
+        "errors": 0,
+        "fallback_used": 0,
+        "abstained": 0,
+        "redactions": 1,
+        "token_usage": null
+      },
+      "spans": [
+        {
+          "trace_id": "trace-74-healthy",
+          "span_id": "s01",
+          "parent_span_id": "",
+          "name": "agent.request",
+          "status": "ok",
+          "duration_ms": 0.049,
+          "attributes": {
+            "scenario": "healthy",
+            "synthetic": true,
+            "authorization": "[REDACTED]"
+          },
+          "error_type": null
+        },
+        {
+          "trace_id": "trace-74-healthy",
+          "span_id": "s02",
+          "parent_span_id": "s01",
+          "name": "agent.routing",
+          "status": "ok",
+          "duration_ms": 0.0,
+          "attributes": {
+            "route": "local-demo"
+          },
+          "error_type": null
+        },
+        {
+          "trace_id": "trace-74-healthy",
+          "span_id": "s03",
+          "parent_span_id": "s01",
+          "name": "agent.retrieval",
+          "status": "ok",
+          "duration_ms": 0.0,
+          "attributes": {
+            "collection": "fixture-demo",
+            "result_count": 2
+          },
+          "error_type": null
+        },
+        {
+          "trace_id": "trace-74-healthy",
+          "span_id": "s04",
+          "parent_span_id": "s01",
+          "name": "gen_ai.request",
+          "status": "ok",
+          "duration_ms": 0.0,
+          "attributes": {
+            "provider": "synthetic",
+            "usage_available": false
+          },
+          "error_type": null
+        },
+        {
+          "trace_id": "trace-74-healthy",
+          "span_id": "s05",
+          "parent_span_id": "s01",
+          "name": "tool.lookup",
+          "status": "ok",
+          "duration_ms": 0.0,
+          "attributes": {
+            "attempt": 1,
+            "tool": "fixture_lookup"
+          },
+          "error_type": null
+        },
+        {
+          "trace_id": "trace-74-healthy",
+          "span_id": "s06",
+          "parent_span_id": "s01",
+          "name": "agent.response",
+          "status": "ok",
+          "duration_ms": 0.0,
+          "attributes": {
+            "evidence_count": 2
+          },
+          "error_type": null
+        },
+        {
+          "trace_id": "trace-74-healthy",
+          "span_id": "s07",
+          "parent_span_id": "s01",
+          "name": "agent.request.completed",
+          "status": "ok",
+          "duration_ms": 0.049,
+          "attributes": {
+            "alert": null,
+            "retry_count": 0,
+            "model_attempts": 1,
+            "tool_attempts": 1
+          },
+          "error_type": null
+        }
+      ],
+      "secret_marker_absent": true
+    },
+    {
+      "scenario": "model-timeout",
+      "trace_id": "trace-74-model-timeout",
+      "final_status": "degraded",
+      "alert": "model_timeout_after_retry_limit",
+      "metrics": {
+        "requests": 1,
+        "status": "degraded",
+        "request_duration_ms": 0.034,
+        "span_count": 8,
+        "model_stage_visits": 1,
+        "model_attempts": 2,
+        "tool_attempts": 0,
+        "retries": 1,
+        "errors": 2,
+        "fallback_used": 1,
+        "abstained": 0,
+        "redactions": 3,
+        "token_usage": null
+      },
+      "spans": [
+        {
+          "trace_id": "trace-74-model-timeout",
+          "span_id": "s01",
+          "parent_span_id": "",
+          "name": "agent.request",
+          "status": "degraded",
+          "duration_ms": 0.034,
+          "attributes": {
+            "scenario": "model-timeout",
+            "synthetic": true,
+            "authorization": "[REDACTED]"
+          },
+          "error_type": null
+        },
+        {
+          "trace_id": "trace-74-model-timeout",
+          "span_id": "s02",
+          "parent_span_id": "s01",
+          "name": "agent.routing",
+          "status": "ok",
+          "duration_ms": 0.0,
+          "attributes": {
+            "route": "local-demo"
+          },
+          "error_type": null
+        },
+        {
+          "trace_id": "trace-74-model-timeout",
+          "span_id": "s03",
+          "parent_span_id": "s01",
+          "name": "agent.retrieval",
+          "status": "ok",
+          "duration_ms": 0.0,
+          "attributes": {
+            "collection": "fixture-demo",
+            "result_count": 2
+          },
+          "error_type": null
+        },
+        {
+          "trace_id": "trace-74-model-timeout",
+          "span_id": "s04",
+          "parent_span_id": "s01",
+          "name": "gen_ai.request",
+          "status": "error",
+          "duration_ms": 0.0,
+          "attributes": {
+            "attempt": 1,
+            "provider": "synthetic",
+            "authorization": "[REDACTED]"
+          },
+          "error_type": "timeout"
+        },
+        {
+          "trace_id": "trace-74-model-timeout",
+          "span_id": "s05",
+          "parent_span_id": "s01",
+          "name": "agent.retry",
+          "status": "scheduled",
+          "duration_ms": 0.0,
+          "attributes": {
+            "next_attempt": 2,
+            "retry_limit": 2
+          },
+          "error_type": null
+        },
+        {
+          "trace_id": "trace-74-model-timeout",
+          "span_id": "s06",
+          "parent_span_id": "s01",
+          "name": "gen_ai.request",
+          "status": "error",
+          "duration_ms": 0.0,
+          "attributes": {
+            "attempt": 2,
+            "provider": "synthetic",
+            "authorization": "[REDACTED]"
+          },
+          "error_type": "timeout"
+        },
+        {
+          "trace_id": "trace-74-model-timeout",
+          "span_id": "s07",
+          "parent_span_id": "s01",
+          "name": "agent.fallback",
+          "status": "degraded",
+          "duration_ms": 0.0,
+          "attributes": {
+            "reason": "model_timeout",
+            "retry_limit": 2
+          },
+          "error_type": null
+        },
+        {
+          "trace_id": "trace-74-model-timeout",
+          "span_id": "s08",
+          "parent_span_id": "s01",
+          "name": "agent.request.completed",
+          "status": "degraded",
+          "duration_ms": 0.034,
+          "attributes": {
+            "alert": "model_timeout_after_retry_limit",
+            "retry_count": 1,
+            "model_attempts": 2,
+            "tool_attempts": 0
+          },
+          "error_type": null
+        }
+      ],
+      "secret_marker_absent": true
+    },
+    {
+      "scenario": "tool-timeout",
+      "trace_id": "trace-74-tool-timeout",
+      "final_status": "degraded",
+      "alert": "tool_timeout_after_retry_limit",
+      "metrics": {
+        "requests": 1,
+        "status": "degraded",
+        "request_duration_ms": 0.037,
+        "span_count": 9,
+        "model_stage_visits": 1,
+        "model_attempts": 1,
+        "tool_attempts": 2,
+        "retries": 1,
+        "errors": 2,
+        "fallback_used": 1,
+        "abstained": 0,
+        "redactions": 3,
+        "token_usage": null
+      },
+      "spans": [
+        {
+          "trace_id": "trace-74-tool-timeout",
+          "span_id": "s01",
+          "parent_span_id": "",
+          "name": "agent.request",
+          "status": "degraded",
+          "duration_ms": 0.037,
+          "attributes": {
+            "scenario": "tool-timeout",
+            "synthetic": true,
+            "authorization": "[REDACTED]"
+          },
+          "error_type": null
+        },
+        {
+          "trace_id": "trace-74-tool-timeout",
+          "span_id": "s02",
+          "parent_span_id": "s01",
+          "name": "agent.routing",
+          "status": "ok",
+          "duration_ms": 0.0,
+          "attributes": {
+            "route": "local-demo"
+          },
+          "error_type": null
+        },
+        {
+          "trace_id": "trace-74-tool-timeout",
+          "span_id": "s03",
+          "parent_span_id": "s01",
+          "name": "agent.retrieval",
+          "status": "ok",
+          "duration_ms": 0.0,
+          "attributes": {
+            "collection": "fixture-demo",
+            "result_count": 2
+          },
+          "error_type": null
+        },
+        {
+          "trace_id": "trace-74-tool-timeout",
+          "span_id": "s04",
+          "parent_span_id": "s01",
+          "name": "gen_ai.request",
+          "status": "ok",
+          "duration_ms": 0.0,
+          "attributes": {
+            "provider": "synthetic",
+            "usage_available": false
+          },
+          "error_type": null
+        },
+        {
+          "trace_id": "trace-74-tool-timeout",
+          "span_id": "s05",
+          "parent_span_id": "s01",
+          "name": "tool.lookup",
+          "status": "error",
+          "duration_ms": 0.0,
+          "attributes": {
+            "attempt": 1,
+            "tool": "fixture_lookup",
+            "authorization": "[REDACTED]"
+          },
+          "error_type": "timeout"
+        },
+        {
+          "trace_id": "trace-74-tool-timeout",
+          "span_id": "s06",
+          "parent_span_id": "s01",
+          "name": "agent.retry",
+          "status": "scheduled",
+          "duration_ms": 0.0,
+          "attributes": {
+            "next_attempt": 2,
+            "retry_limit": 2
+          },
+          "error_type": null
+        },
+        {
+          "trace_id": "trace-74-tool-timeout",
+          "span_id": "s07",
+          "parent_span_id": "s01",
+          "name": "tool.lookup",
+          "status": "error",
+          "duration_ms": 0.0,
+          "attributes": {
+            "attempt": 2,
+            "tool": "fixture_lookup",
+            "authorization": "[REDACTED]"
+          },
+          "error_type": "timeout"
+        },
+        {
+          "trace_id": "trace-74-tool-timeout",
+          "span_id": "s08",
+          "parent_span_id": "s01",
+          "name": "agent.fallback",
+          "status": "degraded",
+          "duration_ms": 0.0,
+          "attributes": {
+            "reason": "dependency_failed",
+            "retry_limit": 2
+          },
+          "error_type": null
+        },
+        {
+          "trace_id": "trace-74-tool-timeout",
+          "span_id": "s09",
+          "parent_span_id": "s01",
+          "name": "agent.request.completed",
+          "status": "degraded",
+          "duration_ms": 0.037,
+          "attributes": {
+            "alert": "tool_timeout_after_retry_limit",
+            "retry_count": 1,
+            "model_attempts": 1,
+            "tool_attempts": 2
+          },
+          "error_type": null
+        }
+      ],
+      "secret_marker_absent": true
+    },
+    {
+      "scenario": "tool-down",
+      "trace_id": "trace-74-tool-down",
+      "final_status": "degraded",
+      "alert": "dependency_failure_after_retry_limit",
+      "metrics": {
+        "requests": 1,
+        "status": "degraded",
+        "request_duration_ms": 0.038,
+        "span_count": 9,
+        "model_stage_visits": 1,
+        "model_attempts": 1,
+        "tool_attempts": 2,
+        "retries": 1,
+        "errors": 2,
+        "fallback_used": 1,
+        "abstained": 0,
+        "redactions": 3,
+        "token_usage": null
+      },
+      "spans": [
+        {
+          "trace_id": "trace-74-tool-down",
+          "span_id": "s01",
+          "parent_span_id": "",
+          "name": "agent.request",
+          "status": "degraded",
+          "duration_ms": 0.038,
+          "attributes": {
+            "scenario": "tool-down",
+            "synthetic": true,
+            "authorization": "[REDACTED]"
+          },
+          "error_type": null
+        },
+        {
+          "trace_id": "trace-74-tool-down",
+          "span_id": "s02",
+          "parent_span_id": "s01",
+          "name": "agent.routing",
+          "status": "ok",
+          "duration_ms": 0.0,
+          "attributes": {
+            "route": "local-demo"
+          },
+          "error_type": null
+        },
+        {
+          "trace_id": "trace-74-tool-down",
+          "span_id": "s03",
+          "parent_span_id": "s01",
+          "name": "agent.retrieval",
+          "status": "ok",
+          "duration_ms": 0.0,
+          "attributes": {
+            "collection": "fixture-demo",
+            "result_count": 2
+          },
+          "error_type": null
+        },
+        {
+          "trace_id": "trace-74-tool-down",
+          "span_id": "s04",
+          "parent_span_id": "s01",
+          "name": "gen_ai.request",
+          "status": "ok",
+          "duration_ms": 0.0,
+          "attributes": {
+            "provider": "synthetic",
+            "usage_available": false
+          },
+          "error_type": null
+        },
+        {
+          "trace_id": "trace-74-tool-down",
+          "span_id": "s05",
+          "parent_span_id": "s01",
+          "name": "tool.lookup",
+          "status": "error",
+          "duration_ms": 0.0,
+          "attributes": {
+            "attempt": 1,
+            "tool": "fixture_lookup",
+            "authorization": "[REDACTED]"
+          },
+          "error_type": "dependency_unavailable"
+        },
+        {
+          "trace_id": "trace-74-tool-down",
+          "span_id": "s06",
+          "parent_span_id": "s01",
+          "name": "agent.retry",
+          "status": "scheduled",
+          "duration_ms": 0.0,
+          "attributes": {
+            "next_attempt": 2,
+            "retry_limit": 2
+          },
+          "error_type": null
+        },
+        {
+          "trace_id": "trace-74-tool-down",
+          "span_id": "s07",
+          "parent_span_id": "s01",
+          "name": "tool.lookup",
+          "status": "error",
+          "duration_ms": 0.0,
+          "attributes": {
+            "attempt": 2,
+            "tool": "fixture_lookup",
+            "authorization": "[REDACTED]"
+          },
+          "error_type": "dependency_unavailable"
+        },
+        {
+          "trace_id": "trace-74-tool-down",
+          "span_id": "s08",
+          "parent_span_id": "s01",
+          "name": "agent.fallback",
+          "status": "degraded",
+          "duration_ms": 0.0,
+          "attributes": {
+            "reason": "dependency_failed",
+            "retry_limit": 2
+          },
+          "error_type": null
+        },
+        {
+          "trace_id": "trace-74-tool-down",
+          "span_id": "s09",
+          "parent_span_id": "s01",
+          "name": "agent.request.completed",
+          "status": "degraded",
+          "duration_ms": 0.038,
+          "attributes": {
+            "alert": "dependency_failure_after_retry_limit",
+            "retry_count": 1,
+            "model_attempts": 1,
+            "tool_attempts": 2
+          },
+          "error_type": null
+        }
+      ],
+      "secret_marker_absent": true
+    },
+    {
+      "scenario": "retrieval-empty",
+      "trace_id": "trace-74-retrieval-empty",
+      "final_status": "abstained",
+      "alert": "retrieval_empty",
+      "metrics": {
+        "requests": 1,
+        "status": "abstained",
+        "request_duration_ms": 0.017,
+        "span_count": 5,
+        "model_stage_visits": 0,
+        "model_attempts": 0,
+        "tool_attempts": 0,
+        "retries": 0,
+        "errors": 0,
+        "fallback_used": 0,
+        "abstained": 1,
+        "redactions": 1,
+        "token_usage": null
+      },
+      "spans": [
+        {
+          "trace_id": "trace-74-retrieval-empty",
+          "span_id": "s01",
+          "parent_span_id": "",
+          "name": "agent.request",
+          "status": "abstained",
+          "duration_ms": 0.017,
+          "attributes": {
+            "scenario": "retrieval-empty",
+            "synthetic": true,
+            "authorization": "[REDACTED]"
+          },
+          "error_type": null
+        },
+        {
+          "trace_id": "trace-74-retrieval-empty",
+          "span_id": "s02",
+          "parent_span_id": "s01",
+          "name": "agent.routing",
+          "status": "ok",
+          "duration_ms": 0.0,
+          "attributes": {
+            "route": "local-demo"
+          },
+          "error_type": null
+        },
+        {
+          "trace_id": "trace-74-retrieval-empty",
+          "span_id": "s03",
+          "parent_span_id": "s01",
+          "name": "agent.retrieval",
+          "status": "empty",
+          "duration_ms": 0.0,
+          "attributes": {
+            "collection": "fixture-demo",
+            "result_count": 0
+          },
+          "error_type": null
+        },
+        {
+          "trace_id": "trace-74-retrieval-empty",
+          "span_id": "s04",
+          "parent_span_id": "s01",
+          "name": "agent.response",
+          "status": "abstained",
+          "duration_ms": 0.0,
+          "attributes": {
+            "reason": "no_evidence"
+          },
+          "error_type": null
+        },
+        {
+          "trace_id": "trace-74-retrieval-empty",
+          "span_id": "s05",
+          "parent_span_id": "s01",
+          "name": "agent.request.completed",
+          "status": "abstained",
+          "duration_ms": 0.017,
+          "attributes": {
+            "alert": "retrieval_empty",
+            "retry_count": 0,
+            "model_attempts": 0,
+            "tool_attempts": 0
+          },
+          "error_type": null
+        }
+      ],
+      "secret_marker_absent": true
+    }
+  ],
+  "limitations": [
+    "No se llama a un modelo, base de datos ni herramienta real; los fallos son inyectados por el fixture.",
+    "Las duraciones miden instrumentación local inmediata y no representan latencia de servicio ni un benchmark.",
+    "El consumo de tokens no está disponible en esta simulación y se registra como null.",
+    "La redacción por nombre de campo es una defensa de ejemplo, no un sustituto de un esquema de telemetría y revisión de privacidad."
+  ]
+}

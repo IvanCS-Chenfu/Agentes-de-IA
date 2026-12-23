@@ -481,6 +481,15 @@ El tema 2 comenzó con un modelo local llamado mediante un runtime y un cliente 
 - Mejora posterior: el self-check incluye JSON malformado y salida de proceso 7. El validador rechaza el primero con código 1; la compuerta tampoco acepta el segundo aunque el texto sea JSON válido. Se regeneró el registro con Codex: ambas rutas normales siguen pasando y el hash del runner coincide. La Wiki, el README, el guion y el mapa curricular documentan estos controles.
 - El apartado permanece en revisión hasta aceptación explícita.
 
-- Publicación verificada: Agentes-de-IA/main `a9af53f` y Agentes-de-IA.wiki/master `9f1bbbe`; ambos remotos apuntan a esos commits. 7.3 queda publicado y pendiente de revisión/aceptación explícita.
+- Publicación verificada: Agentes-de-IA/main `d8a18cd` y Agentes-de-IA.wiki/master `8847253`; después se añadió 7.4 al índice de la página principal de la Wiki en `c3dd2ba`. Ambos remotos apuntan a sus commits y 7.3 queda pendiente de revisión/aceptación explícita.
 
 - Ampliación publicada: Agentes-de-IA/main `d8a18cd` y Agentes-de-IA.wiki/master `8847253`; ambos HEADs se comprobaron tras el push.
+
+
+## Apartado 7.4 — observabilidad, fiabilidad y operación
+
+- Se añadió `4_observar_fallos_controlados.py`, una simulación determinista local de una petición con routing, recuperación, etapa de modelo y herramienta. Los spans JSON comparten `trace_id`, incluyen relación padre-hijo, estado, duración local, error e intentos. No se exportan a OTLP ni se llama a modelo/servicios.
+- Cinco escenarios: ruta normal (`ok`); timeout de modelo; timeout de herramienta; dependencia caída; y recuperación vacía. Los dos timeouts y la caída limitan a dos intentos/un reintento y usan fallback; recuperación vacía se abstiene sin visitar modelo/herramienta. Se registra `token_usage: null`, sin inventar tokens.
+- El self-check pasó ocho condiciones, incluida la redacción del marcador ficticio, los límites separados para timeout de modelo/herramienta y las relaciones de spans. Código compilado; help, JSON, hash de script, SVG/XML y `git diff --check` validados.
+- Se añadió `4_resultados_observabilidad.json`, figura `4_Traza_Operativa.svg`, instrucciones al README y explicación, lectura de señales, imagen y fuentes actualizadas en la Wiki. El mapa curricular registra los recursos realizados.
+- Las duraciones solo miden el código inmediato de la simulación; no son rendimiento de serving. La redacción por nombre de campo es demostrativa y no una política lista para producción. El apartado queda en revisión hasta aceptación explícita.
