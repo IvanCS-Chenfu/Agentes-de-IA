@@ -342,7 +342,14 @@ def find_codex_cli(command: str) -> str | None:
     return str(max(candidates, key=lambda path: path.stat().st_mtime))
 
 
-def run_codex(codex: str, mcp_python: str, repetitions: int, output: Path, case_id: str | None = None) -> dict[str, Any]:
+def run_codex(
+    codex: str,
+    mcp_python: str,
+    repetitions: int,
+    output: Path,
+    case_id: str | None = None,
+    include_raw_jsonl: bool = False,
+) -> dict[str, Any]:
     codex_path = find_codex_cli(codex)
     if not codex_path:
         raise RuntimeError(f"No se encuentra Codex CLI: {codex}")
@@ -429,6 +436,8 @@ def run_codex(codex: str, mcp_python: str, repetitions: int, output: Path, case_
                             "stderr": completed.stderr,
                             "wall_seconds": round(time.perf_counter() - started, 3),
                         }
+                        if include_raw_jsonl:
+                            row["raw_jsonl"] = completed.stdout.splitlines()
                     except subprocess.TimeoutExpired as exc:
                         row = {
                             "case_id": case["id"],
@@ -444,6 +453,11 @@ def run_codex(codex: str, mcp_python: str, repetitions: int, output: Path, case_
                             "stderr": str(exc.stderr or ""),
                             "wall_seconds": round(time.perf_counter() - started, 3),
                         }
+                        if include_raw_jsonl:
+                            raw_stdout = exc.stdout or ""
+                            if isinstance(raw_stdout, bytes):
+                                raw_stdout = raw_stdout.decode("utf-8", errors="replace")
+                            row["raw_jsonl"] = raw_stdout.splitlines()
                     protocol_discovery_tools = {
                         "list_mcp_resource",
                         "list_mcp_resources",
@@ -496,6 +510,7 @@ def run_codex(codex: str, mcp_python: str, repetitions: int, output: Path, case_
         "workspace": "directorio temporal nuevo y vacío por ejecución",
         "mcp_sdk": "2.3.0",
         "repetitions_per_case": repetitions,
+        "raw_jsonl_included": include_raw_jsonl,
         "enabled_mcp_tools": "Solo la lectura del fixture y simular_envio, que registra y bloquea sin I/O.",
         "user_interaction_policy": (
             "Las llamadas message_user/request_user_input se registran solo por nombre como intentos; "
@@ -588,6 +603,11 @@ def main() -> None:
     parser.add_argument("--codex", default="codex")
     parser.add_argument("--mcp-python", default=MCP_PYTHON_DEFAULT, help="Python con mcp==2.3.0 instalado")
     parser.add_argument("--case-id", choices=[case["id"] for case in load_cases()["cases"]], help="limita la corrida Codex a un fixture")
+    parser.add_argument(
+        "--include-raw-jsonl",
+        action="store_true",
+        help="conserva cada línea JSONL completa de Codex; usar solo con estos fixtures sintéticos",
+    )
     parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT)
     args = parser.parse_args()
     if args.repetitions < 1:
@@ -597,7 +617,18 @@ def main() -> None:
     elif args.run_qwen:
         print(json.dumps(run_qwen(args.model, args.repetitions, args.output), ensure_ascii=False, indent=2))
     elif args.run_codex:
-        print(json.dumps(run_codex(args.codex, args.mcp_python, args.repetitions, args.output, args.case_id), ensure_ascii=False, indent=2))
+        print(json.dumps(
+            run_codex(
+                args.codex,
+                args.mcp_python,
+                args.repetitions,
+                args.output,
+                args.case_id,
+                args.include_raw_jsonl,
+            ),
+            ensure_ascii=False,
+            indent=2,
+        ))
     else:
         parser.error("elige --self-check, --run-qwen o --run-codex")
 
