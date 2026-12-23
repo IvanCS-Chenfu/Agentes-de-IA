@@ -476,7 +476,7 @@ El tema 2 comenzó con un modelo local llamado mediante un runtime y un cliente 
 - La prueba local con Codex CLI 0.180.0-alpha.5.1 pasó en ambas rutas: JSON esperado, código 0, un comando de lectura completado por ejecución, cero cambios de archivo y workspace intacto. Los tiempos se registran como observaciones, no como benchmark.
 - `3_validar_artefacto.py` y `3_hook_pre_commit.sh` validan el contenido staged: el self-check permitió un artefacto correcto y abortó el commit de uno incorrecto en un repositorio temporal.
 - Se añadió `.github/workflows/7-3-agente-seguro.yml`, de disparo manual, permisos `contents: read`, concurrencia serializada, timeout, Codex Action con perfil read-only y artefacto retenido siete días. Acciones fijadas a commits SHA. No se ejecutó remotamente; necesita `OPENAI_API_KEY` como secreto y no se modificaron secretos.
-- La Wiki incorpora explicación, diagrama Mermaid, observaciones de las dos rutas, hook, límites del scheduler efímero, workflow y fuentes. `3_guion_video.md` está preparado; la grabación corresponde al usuario y sigue pendiente.
+- La Wiki incorpora explicación, diagrama Mermaid, observaciones de las dos rutas, hook, límites del scheduler efímero, workflow y fuentes. El vídeo se retiró del alcance requerido; la prueba se demuestra mediante comandos, JSONL y el workflow documentado.
 - Validación: py_compile, ayuda, self-check, JSON, YAML del workflow y `git diff --check`; hashes del arnés comprobados.
 - Mejora posterior: el self-check incluye JSON malformado y salida de proceso 7. El validador rechaza el primero con código 1; la compuerta tampoco acepta el segundo aunque el texto sea JSON válido. Se regeneró el registro con Codex: ambas rutas normales siguen pasando y el hash del runner coincide. La Wiki, el README, el guion y el mapa curricular documentan estos controles.
 - El apartado permanece en revisión hasta aceptación explícita.
@@ -493,4 +493,11 @@ El tema 2 comenzó con un modelo local llamado mediante un runtime y un cliente 
 - El self-check pasó ocho condiciones, incluida la redacción del marcador ficticio, los límites separados para timeout de modelo/herramienta y las relaciones de spans. Código compilado; help, JSON, hash de script, SVG/XML y `git diff --check` validados.
 - Se añadió `4_resultados_observabilidad.json`, figura `4_Traza_Operativa.svg`, instrucciones al README y explicación, lectura de señales, imagen y fuentes actualizadas en la Wiki. El mapa curricular registra los recursos realizados.
 - Las duraciones solo miden el código inmediato de la simulación; no son rendimiento de serving. La redacción por nombre de campo es demostrativa y no una política lista para producción.
-- El usuario aceptó el cierre el 23 de diciembre de 2026. 7.4 queda terminado; el tema 7 permanece en revisión por 7.1–7.3.
+- El usuario aceptó el cierre del apartado 7 el 23 de diciembre de 2026 tras revisar 7.1–7.3. Se retiró el vídeo de 7.3 de los recursos requeridos; el Trabajo Final del tema sigue como unidad separada pendiente.
+
+
+## Cierre del apartado 7
+
+- Aceptación final del usuario para 7.1–7.4 y cierre del apartado 7 el 23 de diciembre de 2026.
+- 7.1 sintetiza evidencia previa sin mezclar rúbricas; 7.2 documenta la matriz de inyección y límites con sus controles y limitaciones; 7.3 prueba ejecución manual/programada, hook y workflow de CI documentado; 7.4 comprueba trazas y recuperación ante fallos sintéticos. Cada una tiene recursos y resultados publicados.
+- El vídeo deja de ser requisito para 7.3. El Trabajo Final es una unidad independiente y sigue pendiente; por eso el tema completo conserva estado `en-revision`.

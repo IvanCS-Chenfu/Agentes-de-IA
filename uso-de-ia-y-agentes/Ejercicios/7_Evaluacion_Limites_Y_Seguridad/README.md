@@ -94,8 +94,6 @@ La [pipeline de ejemplo](../../../.github/workflows/7-3-agente-seguro.yml) tiene
 
 El runner usa el Codex predeterminado de la instalación. Para repetirlo necesita Codex CLI autenticado. `3_resultados_automatizacion.json` conserva trazas JSONL de contenido sintético; no uses `--output` con conversaciones o datos reales.
 
-El guion de la grabación está en [3_guion_video.md](3_guion_video.md). El vídeo sigue pendiente de grabación por el usuario.
-
 ## 7.4 — Observabilidad y recuperación ante fallos
 
 `4_observar_fallos_controlados.py` usa una cadena sintética de routing, recuperación, modelo y herramienta. No llama a un modelo ni a servicios. Registra spans JSON correlacionados con `trace_id`, duración local, estado, intentos, errores, fallback, abstención y redacciones. No conserva prompts, documentos ni respuestas; el uso de tokens figura como no disponible.

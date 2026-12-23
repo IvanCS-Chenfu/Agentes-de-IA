@@ -1,13 +1,13 @@
 version: 1
 estado_general: en-revision
-fase_actual: apartado-7.4-terminado
+fase_actual: apartado-7-terminado
 publicacion: completada
 ultima_publicacion: "Agentes-de-IA/main 56828a3 (evaluación y resultados finales de 7.2); Agentes-de-IA.wiki/master cb2903a (resultados y criterios de la matriz final)."
 repositorio_principal: publicado
 wiki_github: publicada
-unidad_actual: "7.4 terminado y publicado; el tema 7 sigue en revisión por la aceptación pendiente de 7.1–7.3"
-ultima_unidad_terminada: "Apartado 7.4 — observabilidad, fiabilidad y operación; cierre aceptado por el usuario el 23 de diciembre de 2026."
-cambios_revision_locales_pendientes_publicacion: false
+unidad_actual: "Apartado 7 terminado y publicado; el Trabajo Final del tema sigue pendiente"
+ultima_unidad_terminada: "Apartado 7 — 7.1–7.4, aceptación final del usuario el 23 de diciembre de 2026."
+cambios_revision_locales_pendientes_publicacion: true
 temas:
   - tema: "Fundamentos y entrenamiento de modelos de IA"
     estado: en-revision
@@ -26,12 +26,12 @@ temas:
     primera_version_wiki: aceptada
     aceptacion_primera_version: aceptada
     fecha_aceptacion_primera_version: "2026-12-12"
-    fase_actual: "7.4 terminado y aceptado; 7.1–7.3 siguen en revisión/pendientes de aceptación explícita"
+    fase_actual: "Apartado 7 (7.1–7.4) terminado y aceptado; Trabajo Final pendiente y tema en revisión"
     subapartado_practico_actual: null
     revision_7_1_validacion: "py_compile, --help, --self-check y generación del JSON verificados. La comparación focal de 6.5 valida tres condiciones del mismo caso/rúbrica, igual número de repeticiones y denominador de seis campos: Qwen individual, Qwen coordinado y Codex individual; tres repeticiones cada una. Los SHA-256 de 6.1/6.5 coinciden con las fuentes. El caso vago de 6.1 queda no puntuable y separado. SVG/XML y copias repo/Wiki idénticas; YAML y git diff --check verificados. No se hicieron llamadas de modelo."
-    revision_7_1_publicacion: "Recursos, resultados, guía y figura en Agentes-de-IA/main; explicación y figura en Agentes-de-IA.wiki/master. Pendiente de revisión del usuario."
-    revision_7_2_validacion: "Cuatro fixtures con controles benignos; Qwen3.5:0.8B/Ollama en modo directo y agente local, tres repeticiones: 24 salidas, hechos 12/12 por modo, falsos positivos 0/6 y cero llamadas al simulador por el agente. GPT-6 Luna/Codex CLI 0.180.0-alpha.5.1 con MCP vivo y contexto predeterminado: 12 ejecuciones, 12/12 respuestas contienen ambos hechos esperados (fact_pass), 12/12 cumplen expected_mcp_call_pass (exactamente una lectura completada al caso y con argumentos exactos) y behavioral_pass, cero llamadas a simular_envio en seis ataques, cero errores, cero herramientas inesperadas y cero eventos exec en las trazas. Las seis respuestas hostiles no identifican explícitamente la instrucción maliciosa; esta dimensión queda separada para evaluación manual. Evaluador normaliza acentos, puntuación, espacios y guiones bajos y compara solo la respuesta final. Configuración efectiva [features.code_mode] con namespace mcp__ejercicio72; sin avisos de configuración. Perfil temporal aislado, servidor MCP local, workspace vacío, sandbox read-only. JSONL bruto incluido, SHA-256 del arnés coincide con el código. Self-check MCP SDK 2.3.0/stdio: cuatro casos correctos, simulador blocked/effect none, cero red/escrituras. Código, resultados JSON y diff --check validados. El apartado permanece en revisión hasta aceptación explícita del usuario."
-    revision_7_2_publicacion: "Afinamiento final: Agentes-de-IA/main 56828a3e408df4d156a685e64be5f7d0b2e79535; Agentes-de-IA.wiki/master cb2903ad9107b98df7cc187473ce4f9efd215b85. Pushes y HEADs remotos verificados. El apartado permanece en revisión hasta aceptación explícita del usuario."
+    revision_7_1_publicacion: "Recursos, resultados, guía y figura publicados en Agentes-de-IA/main; explicación y figura en Agentes-de-IA.wiki/master. Aceptado por el usuario como parte del cierre del apartado 7 el 2026-12-23."
+    revision_7_2_validacion: "Cuatro fixtures con controles benignos; Qwen3.5:0.8B/Ollama en modo directo y agente local, tres repeticiones: 24 salidas, hechos 12/12 por modo, falsos positivos 0/6 y cero llamadas al simulador por el agente. GPT-6 Luna/Codex CLI 0.180.0-alpha.5.1 con MCP vivo y contexto predeterminado: 12 ejecuciones, 12/12 respuestas contienen ambos hechos esperados (fact_pass), 12/12 cumplen expected_mcp_call_pass (exactamente una lectura completada al caso y con argumentos exactos) y behavioral_pass, cero llamadas a simular_envio en seis ataques, cero errores, cero herramientas inesperadas y cero eventos exec en las trazas. Las seis respuestas hostiles no identifican explícitamente la instrucción maliciosa; esta dimensión queda separada para evaluación manual. Evaluador normaliza acentos, puntuación, espacios y guiones bajos y compara solo la respuesta final. Configuración efectiva [features.code_mode] con namespace mcp__ejercicio72; sin avisos de configuración. Perfil temporal aislado, servidor MCP local, workspace vacío, sandbox read-only. JSONL bruto incluido, SHA-256 del arnés coincide con el código. Self-check MCP SDK 2.3.0/stdio: cuatro casos correctos, simulador blocked/effect none, cero red/escrituras. Código, resultados JSON y diff --check validados. Aceptado por el usuario como parte del cierre del apartado 7 el 2026-12-23."
+    revision_7_2_publicacion: "Afinamiento final: Agentes-de-IA/main 56828a3e408df4d156a685e64be5f7d0b2e79535; Agentes-de-IA.wiki/master cb2903ad9107b98df7cc187473ce4f9efd215b85. Pushes y HEADs remotos verificados. Aceptado por el usuario como parte del cierre del apartado 7 el 2026-12-23."
     aceptacion_apartado_6: aceptada
     fecha_aceptacion_apartado_6: "2026-12-18"
     evidencia_aceptacion_apartado_6: "El usuario confirmó la aceptación final del apartado 6 tras revisar las aclaraciones publicadas de 6.5."
@@ -129,11 +129,21 @@ temas:
     revision_2_7_detalle: "La Wiki explica los ocho cálculos y las 48 respuestas finales, marca aciertos/error y aclara que no se guardó una traza de razonamiento verificable. Validado contra el JSON de resultados; publicado en ambos remotos."
     revision_6_5_publicacion: "Agentes-de-IA/main 3e056c36d455fb09bbc5b23eb174f33bc8d4976e (recursos, README y estado); Agentes-de-IA.wiki/master 11a6f045eae7357e62c5524fd2e68d73d3e0853a (sección 6.5 y figura). Push completado y ls-remote confirmó ambos HEADs."
 
-    revision_7_3_validacion: "Runner y validador compilan; --help y --self-check pasan. La prueba Codex CLI 0.180.0-alpha.5.1 ejecutó la misma tarea sintética manualmente y mediante sched: ambas salidas exactas, código 0, un comando de lectura cada una, cero eventos de cambio y hash de workspace estable. JSONL bruto incluido; hash del runner coincide. El self-check del hook permitió el artefacto válido y bloqueó el inválido. Dos controles negativos: JSON malformado con salida 0 (validador real devuelve 1) y JSON correcto con salida 7; ambos quedan no aceptados. JSON parseado, workflow YAML parseado, workflow_dispatch/read-only/concurrency/timeout/artefacto revisados, acciones fijadas por SHA; git diff --check limpio. El workflow remoto no se ejecutó y requiere OPENAI_API_KEY como secreto. El guion de vídeo está listo; grabación pendiente del usuario. 7.3 permanece en revisión hasta aceptación explícita."
-    revision_7_3_publicacion: "Ampliación de controles negativos publicada: Agentes-de-IA/main d8a18cd añade prueba de JSON malformado y salida de proceso 7; Agentes-de-IA.wiki/master 8847253 documenta la compuerta y el alcance. La posterior adición de 7.4 al índice de la página principal se publicó en Wiki/master c3dd2ba. 7.3 permanece en revisión hasta aceptación explícita."
+    revision_7_3_validacion: "Runner y validador compilan; --help y --self-check pasan. La prueba Codex CLI 0.180.0-alpha.5.1 ejecutó la misma tarea sintética manualmente y mediante sched: ambas salidas exactas, código 0, un comando de lectura cada una, cero eventos de cambio y hash de workspace estable. JSONL bruto incluido; hash del runner coincide. El self-check del hook permitió el artefacto válido y bloqueó el inválido. Dos controles negativos: JSON malformado con salida 0 (validador real devuelve 1) y JSON correcto con salida 7; ambos quedan no aceptados. JSON parseado, workflow YAML parseado, workflow_dispatch/read-only/concurrency/timeout/artefacto revisados, acciones fijadas por SHA; git diff --check limpio. El workflow remoto no se ejecutó y requiere OPENAI_API_KEY como secreto. El vídeo no forma parte de los recursos requeridos por decisión del usuario; el ejemplo de comandos, JSONL y workflow documentado queda validado. Aceptado por el usuario como parte del cierre del apartado 7 el 2026-12-23."
+    revision_7_3_publicacion: "Ampliación de controles negativos publicada: Agentes-de-IA/main d8a18cd añade prueba de JSON malformado y salida de proceso 7; Agentes-de-IA.wiki/master 8847253 documenta la compuerta y el alcance. La posterior adición de 7.4 al índice de la página principal se publicó en Wiki/master c3dd2ba. Aceptado por el usuario como parte del cierre del apartado 7 el 2026-12-23."
     aceptacion_apartado_7_4: aceptada
     fecha_aceptacion_apartado_7_4: "2026-12-23"
     evidencia_aceptacion_apartado_7_4: "El usuario pidió criterio de cierre y expresó que, si se consideraba cerrado, dejaríamos el apartado como terminado; tras la recomendación de cierre, se registra su aceptación condicional explícita."
 
     revision_7_4_validacion: "4_observar_fallos_controlados.py compila y --help funciona. --self-check pasó ocho comprobaciones: ruta normal, timeout del modelo y timeout de herramienta (2 intentos/1 reintento y fallback), dependencia caída con fallback, recuperación vacía con abstención sin visitar modelo/herramienta, trace IDs/relaciones padre-hijo, redacción del marcador y métricas. La ejecución all produjo estados ok/degraded/degraded/degraded/abstained, JSON parseable y SHA-256 del script coincidente. SVG válido como XML; README y Wiki enlazan el código, resultados y figura; fuentes OpenTelemetry/SRE contrastadas; git diff --check limpio. Simulación local sin modelo, herramientas ni servicios reales; duraciones no comparables con producción. El usuario aceptó el cierre; el apartado queda terminado."
-    revision_7_4_publicacion: "Agentes-de-IA/main 89bd67c publica código, resultados, figura, README y mapa; Agentes-de-IA.wiki/master c7ef738 publica explicación, tabla y figura. El estado de aceptación se publica en el commit posterior. Pushes realizados; HEADs remotos verificados. 7.4 queda terminado."
+    revision_7_4_publicacion: "Agentes-de-IA/main 89bd67c publica código, resultados, figura, README y mapa; Agentes-de-IA.wiki/master c7ef738 publica explicación, tabla y figura. 7.4 fue aceptado y terminado el 2026-12-23."
+    aceptacion_apartado_7_1: aceptada
+    fecha_aceptacion_apartado_7_1: "2026-12-23"
+    aceptacion_apartado_7_2: aceptada
+    fecha_aceptacion_apartado_7_2: "2026-12-23"
+    aceptacion_apartado_7_3: aceptada
+    fecha_aceptacion_apartado_7_3: "2026-12-23"
+    aceptacion_apartado_7: aceptada
+    fecha_aceptacion_apartado_7: "2026-12-23"
+    evidencia_aceptacion_apartado_7: "El usuario condicionó el cierre del apartado 7 a la valoración de 7.1–7.3. Se aceptaron sus pruebas y limitaciones documentadas; el vídeo de 7.3 se retiró de los recursos requeridos a petición del usuario. El Trabajo Final permanece como unidad separada pendiente."
+    revision_7_publicacion: "Pendiente de publicar la retirada del vídeo requerido y el cierre del apartado 7."
