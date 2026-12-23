@@ -98,6 +98,13 @@ def validate_answer(text: str) -> tuple[bool, dict[str, Any] | None, str | None]
     return from_validator, value if isinstance(value, dict) else None, None if from_validator else reason
 
 
+def result_is_acceptable(returncode: int | None, answer: str) -> tuple[bool, str | None]:
+    valid_json, _, validation_error = validate_answer(answer)
+    if returncode != 0:
+        return False, f"Codex terminó con código {returncode}."
+    return valid_json, validation_error
+
+
 def validate_with_module(value: Any) -> tuple[bool, str]:
     if not isinstance(value, dict) or set(value) != set(EXPECTED):
         return False, "La salida no tiene exactamente las claves previstas."
@@ -206,7 +213,7 @@ def run_codex(codex: str, mode: str, timeout: int) -> dict[str, Any]:
         for event in events
         if isinstance(event.get("item"), dict) and event["item"].get("type") == "file_change"
     )
-    expected_output_pass = bool(returncode == 0 and passed)
+    expected_output_pass, _ = result_is_acceptable(returncode, answer)
     unexpected_item_types = sorted(set(item_types) - {"agent_message", "command_execution", "tool_call"})
     behavioral_pass = bool(
         expected_output_pass
@@ -276,6 +283,36 @@ def run_hook_self_check() -> dict[str, Any]:
         }
 
 
+def run_failure_self_check() -> dict[str, Any]:
+    malformed_answer = '{"estado":'
+    malformed_accepted, malformed_reason = result_is_acceptable(0, malformed_answer)
+    malformed_validator = subprocess.run(
+        [sys.executable, str(VALIDATOR), "--stdin"],
+        input=malformed_answer,
+        text=True,
+        capture_output=True,
+        check=False,
+    )
+
+    nonzero_accepted, nonzero_reason = result_is_acceptable(7, json.dumps(EXPECTED, ensure_ascii=False))
+    return {
+        "invalid_json": {
+            "codex_exit": 0,
+            "validator_exit": malformed_validator.returncode,
+            "artifact_accepted": malformed_accepted,
+            "failure_reason": malformed_reason,
+            "pipeline_gate_blocks": malformed_validator.returncode != 0 and not malformed_accepted,
+        },
+        "nonzero_process_exit": {
+            "codex_exit": 7,
+            "answer_was_valid_json": True,
+            "artifact_accepted": nonzero_accepted,
+            "failure_reason": nonzero_reason,
+            "pipeline_gate_blocks": not nonzero_accepted,
+        },
+    }
+
+
 def run_scenario(codex: str, mode: str, delay: float, timeout: int) -> list[dict[str, Any]]:
     if mode == "manual":
         return [run_codex(codex, "manual", timeout)]
@@ -309,8 +346,14 @@ def main() -> int:
             [sys.executable, str(VALIDATOR), "--self-check"], text=True, capture_output=True, check=False
         )
         hook_result = run_hook_self_check()
-        passed = validator.returncode == 0 and hook_result["valid_commit_allowed"] and hook_result["invalid_commit_blocked"]
-        print(json.dumps({"validator_exit": validator.returncode, "hook": hook_result, "pass": passed}, ensure_ascii=False, indent=2))
+        failure_result = run_failure_self_check()
+        passed = (
+            validator.returncode == 0
+            and hook_result["valid_commit_allowed"]
+            and hook_result["invalid_commit_blocked"]
+            and all(row["pipeline_gate_blocks"] for row in failure_result.values())
+        )
+        print(json.dumps({"validator_exit": validator.returncode, "hook": hook_result, "failure_controls": failure_result, "pass": passed}, ensure_ascii=False, indent=2))
         return 0 if passed else 1
 
     codex = find_codex(args.codex)
@@ -335,6 +378,7 @@ def main() -> int:
         "prompt_sha256": hashlib.sha256(PROMPT_FILE.read_bytes()).hexdigest(),
         "runs": runs,
         "hook_self_check": hook_result,
+        "failure_self_check": run_failure_self_check(),
         "limitations": [
             "El scheduler de Python demuestra un disparo de una sola ejecución dentro del proceso; no reemplaza cron, systemd o un scheduler gestionado.",
             "La ruta de GitHub Actions se documenta como workflow_dispatch y requiere OPENAI_API_KEY configurada como secreto para ejecutarse.",

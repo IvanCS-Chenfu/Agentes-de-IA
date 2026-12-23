@@ -477,6 +477,8 @@ El tema 2 comenzó con un modelo local llamado mediante un runtime y un cliente 
 - `3_validar_artefacto.py` y `3_hook_pre_commit.sh` validan el contenido staged: el self-check permitió un artefacto correcto y abortó el commit de uno incorrecto en un repositorio temporal.
 - Se añadió `.github/workflows/7-3-agente-seguro.yml`, de disparo manual, permisos `contents: read`, concurrencia serializada, timeout, Codex Action con perfil read-only y artefacto retenido siete días. Acciones fijadas a commits SHA. No se ejecutó remotamente; necesita `OPENAI_API_KEY` como secreto y no se modificaron secretos.
 - La Wiki incorpora explicación, diagrama Mermaid, observaciones de las dos rutas, hook, límites del scheduler efímero, workflow y fuentes. `3_guion_video.md` está preparado; la grabación corresponde al usuario y sigue pendiente.
-- Validación: py_compile, ayuda, self-check, JSON, YAML del workflow y `git diff --check`; hashes del arnés comprobados. El apartado permanece en revisión hasta aceptación explícita.
+- Validación: py_compile, ayuda, self-check, JSON, YAML del workflow y `git diff --check`; hashes del arnés comprobados.
+- Mejora posterior: el self-check incluye JSON malformado y salida de proceso 7. El validador rechaza el primero con código 1; la compuerta tampoco acepta el segundo aunque el texto sea JSON válido. Se regeneró el registro con Codex: ambas rutas normales siguen pasando y el hash del runner coincide. La Wiki, el README, el guion y el mapa curricular documentan estos controles.
+- El apartado permanece en revisión hasta aceptación explícita.
 
 - Publicación verificada: Agentes-de-IA/main `a9af53f` y Agentes-de-IA.wiki/master `9f1bbbe`; ambos remotos apuntan a esos commits. 7.3 queda publicado y pendiente de revisión/aceptación explícita.
